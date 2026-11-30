@@ -3,3 +3,6 @@ venv
 .aws-sam/
 __pycache__/
 *.pyc
+
+models/embed_cache/.locks/
+models/embed_cache/CACHEDIR.TAG

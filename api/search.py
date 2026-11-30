@@ -1,8 +1,11 @@
 """Vercel Serverless Function handler for PatchDiff search service."""
+import os
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+
 import hashlib
 import json
 import logging
-import os
 import sys
 import threading
 import urllib.parse

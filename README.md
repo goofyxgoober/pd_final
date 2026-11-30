@@ -35,7 +35,7 @@
 
 Game patch notes published on platforms like Steam are notoriously messy: essential weapon stat adjustments, character nerfs, and bug fixes are intermingled with marketing copy, merchandise promotions, esports tournament broadcasts, community fan-art highlights, and vague header text.
 
-**PatchDiff v2** transforms these unorganized Steam community announcements into a fine-grained, structured queryable database. It segments raw announcement posts, filters out non-patch noise using a lightweight distilled student classifier, extracts structured entities (game item, attribute changed, old/new values, change type) using local LLMs with strict anti-hallucination guardrails, generates ONNX-based dense vector embeddings, and exposes a high-precision **Hybrid Search (BM25 + Dense + Reciprocal Rank Fusion)** interface.
+**PatchDiff v2** transforms these unorganized Steam community announcements into a fine-grained, structured queryable database. It segments raw announcement posts, filters out non-patch noise using a lightweight distilled student classifier, extracts structured entities (game item, attribute changed, old/new values, change type) using the OpenAI API (`gpt-4o-mini`) with strict anti-hallucination guardrails, generates ONNX-based dense vector embeddings, and exposes a high-precision **Hybrid Search (BM25 + Dense + Reciprocal Rank Fusion)** interface.
 
 ---
 
@@ -48,7 +48,7 @@ Game patch notes published on platforms like Steam are notoriously messy: essent
   - Optional LLM fallback band for uncertain predictions (`SEG_LOW < p < SEG_HIGH`).
 
 - **Constrained LLM Extraction with Strict Guardrails**:
-  - Uses local OpenAI-compatible endpoints (Ollama, llama.cpp, vLLM) with constrained JSON schema decoding to parse patch notes into structured records.
+  - Uses the OpenAI API (`gpt-4o-mini`) with constrained JSON schema decoding to parse patch notes into structured records.
   - Applies a deterministic anti-hallucination validation layer (`validators.py`) that strictly checks whether extracted items and numbers exist in the source bullet text.
   - Regex overrides prioritize exact text patterns (e.g., `from X to Y`, `X -> Y`) over LLM outputs when discrepancies occur.
 
@@ -81,7 +81,7 @@ flowchart TD
         Worker --> S1["1. Scrape (Steam API)"]
         S1 --> S2["2. Segment (HTML/BBCode Parser)"]
         S2 --> S3["3. Classify (Student CLF + Smoothing)"]
-        S3 --> S4["4. Extract (Local LLM + Validators)"]
+        S3 --> S4["4. Extract (OpenAI API + Validators)"]
         S4 --> S5["5. Embed (FastEmbed ONNX)"]
         S5 --> S6["6. Index (Bump Version)"]
     end
@@ -150,7 +150,7 @@ patchdiff_v2/
 │   ├── extraction/                  # Per-bullet structured change extraction
 │   │   ├── __init__.py              # Package marker
 │   │   ├── schema.py                # JSON schema, system prompts & few-shot examples
-│   │   ├── llm_client.py            # OpenAI-compatible local client with fallback decoding
+│   │   ├── llm_client.py            # OpenAI API client with fallback decoding
 │   │   ├── validators.py            # Deterministic anti-hallucination checks & regex overrides
 │   │   └── extractor.py             # Batched pipeline for extracting pending records
 │   │
@@ -214,10 +214,10 @@ patchdiff_v2/
 ### Root & Configuration
 
 - **`requirements-v2.txt`**
-  Declares the explicit dependencies needed by PatchDiff v2: `numpy>=1.26`, `fastembed>=0.3` (ONNX vector embedding inference without PyTorch), `openai>=1.30` (client for local inference engines), `requests>=2.31`, `Flask>=3.0`, and `python-dotenv>=1.0`.
+  Declares the explicit dependencies needed by PatchDiff v2: `numpy>=1.26`, `fastembed>=0.3` (ONNX vector embedding inference without PyTorch), `openai>=1.30` (official OpenAI Python client), `requests>=2.31`, `Flask>=3.0`, and `python-dotenv>=1.0`.
 
 - **`.env.example`**
-  Lists all environment variables and their default configurations, spanning local LLM endpoints, FastEmbed model identifiers, file system paths, cascade confidence thresholds, and rate limits.
+  Lists all environment variables and their default configurations, spanning OpenAI API settings, FastEmbed model identifiers, file system paths, cascade confidence thresholds, and rate limits.
 
 - **`README_V2.md`**
   Historical integration notes documenting the differences and migration instructions from the original prototype into v2.
@@ -349,8 +349,8 @@ patchdiff_v2/
   - Provides system prompts and few-shot examples for the extraction LLM.
 
 - **`patchdiff/extraction/llm_client.py`**
-  Resilient client for local OpenAI-compatible inference servers:
-  - `LocalLLM`: Connects to Ollama, llama.cpp server, or vLLM.
+  Resilient client for the OpenAI API:
+  - `LocalLLM`: Client wrapper interfacing with OpenAI (`gpt-4o-mini`) or compatible endpoints.
   - Supports strict JSON schema mode (`json_schema`), standard JSON mode (`json_object`), and raw completion with regex fallback JSON extraction (`parse_json()`).
   - Implements exponential backoff retries.
 
@@ -763,10 +763,10 @@ GET /api/search?q=aug+recoil+nerf&mode=hybrid&k=10&game=730&type=nerf
 | `PATCHDIFF_DB` | `data/patchdiff.db` | Path to the SQLite database |
 | `PATCHDIFF_DATA_DIR` | `data` | Directory where scraped post files (`posts.jsonl`) are stored |
 | `SEGMENT_MODEL_PATH` | `models/segment_clf.npz` | Path to the serialized student classifier weights |
-| `LLM_BASE_URL` | `http://localhost:11434/v1` | URL for the OpenAI-compatible local LLM endpoint |
-| `LLM_MODEL` | `qwen2.5:7b-instruct` | LLM model name for extraction and optional fallback |
-| `LLM_API_KEY` | `ollama` | API authentication key for the LLM endpoint |
-| `LLM_BATCH_SIZE` | `3` | Number of change segments to batch in a single LLM prompt |
+| `LLM_BASE_URL` | `https://api.openai.com/v1` | URL for the OpenAI API endpoint |
+| `LLM_MODEL` | `gpt-4o-mini` | LLM model name for extraction and optional fallback |
+| `LLM_API_KEY` | `your_openai_api_key_here` | API authentication key for OpenAI |
+| `LLM_BATCH_SIZE` | `8` | Number of change segments to batch in a single LLM prompt |
 | `EMBED_MODEL` | `BAAI/bge-small-en-v1.5` | FastEmbed model identifier |
 | `EMBED_CACHE_DIR` | `models/embed_cache` | Local storage directory for downloaded ONNX weights |
 | `SEG_LOW` | `0.35` | Lower threshold for the classifier cascade (below = non-change) |
@@ -784,12 +784,7 @@ GET /api/search?q=aug+recoil+nerf&mode=hybrid&k=10&game=730&type=nerf
 
 ### 1. Prerequisites
 - Python 3.10+
-- A running local LLM server (e.g. Ollama, llama.cpp server, or vLLM).
-  ```bash
-  # If using Ollama:
-  ollama pull qwen2.5:7b-instruct
-  ollama serve
-  ```
+- An OpenAI API key (with access to `gpt-4o-mini`)
 
 ### 2. Install Dependencies
 ```bash
@@ -803,8 +798,9 @@ source venv/bin/activate
 # Install dependencies
 pip install -r requirements-v2.txt
 
-# Copy configuration
+# Copy configuration and set your OpenAI API key
 cp .env.example .env
+# Configure LLM_API_KEY in .env
 ```
 
 ### 3. Initialize the Database
@@ -845,7 +841,7 @@ To replace the heuristic rule-based bootstrap with the fast NumPy student classi
 2. **Generate Teacher Labels**:
    Use a teacher LLM to label segments as `change` or `non_change`:
    ```bash
-   python -m patchdiff.distill.label_segments --per-game 40 --model qwen2.5:7b-instruct
+   python -m patchdiff.distill.label_segments --per-game 40 --model gpt-4o-mini
    ```
 
 3. **Evaluate Cross-Game Generalization**:

@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - lambda-deployment
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint and Test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgrespassword
+          POSTGRES_DB: patchdiff_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff
+          pip install -r requirements.txt
+          pip install -r requirements-v2.txt
+
+      - name: Lint with ruff
+        run: |
+          ruff check .
+
+      - name: Run DB-free unit tests
+        run: |
+          # Run tests that do not need a database
+          python -m unittest \
+            tests.test_v2_core.FeatureTest \
+            tests.test_v2_core.ClassifierTest \
+            tests.test_v2_core.ValidatorTest \
+            tests.test_v2_core.SearchTest
+
+      - name: Apply Postgres migrations
+        env:
+          DATABASE_URL: postgresql://postgres:postgrespassword@localhost:5432/patchdiff_test
+        run: |
+          python -c "from patchdiff.db import connect, migrate; conn = connect(); migrate(conn); conn.close()"
+
+      - name: Run integration and Vercel handler tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgrespassword@localhost:5432/patchdiff_test
+        run: |
+          python -m unittest tests.test_v2_core.QueueTest tests.test_vercel_handler

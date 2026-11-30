@@ -1,12 +1,30 @@
-import sqlite3, json, random, sys
-db = sys.argv[1] if len(sys.argv) > 1 else "data/patchdiff.db"
-n = int(sys.argv[2]) if len(sys.argv) > 2 else 40
-c = sqlite3.connect(db); c.row_factory = sqlite3.Row
-rows = c.execute("""SELECT record_id, item, stat, change_type FROM records
-                    WHERE extracted=1 AND validated=1 AND item!='' AND stat!=''""").fetchall()
-random.seed(0); random.shuffle(rows)
-with open("data/labels/search_gold.jsonl", "w") as f:
-    for r in rows[:n]:
-        f.write(json.dumps({"query": f"{r['item']} {r['stat']} {r['change_type']}",
-                            "relevant": [r["record_id"]]}) + "\n")
-print("wrote", min(n, len(rows)))
+import argparse
+import json
+import random
+
+from patchdiff import config
+from patchdiff.db import connect
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dsn", default=config.DATABASE_URL)
+    ap.add_argument("-n", type=int, default=40)
+    ap.add_argument("--out", default="data/labels/search_gold.jsonl")
+    args = ap.parse_args()
+
+    c = connect(args.dsn)
+    rows = c.execute("""SELECT record_id, item, stat, change_type FROM records
+                        WHERE extracted = true AND validated = true AND item != '' AND stat != ''""").fetchall()
+    c.close()
+    random.seed(0)
+    random.shuffle(rows)
+    with open(args.out, "w", encoding="utf-8") as f:
+        for r in rows[:args.n]:
+            f.write(json.dumps({"query": f"{r['item']} {r['stat']} {r['change_type']}",
+                                "relevant": [r["record_id"]]}) + "\n")
+    print("wrote", min(args.n, len(rows)))
+
+
+if __name__ == "__main__":
+    main()

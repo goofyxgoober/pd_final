@@ -1,6 +1,7 @@
 """BM25 + dense retrieval fused with RRF. Dense failure degrades gracefully to BM25-only."""
 import heapq
 import logging
+import time
 
 from patchdiff.search.fusion import rrf
 
@@ -30,8 +31,44 @@ class HybridSearcher:
             log.warning("dense retrieval failed, falling back to BM25: %s", e)
             return []
 
+    def search_with_latencies(self, raw_query, expanded_query=None, k=10, allow=None, mode="hybrid"):
+        t0 = time.perf_counter()
+        embed_lat = 0.0
+        bm25_lat = 0.0
+        dense_lat = 0.0
+
+        t_bm = time.perf_counter()
+        bm = self.bm25_rank(expanded_query or raw_query, allow) if mode in ("hybrid", "bm25") else []
+        bm25_lat = time.perf_counter() - t_bm
+
+        dn = []
+        if mode in ("hybrid", "dense") and self.dense is not None and self.embedder is not None and len(self.dense) > 0:
+            try:
+                t_emb = time.perf_counter()
+                qvec = self.embedder.embed_query(raw_query)
+                embed_lat = time.perf_counter() - t_emb
+
+                t_dn = time.perf_counter()
+                dn = self.dense.search(qvec, k=self.pool, allow=allow)
+                dense_lat = time.perf_counter() - t_dn
+            except Exception as e:  # noqa: BLE001 - dense is optional; degrade to BM25
+                log.warning("dense retrieval failed, falling back to BM25: %s", e)
+
+        t_fus = time.perf_counter()
+        hits = rrf([bm, dn], k=self.rrf_k, weights=self.weights)[:k]
+        fusion_lat = time.perf_counter() - t_fus
+
+        total_lat = time.perf_counter() - t0
+        latencies = {
+            "embed": embed_lat,
+            "bm25": bm25_lat,
+            "dense": dense_lat,
+            "fusion": fusion_lat,
+            "total": total_lat,
+        }
+        return hits, latencies
+
     def search(self, raw_query, expanded_query=None, k=10, allow=None, mode="hybrid"):
         """Returns [(record_index, score)]. BM25 gets the synonym-expanded query; dense gets the raw one."""
-        bm = self.bm25_rank(expanded_query or raw_query, allow) if mode in ("hybrid", "bm25") else []
-        dn = self.dense_rank(raw_query, allow) if mode in ("hybrid", "dense") else []
-        return rrf([bm, dn], k=self.rrf_k, weights=self.weights)[:k]
+        hits, _ = self.search_with_latencies(raw_query, expanded_query, k=k, allow=allow, mode=mode)
+        return hits

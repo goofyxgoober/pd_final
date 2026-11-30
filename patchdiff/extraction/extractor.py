@@ -9,11 +9,12 @@ Failure handling:
 import os
 
 from patchdiff import config
+from patchdiff.db import transaction
 from patchdiff.extraction.schema import EXTRACTION_SCHEMA, SYSTEM, build_prompt
 from patchdiff.extraction.validators import canon, validate
 
-UPDATE_SQL = ("UPDATE records SET item=?, item_canon=?, stat=?, change_type=?, old_value=?, new_value=?, "
-              "validated=?, flags=?, extracted=1 WHERE record_id=?")
+UPDATE_SQL = ("UPDATE records SET item = %s, item_canon = %s, stat = %s, change_type = %s, old_value = %s, new_value = %s, "
+              "validated = %s, flags = %s, extracted = true WHERE record_id = %s")
 
 MAX_CONSECUTIVE_FAILURES = 3
 MAX_ERROR_RATE = float(os.environ.get("EXTRACT_MAX_ERROR_RATE", "0.5"))
@@ -45,10 +46,10 @@ def _call(llm, texts):
 
 def extract_pending(conn, llm, appid=None, batch_size=None, report=None, limit=None):
     batch_size = batch_size or config.LLM_BATCH_SIZE
-    sql = "SELECT record_id, full_text, text FROM records WHERE extracted=0 AND (seg_label IS NULL OR seg_label='change')"
+    sql = "SELECT record_id, full_text, text FROM records WHERE extracted = false AND (seg_label IS NULL OR seg_label = 'change')"
     args = []
     if appid is not None:
-        sql += " AND appid=?"
+        sql += " AND appid = %s"
         args.append(str(appid))
     if limit:
         sql += f" LIMIT {int(limit)}"
@@ -92,22 +93,17 @@ def extract_pending(conn, llm, appid=None, batch_size=None, report=None, limit=N
             except Exception as e:  # noqa: BLE001
                 last_error = e
 
-        conn.execute("BEGIN IMMEDIATE")
-        try:
+        with transaction(conn):
             for j, r in enumerate(batch):
                 out = outs.get(j)
                 if out is None:   # model answered but never covered this row; mark so it doesn't loop forever
-                    conn.execute(UPDATE_SQL, ("", "", "", "other", "", "", 0, "llm_error", r["record_id"]))
+                    conn.execute(UPDATE_SQL, ("", "", "", "other", "", "", False, "llm_error", r["record_id"]))
                     errored += 1
                     continue
                 fields, flags = validate(texts[j], out)
                 conn.execute(UPDATE_SQL, (fields["item"], canon(fields["item"]), fields["stat"],
                                           fields["change_type"], fields["old_value"], fields["new_value"],
-                                          fields["validated"], ",".join(flags), r["record_id"]))
-            conn.execute("COMMIT")
-        except BaseException:
-            conn.execute("ROLLBACK")
-            raise
+                                          bool(fields["validated"]), ",".join(flags), r["record_id"]))
         if report:
             report(min(i + batch_size, total), total)
 

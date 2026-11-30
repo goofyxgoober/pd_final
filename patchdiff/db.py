@@ -1,102 +1,113 @@
-"""SQLite connection helper and idempotent migrations.
+"""Postgres + Supabase (pgvector) connection helper, connection pooling, and migrations.
 
-Adds to the existing `records` table (segment-classifier columns) and creates
-`jobs`, `games`, `embeddings`, `meta`. Safe to run repeatedly.
+Uses psycopg v3 and psycopg_pool, with dict_row as the row factory and
+pgvector.psycopg for native NumPy array vector serialization.
 """
-import sqlite3
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from patchdiff.config import DB_PATH
+import pgvector.psycopg
+import psycopg
+from psycopg.rows import dict_row
 
-DDL = """
-CREATE TABLE IF NOT EXISTS records (
-  record_id TEXT PRIMARY KEY, appid TEXT, game TEXT, gid TEXT, url TEXT, date TEXT,
-  post_title TEXT, version TEXT, section TEXT, parent TEXT, text TEXT, full_text TEXT,
-  item TEXT, item_canon TEXT, stat TEXT, change_type TEXT, old_value TEXT, new_value TEXT,
-  validated INTEGER DEFAULT 0, flags TEXT DEFAULT '', extracted INTEGER DEFAULT 0
-);
-CREATE TABLE IF NOT EXISTS jobs (
-  job_id TEXT PRIMARY KEY, appid TEXT NOT NULL, game TEXT DEFAULT '',
-  status TEXT NOT NULL,            -- queued | running | done | failed
-  stage TEXT DEFAULT '', done INTEGER DEFAULT 0, total INTEGER DEFAULT 0,
-  stages_json TEXT DEFAULT '{}', error TEXT DEFAULT '', params_json TEXT DEFAULT '{}',
-  client_ip TEXT DEFAULT '', created_at TEXT, started_at TEXT, finished_at TEXT, heartbeat_at TEXT
-);
-CREATE TABLE IF NOT EXISTS games (
-  appid TEXT PRIMARY KEY, name TEXT, slug TEXT,
-  status TEXT DEFAULT 'pending',   -- pending | ingesting | ready | failed
-  last_job_id TEXT, last_synced_at TEXT
-);
-CREATE TABLE IF NOT EXISTS embeddings (
-  record_id TEXT NOT NULL, model TEXT NOT NULL, dim INTEGER NOT NULL, vec BLOB NOT NULL,
-  PRIMARY KEY (record_id, model)
-);
-CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
-"""
+try:
+    from psycopg_pool import ConnectionPool
+except ImportError:
+    ConnectionPool = None
 
-NEW_RECORD_COLUMNS = {
-    "seg_idx": "INTEGER",    # position of the segment within its post
-    "seg_pos": "REAL",       # seg_idx normalised to [0, 1]
-    "depth": "INTEGER",      # bullet nesting depth
-    "seg_label": "TEXT",     # 'change' | 'non_change' | NULL (unclassified / legacy)
-    "seg_score": "REAL",     # smoothed P(change)
-    "seg_source": "TEXT",    # 'student' | 'llm_fallback' | 'heuristic'
-}
+from patchdiff import config
 
-INDEXES = [
-    "CREATE INDEX IF NOT EXISTS idx_records_appid ON records(appid)",
-    "CREATE INDEX IF NOT EXISTS idx_records_gid ON records(gid)",
-    "CREATE INDEX IF NOT EXISTS idx_records_state ON records(extracted, seg_label)",
-    "CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status, created_at)",
-    "CREATE INDEX IF NOT EXISTS idx_jobs_appid ON jobs(appid)",
-]
+MIGRATIONS_DIR = Path(__file__).resolve().parent.parent / "supabase" / "migrations"
 
 
-def connect(path=None):
-    path = str(path or DB_PATH)
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path, timeout=30, isolation_level=None)  # autocommit; explicit BEGIN
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
-    conn.execute("PRAGMA synchronous=NORMAL")
-    conn.execute("PRAGMA busy_timeout=30000")
+def configure_connection(conn):
+    """Register pgvector types and convenience helpers on newly established connections."""
+    try:
+        pgvector.psycopg.register_vector(conn)
+    except Exception:  # noqa: BLE001, S110
+        # If vector extension has not yet been enabled during initial bootstrap
+        pass
+    if not hasattr(conn, "executemany"):
+        def _executemany(query, params_seq):
+            with conn.cursor() as cur:
+                return cur.executemany(query, params_seq)
+        conn.executemany = _executemany
+
+
+def connect(dsn=None, autocommit=True, prepare_threshold=None):
+    """Establish a direct/session-mode psycopg connection.
+    
+    prepare_threshold=None disables prepared statements (required for Supabase
+    transaction pooler on port 6543).
+    """
+    conn_str = dsn or config.DATABASE_URL
+    if not conn_str:
+        raise ValueError("DATABASE_URL is not set. Please set DATABASE_URL in .env or pass dsn.")
+    conn = psycopg.connect(
+        conn_str,
+        row_factory=dict_row,
+        autocommit=autocommit,
+        prepare_threshold=prepare_threshold,
+    )
+    configure_connection(conn)
     return conn
+
+
+def get_pool(dsn=None, min_size=None, max_size=None, prepare_threshold=None):
+    """Create a thread-safe psycopg ConnectionPool for the web application."""
+    conn_str = dsn or config.DATABASE_URL
+    if not conn_str:
+        raise ValueError("DATABASE_URL is not set. Please set DATABASE_URL in .env or pass dsn.")
+    min_size = min_size if min_size is not None else config.DB_POOL_MIN
+    max_size = max_size if max_size is not None else config.DB_POOL_MAX
+    
+    pool = ConnectionPool(
+        conn_str,
+        min_size=min_size,
+        max_size=max_size,
+        configure=configure_connection,
+        kwargs={
+            "row_factory": dict_row,
+            "prepare_threshold": prepare_threshold,
+        },
+    )
+    return pool
 
 
 @contextmanager
 def transaction(conn):
-    """BEGIN IMMEDIATE ... COMMIT. Do not nest."""
-    conn.execute("BEGIN IMMEDIATE")
-    try:
+    """Managed transaction context. Works with psycopg v3."""
+    with conn.transaction():
         yield conn
-    except BaseException:
-        conn.execute("ROLLBACK")
-        raise
-    else:
-        conn.execute("COMMIT")
 
 
 def migrate(conn):
-    conn.executescript(DDL)
-    have = {r["name"] for r in conn.execute("PRAGMA table_info(records)")}
-    for col, typ in NEW_RECORD_COLUMNS.items():
-        if col not in have:
-            conn.execute(f"ALTER TABLE records ADD COLUMN {col} {typ}")
-    for stmt in INDEXES:
-        conn.execute(stmt)
+    """Apply versioned SQL migration files from supabase/migrations/."""
+    if not MIGRATIONS_DIR.exists():
+        return conn
+
+    migration_files = sorted(MIGRATIONS_DIR.glob("*.sql"))
+    for mf in migration_files:
+        sql = mf.read_text(encoding="utf-8")
+        with conn.transaction():
+            conn.execute(sql)
+    # Ensure vector types are registered if extension was created
+    configure_connection(conn)
     return conn
 
 
 def get_meta(conn, key, default=None):
-    row = conn.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+    row = conn.execute("SELECT value FROM meta WHERE key = %s", (key,)).fetchone()
     return row["value"] if row else default
 
 
 def set_meta(conn, key, value):
-    conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)", (key, str(value)))
+    conn.execute(
+        "INSERT INTO meta(key, value) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+        (key, str(value)),
+    )
 
 
 def bump_index_version(conn):
-    import time
     set_meta(conn, "index_version", f"{time.time():.6f}")

@@ -16,28 +16,85 @@
   <main>
     <form id="search-form"><input id="q" placeholder="e.g. aug recoil nerf" style="width:70%">
       <select id="mode"><option>hybrid</option><option>bm25</option><option>dense</option></select>
-      <button>Search</button></form>
+      <button id="search-btn">Search</button></form>
     <p id="note" class="meta"></p>
     <ul id="results"></ul>
   </main>
   <script src="{{ url_for('static', filename='jobs.js') }}"></script>
   <script>
+    const SEARCH_BACKEND = {{ (search_backend or 'local') | tojson }};
+    const SEARCH_API_URL = {{ (search_api_url or '') | tojson }};
+
     document.getElementById("search-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const q = document.getElementById("q").value, mode = document.getElementById("mode").value;
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&mode=${mode}`);
-      const data = await res.json();
+      const q = document.getElementById("q").value.trim();
+      const mode = document.getElementById("mode").value;
       const note = document.getElementById("note"), list = document.getElementById("results");
-      note.textContent = data.error || data.note || `${data.total} result(s)`;
-      list.replaceChildren(...(data.results || []).map((r) => {
-        const li = document.createElement("li");
-        const t = document.createElement("div"); t.textContent = r.parent ? `${r.parent}: ${r.text}` : r.text;
-        const m = document.createElement("div"); m.className = "meta";
-        m.textContent = `${r.game} · ${r.date} · ${r.item || "?"} · ${r.stat || "?"} · ${r.change_type} · ${r.old_value || "-"} → ${r.new_value || "-"} · score ${r.score}`;
-        li.append(t, m);
-        if (!r.validated) { const w = document.createElement("div"); w.className = "warn"; w.textContent = `unverified: ${r.flags}`; li.append(w); }
-        return li;
-      }));
+
+      if (!q) {
+        note.textContent = "q is required";
+        list.replaceChildren();
+        return;
+      }
+
+      list.replaceChildren();
+      note.textContent = "Searching…";
+
+      const warmupTimer = setTimeout(() => {
+        note.textContent = "Warming up…";
+      }, 3000);
+
+      let baseUrl = "/api/search";
+      if ((SEARCH_BACKEND === "vercel" || SEARCH_BACKEND === "lambda") && SEARCH_API_URL) {
+        baseUrl = SEARCH_API_URL.replace(/\/+$/, "");
+        if (!baseUrl.endsWith("/api/search") && !baseUrl.endsWith("/search")) {
+          baseUrl += "/api/search";
+        }
+      }
+
+      const url = `${baseUrl}?q=${encodeURIComponent(q)}&mode=${encodeURIComponent(mode)}`;
+
+      try {
+        const res = await fetch(url);
+        clearTimeout(warmupTimer);
+
+        if (res.status === 429) {
+          note.textContent = "Search is busy, try again in a moment";
+          list.replaceChildren();
+          return;
+        }
+
+        const data = await res.json();
+        if (!res.ok) {
+          note.textContent = data.error || `Error ${res.status}`;
+          list.replaceChildren();
+          return;
+        }
+
+        note.textContent = data.error || data.note || `${data.total || 0} result(s)`;
+        list.replaceChildren(...(data.results || []).map((r) => {
+          const li = document.createElement("li");
+          const t = document.createElement("div");
+          t.textContent = r.parent ? `${r.parent}: ${r.text}` : (r.text || "");
+
+          const m = document.createElement("div");
+          m.className = "meta";
+          m.textContent = `${r.game || ""} · ${r.date || ""} · ${r.item || "?"} · ${r.stat || "?"} · ${r.change_type || ""} · ${r.old_value || "-"} → ${r.new_value || "-"} · score ${r.score !== undefined ? r.score : ""}`;
+
+          li.append(t, m);
+          if (!r.validated && r.flags) {
+            const w = document.createElement("div");
+            w.className = "warn";
+            w.textContent = `unverified: ${r.flags}`;
+            li.append(w);
+          }
+          return li;
+        }));
+      } catch (err) {
+        clearTimeout(warmupTimer);
+        note.textContent = "Failed to connect to search service";
+        list.replaceChildren();
+      }
     });
   </script>
 </body>

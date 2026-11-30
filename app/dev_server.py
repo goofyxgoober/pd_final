@@ -11,61 +11,51 @@ from flask import Flask, jsonify, render_template, request
 from app.blueprints import register
 from patchdiff import config
 from patchdiff.db import connect
-
-EXPANSIONS = {
-    "nerf": ["reduced", "decreased", "lowered"], "buff": ["increased", "improved", "raised"],
-    "cd": ["cooldown"], "dmg": ["damage"], "hp": ["health"], "ms": ["movement", "speed"],
-}
-
-
-def expand(query):
-    extra = [s for w in query.lower().split() for s in EXPANSIONS.get(w, [])]
-    return " ".join([query, *extra])
+from patchdiff.search.service import (
+    SearchState,
+    ValidationError,
+    assert_model_matches,
+)
+from patchdiff.search.service import (
+    search as service_search,
+)
 
 
-def create_app(db_path=None):
+def create_app(dsn=None):
     app = Flask(__name__)
-    register(app, db_path)
+    register(app, dsn)
     state = {}
 
-    def manager():
-        if "mgr" not in state:
-            from patchdiff.embeddings.embedder import Embedder   # lazy: the model loads on first query
-            from patchdiff.search.index_manager import IndexManager
-            path = app.config["PATCHDIFF_DB"]
-            state["mgr"] = IndexManager(lambda: connect(path), Embedder())
-        return state["mgr"]
+    def get_search_state(conn):
+        if "state" not in state:
+            from patchdiff.embeddings.embedder import Embedder
+            embedder = Embedder()
+            assert_model_matches(conn, embedder)
+            state["state"] = SearchState(embedder)
+        return state["state"]
 
     @app.get("/")
     def index():
-        return render_template("dev_index.html")
+        return render_template(
+            "dev_index.html",
+            search_backend=app.config.get("SEARCH_BACKEND", config.SEARCH_BACKEND),
+            search_api_url=app.config.get("SEARCH_API_URL", config.SEARCH_API_URL),
+        )
 
     @app.get("/api/search")
     def search():
-        q = request.args.get("q", "").strip()
-        if not q:
-            return jsonify(results=[], total=0)
-        mode = request.args.get("mode", "hybrid")
-        if mode not in ("hybrid", "bm25", "dense"):
-            return jsonify(error="mode must be hybrid, bm25 or dense"), 400
+        conn_str = app.config.get("DATABASE_URL")
+        conn = connect(conn_str, prepare_threshold=None)
         try:
-            k = max(1, min(int(request.args.get("k", 10)), 50))
-        except ValueError:
-            return jsonify(error="k must be an integer"), 400
-        mgr = manager()
-        try:
-            mgr.maybe_reload()
+            st = get_search_state(conn)
+            res = service_search(request.args.to_dict(), conn, st)
+            return jsonify(res)
+        except ValidationError as e:
+            return jsonify(error=e.message), e.status_code
         except ImportError as e:
             return jsonify(error=f"Missing original module: {e}. Copy bm25.py and preprocess.py from the original repo."), 501
-        if not mgr.records:
-            return jsonify(results=[], total=0, note="No indexed records yet. Add a game and let the worker finish.")
-        game, ctype = request.args.get("game", ""), request.args.get("type", "")
-        allow = [(not game or r["appid"] == game) and (not ctype or r["change_type"] == ctype) for r in mgr.records]
-        hits = mgr.searcher.search(q, expand(q), k=k, allow=allow, mode=mode)
-        cols = ("record_id", "game", "date", "version", "section", "parent", "text", "item", "stat",
-                "change_type", "old_value", "new_value", "validated", "flags", "url")
-        results = [{**{c: mgr.records[i][c] for c in cols}, "score": round(s, 5)} for i, s in hits]
-        return jsonify(results=results, total=len(results), mode=mode)
+        finally:
+            conn.close()
 
     return app
 
@@ -73,9 +63,9 @@ def create_app(db_path=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=5000)
-    ap.add_argument("--db", default=config.DB_PATH)
+    ap.add_argument("--dsn", "--db", dest="dsn", default=config.DATABASE_URL)
     a = ap.parse_args()
-    create_app(a.db).run(port=a.port, debug=False, threaded=True)
+    create_app(a.dsn).run(port=a.port, debug=False, threaded=True)
 
 
 if __name__ == "__main__":

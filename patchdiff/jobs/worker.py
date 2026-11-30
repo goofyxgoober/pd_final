@@ -14,8 +14,8 @@ from patchdiff.jobs import pipeline, queue
 log = logging.getLogger("worker")
 
 
-def run(db_path=None, once=False, poll=2.0):
-    conn = migrate(connect(db_path or config.DB_PATH))
+def run(dsn=None, once=False, poll=2.0):
+    conn = migrate(connect(dsn or config.DATABASE_URL))
     ctx = pipeline.Context(conn)
     while True:
         n = queue.requeue_stale(conn, config.STALE_HEARTBEAT_SECONDS)
@@ -34,10 +34,10 @@ def run(db_path=None, once=False, poll=2.0):
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--db")
+    ap.add_argument("--dsn", "--db", dest="dsn", default=config.DATABASE_URL)
     ap.add_argument("--once", action="store_true")
     a = ap.parse_args()
-    run(a.db, once=a.once)
+    run(a.dsn, once=a.once)
 
 
 if __name__ == "__main__":

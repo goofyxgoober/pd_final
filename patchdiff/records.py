@@ -108,13 +108,13 @@ def save(conn, r, o):
         old, new = m.group(1) or m.group(3), m.group(2) or m.group(4)
         flags.append("regex_override")
     canon = " ".join(re.sub(r"[^a-z0-9' ]", " ", item.lower()).split()) if item else None
-    conn.execute("UPDATE records SET item=?, item_canon=?, stat=?, change_type=?, old_value=?, new_value=?,"
-                 " validated=?, flags=?, extracted=1 WHERE record_id=?",
-                 (item, canon, o.get("stat"), change, old, new, int(not flags), ",".join(flags), r["record_id"]))
- 
- 
+    conn.execute("UPDATE records SET item=%s, item_canon=%s, stat=%s, change_type=%s, old_value=%s, new_value=%s,"
+                 " validated=%s, flags=%s, extracted=true WHERE record_id=%s",
+                 (item, canon, o.get("stat"), change, old, new, bool(not flags), ",".join(flags), r["record_id"]))
+
+
 def extract(conn, llm, n=20):
-    rows = conn.execute("SELECT record_id, section, parent, text, full_text FROM records WHERE extracted = 0").fetchall()
+    rows = conn.execute("SELECT record_id, section, parent, text, full_text FROM records WHERE extracted = false").fetchall()
     for s in range(0, len(rows), n):
         batch = rows[s:s + n]
         lines = [f"[{i}] section: {r['section']} | parent: {r['parent']} | text: {r['text'][:500]}"

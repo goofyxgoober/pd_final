@@ -54,6 +54,7 @@ def build_record_rows(post, appid, game, segments=None):
 
 
 INSERT_SQL = (
-    "INSERT OR IGNORE INTO records(record_id, appid, game, gid, url, date, post_title, version, section, "
-    "parent, text, full_text, seg_idx, seg_pos, depth) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+    "INSERT INTO records(record_id, appid, game, gid, url, date, post_title, version, section, "
+    "parent, text, full_text, seg_idx, seg_pos, depth) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+    "ON CONFLICT (record_id) DO NOTHING"
 )

@@ -101,14 +101,20 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(prf([1, 1, 0, 0], [1, 0, 1, 0])["f1"], 0.5)
 
 
+@unittest.skipUnless(os.getenv("DATABASE_URL"), "DATABASE_URL not configured; skipping Postgres queue tests")
 class QueueTest(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.conn = migrate(connect(os.path.join(self.tmp.name, "t.db")))
+        self.schema = f"test_{os.urandom(4).hex()}"
+        self.conn = connect()
+        self.conn.execute(f"CREATE SCHEMA {self.schema}")
+        self.conn.execute(f"SET search_path TO {self.schema}, public")
+        migrate(self.conn)
 
     def tearDown(self):
-        self.conn.close()
-        self.tmp.cleanup()
+        try:
+            self.conn.execute(f"DROP SCHEMA {self.schema} CASCADE")
+        finally:
+            self.conn.close()
 
     def test_lifecycle_and_progress(self):
         jid = queue.create_job(self.conn, "730", "CS2", "1.2.3.4")
@@ -127,7 +133,7 @@ class QueueTest(unittest.TestCase):
     def test_stale_requeue_and_limits(self):
         jid = queue.create_job(self.conn, "570", "Dota", "ip")
         queue.claim_next(self.conn)
-        self.conn.execute("UPDATE jobs SET heartbeat_at='2000-01-01T00:00:00+00:00' WHERE job_id=?", (jid,))
+        self.conn.execute("UPDATE jobs SET heartbeat_at = '2000-01-01T00:00:00+00:00' WHERE job_id = %s", (jid,))
         self.assertEqual(queue.requeue_stale(self.conn, 60), 1)
         self.assertEqual(queue.get_job(self.conn, jid)["status"], "queued")
         self.assertEqual(queue.recent_submissions(self.conn, "ip"), 1)
@@ -141,7 +147,7 @@ class QueueTest(unittest.TestCase):
         from patchdiff.segmenter import INSERT_SQL
         self.conn.executemany(INSERT_SQL, rows)
         r = self.conn.execute("SELECT version, date, seg_idx, extracted, seg_label FROM records").fetchone()
-        self.assertEqual((r["version"], r["date"], r["seg_idx"], r["extracted"], r["seg_label"]), ("7.36a", "2025-01-02", 0, 0, None))
+        self.assertEqual((r["version"], str(r["date"]), r["seg_idx"], bool(r["extracted"]), r["seg_label"]), ("7.36a", "2025-01-02", 0, False, None))
 
 
 if __name__ == "__main__":

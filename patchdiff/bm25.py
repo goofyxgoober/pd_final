@@ -57,20 +57,31 @@ class BM25:
         return [(s, self.docs[i]) for s, i in scored[:k]]
 
 
-def load_records(db="data/patchdiff.db"):
-    conn = sqlite3.connect(db)
-    conn.row_factory = sqlite3.Row
-    return [dict(r) for r in conn.execute("SELECT * FROM records")]
+def load_records(dsn=None):
+    if dsn and dsn.endswith(".db"):
+        conn = sqlite3.connect(dsn)
+        conn.row_factory = sqlite3.Row
+        try:
+            return [dict(r) for r in conn.execute("SELECT * FROM records")]
+        finally:
+            conn.close()
+    from patchdiff import config
+    from patchdiff.db import connect
+    conn = connect(dsn or config.DATABASE_URL)
+    try:
+        return [dict(r) for r in conn.execute("SELECT * FROM records").fetchall()]
+    finally:
+        conn.close()
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("query")
     ap.add_argument("--k", type=int, default=10)
-    ap.add_argument("--db", default="data/patchdiff.db")
+    ap.add_argument("--dsn", "--db", dest="dsn", default=None)
     args = ap.parse_args()
 
-    index = BM25().fit(load_records(args.db))
+    index = BM25().fit(load_records(args.dsn))
     print(len(index.docs), "records indexed")
     for score, rec in index.search(args.query, args.k):
         print(f"{score:6.2f}  {rec['game']} {rec['date']}  {rec['full_text'][:100]}")

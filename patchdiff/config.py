@@ -15,15 +15,18 @@ def _path(name, default):
 
 
 DATA_DIR = _path("PATCHDIFF_DATA_DIR", "data")
-DB_PATH = str(_path("PATCHDIFF_DB", "data/patchdiff.db"))
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+DB_PATH = DATABASE_URL  # Backwards compatibility alias
+DB_POOL_MIN = int(os.getenv("DB_POOL_MIN", "1"))
+DB_POOL_MAX = int(os.getenv("DB_POOL_MAX", "10"))
 SEGMENT_MODEL_PATH = _path("SEGMENT_MODEL_PATH", "models/segment_clf.npz")
 LABELS_DIR = DATA_DIR / "labels"
 
-# Local LLM (OpenAI-compatible endpoint)
-LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")
-LLM_MODEL = os.getenv("LLM_MODEL", "qwen2.5:7b-instruct")
-LLM_API_KEY = os.getenv("LLM_API_KEY", "ollama")
-LLM_BATCH_SIZE = int(os.getenv("LLM_BATCH_SIZE", "3"))
+# OpenAI API endpoint
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1")
+LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+LLM_BATCH_SIZE = int(os.getenv("LLM_BATCH_SIZE", "8"))
 
 # Embeddings
 EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-small-en-v1.5")

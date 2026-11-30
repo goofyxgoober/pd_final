@@ -1,4 +1,6 @@
-"""Brute-force cosine retrieval over an in-memory matrix (fine up to ~1M vectors)."""
+"""Dense retrieval support: in-memory cosine index (Phase 1 / evaluation)
+and direct pgvector SQL retrieval using HNSW vector_cosine_ops.
+"""
 import numpy as np
 
 
@@ -25,3 +27,26 @@ class DenseIndex:
             return []
         top = np.argpartition(-sims, kk - 1)[:kk]
         return [int(i) for i in top[np.argsort(-sims[top])]]
+
+
+def pgvector_dense_search(conn, qvec, model, k=50, appid=None, change_type=None):
+    """Retrieve top-k record_ids and cosine similarities directly via pgvector HNSW in Postgres."""
+    sql = """
+    SELECT r.record_id, (1 - (e.vec <=> %(q)s)) AS sim
+    FROM embeddings e
+    JOIN records r USING (record_id)
+    WHERE e.model = %(model)s
+      AND r.extracted
+      AND (%(appid)s IS NULL OR r.appid = %(appid)s)
+      AND (%(ctype)s IS NULL OR r.change_type = %(ctype)s)
+    ORDER BY e.vec <=> %(q)s
+    LIMIT %(n)s;
+    """
+    params = {
+        "q": np.asarray(qvec, dtype=np.float32),
+        "model": model,
+        "appid": str(appid) if appid is not None else None,
+        "ctype": change_type,
+        "n": k,
+    }
+    return conn.execute(sql, params).fetchall()

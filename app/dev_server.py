@@ -23,17 +23,17 @@ def expand(query):
     return " ".join([query, *extra])
 
 
-def create_app(db_path=None):
+def create_app(dsn=None):
     app = Flask(__name__)
-    register(app, db_path)
+    register(app, dsn)
     state = {}
 
     def manager():
         if "mgr" not in state:
             from patchdiff.embeddings.embedder import Embedder   # lazy: the model loads on first query
             from patchdiff.search.index_manager import IndexManager
-            path = app.config["PATCHDIFF_DB"]
-            state["mgr"] = IndexManager(lambda: connect(path), Embedder())
+            conn_str = app.config.get("DATABASE_URL")
+            state["mgr"] = IndexManager(lambda: connect(conn_str, prepare_threshold=None), Embedder())
         return state["mgr"]
 
     @app.get("/")
@@ -64,7 +64,13 @@ def create_app(db_path=None):
         hits = mgr.searcher.search(q, expand(q), k=k, allow=allow, mode=mode)
         cols = ("record_id", "game", "date", "version", "section", "parent", "text", "item", "stat",
                 "change_type", "old_value", "new_value", "validated", "flags", "url")
-        results = [{**{c: mgr.records[i][c] for c in cols}, "score": round(s, 5)} for i, s in hits]
+        results = [
+            {
+                **{c: (str(mgr.records[i][c]) if c == "date" and mgr.records[i][c] is not None else mgr.records[i][c]) for c in cols},
+                "score": round(s, 5),
+            }
+            for i, s in hits
+        ]
         return jsonify(results=results, total=len(results), mode=mode)
 
     return app
@@ -73,9 +79,9 @@ def create_app(db_path=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=5000)
-    ap.add_argument("--db", default=config.DB_PATH)
+    ap.add_argument("--dsn", "--db", dest="dsn", default=config.DATABASE_URL)
     a = ap.parse_args()
-    create_app(a.db).run(port=a.port, debug=False, threaded=True)
+    create_app(a.dsn).run(port=a.port, debug=False, threaded=True)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,10 @@
-# New dependencies for the v2 architecture (add to requirements.txt, pin when frozen)
+# Dependencies for PatchDiff v2 (Postgres + pgvector / Supabase architecture)
 numpy>=1.26
 fastembed>=0.3          # ONNX embeddings, no torch
-openai>=1.30            # already present; used against a local OpenAI-compatible server
+openai>=1.30            # OpenAI API client
 requests>=2.31
 Flask>=3.0
 python-dotenv>=1.0
+psycopg[binary]>=3.1
+psycopg-pool>=3.2
+pgvector>=0.3.0

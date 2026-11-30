@@ -1,9 +1,9 @@
 """Compare BM25 vs dense vs hybrid on a gold query set.
 
 Gold file (jsonl): {"query": "harder to spam smokes", "relevant": ["<record_id>", ...]}
-  python -m patchdiff.search.eval_search data/labels/search_gold.jsonl
+  python -m patchdiff.search.eval_search data/labels/search_gold.jsonl [--dsn <url>]
 """
-import sys
+import argparse
 
 from patchdiff import config
 from patchdiff.db import connect
@@ -13,9 +13,10 @@ from patchdiff.metrics import recall_at_k, reciprocal_rank
 from patchdiff.search.index_manager import IndexManager
 
 
-def main(path):
-    gold = read_jsonl(path)
-    mgr = IndexManager(lambda: connect(config.DB_PATH), Embedder())
+def evaluate(gold_path, dsn=None):
+    gold = read_jsonl(gold_path)
+    conn_str = dsn or config.DATABASE_URL
+    mgr = IndexManager(lambda: connect(conn_str, prepare_threshold=None), Embedder())
     mgr.maybe_reload()
     ids = [r["record_id"] for r in mgr.records]
     for mode in ("bm25", "dense", "hybrid"):
@@ -30,4 +31,8 @@ def main(path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    ap = argparse.ArgumentParser()
+    ap.add_argument("gold_path")
+    ap.add_argument("--dsn", default=config.DATABASE_URL)
+    args = ap.parse_args()
+    evaluate(args.gold_path, args.dsn)

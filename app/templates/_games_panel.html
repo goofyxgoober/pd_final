@@ -1,0 +1,10 @@
+{# Partial: include it from a page template, and load static/jobs.css and static/jobs.js #}
+<section id="games-panel" class="games-panel">
+  <h3>Track a game</h3>
+  <form id="add-game-form" autocomplete="off">
+    <input id="appid-input" inputmode="numeric" placeholder="Steam app id (e.g. 730)" aria-label="Steam app id">
+    <button type="submit">Add</button>
+  </form>
+  <p id="games-error" class="games-error" role="alert" hidden></p>
+  <ul id="games-list" class="games-list"></ul>
+</section>

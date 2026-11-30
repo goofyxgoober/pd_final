@@ -1,0 +1,252 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> app/dev_server.py:33:13
+   |
+31 |       def manager():
+32 |           if "mgr" not in state:
+33 | /             from patchdiff.embeddings.embedder import Embedder   # lazy: the model loads on first query
+34 | |             from patchdiff.search.index_manager import IndexManager
+   | |___________________________________________________________________^
+35 |               path = app.config["PATCHDIFF_DB"]
+36 |               state["mgr"] = IndexManager(lambda: connect(path), Embedder())
+   |
+help: Organize imports
+   |
+32 |         if "mgr" not in state:
+   -             from patchdiff.embeddings.embedder import Embedder   # lazy: the model loads on first query
+33 +             from patchdiff.embeddings.embedder import (
+34 +                 Embedder,  # lazy: the model loads on first query
+35 +             )
+36 |             from patchdiff.search.index_manager import IndexManager
+   |
+
+FURB167 [*] Use of regular expression alias `re.I`
+  --> patchdiff/preprocess.py:9:66
+   |
+ 8 | # image tags carry no useful words, drop them with their urls
+ 9 | IMG_PATTERN = re.compile(r"\[img[^\]]*\].*?\[/img\]|<img[^>]*>", re.I | re.S)
+   |                                                                  ^^^^
+10 | URL_PATTERN = re.compile(r"(https?://|\{STEAM_[A-Z_]+\})\S*")
+11 | BBCODE_PATTERN = re.compile(r"\[/?[a-z0-9*]+(=[^\]]*)?[^\]]*\]", re.I)
+   |
+help: Replace with `re.IGNORECASE`
+   |
+8  | # image tags carry no useful words, drop them with their urls
+   - IMG_PATTERN = re.compile(r"\[img[^\]]*\].*?\[/img\]|<img[^>]*>", re.I | re.S)
+9  + IMG_PATTERN = re.compile(r"\[img[^\]]*\].*?\[/img\]|<img[^>]*>", re.IGNORECASE | re.S)
+10 | URL_PATTERN = re.compile(r"(https?://|\{STEAM_[A-Z_]+\})\S*")
+   |
+
+FURB167 [*] Use of regular expression alias `re.S`
+  --> patchdiff/preprocess.py:9:73
+   |
+ 8 | # image tags carry no useful words, drop them with their urls
+ 9 | IMG_PATTERN = re.compile(r"\[img[^\]]*\].*?\[/img\]|<img[^>]*>", re.I | re.S)
+   |                                                                         ^^^^
+10 | URL_PATTERN = re.compile(r"(https?://|\{STEAM_[A-Z_]+\})\S*")
+11 | BBCODE_PATTERN = re.compile(r"\[/?[a-z0-9*]+(=[^\]]*)?[^\]]*\]", re.I)
+   |
+help: Replace with `re.DOTALL`
+   |
+8  | # image tags carry no useful words, drop them with their urls
+   - IMG_PATTERN = re.compile(r"\[img[^\]]*\].*?\[/img\]|<img[^>]*>", re.I | re.S)
+9  + IMG_PATTERN = re.compile(r"\[img[^\]]*\].*?\[/img\]|<img[^>]*>", re.I | re.DOTALL)
+10 | URL_PATTERN = re.compile(r"(https?://|\{STEAM_[A-Z_]+\})\S*")
+   |
+
+FURB167 [*] Use of regular expression alias `re.I`
+  --> patchdiff/preprocess.py:11:66
+   |
+ 9 | IMG_PATTERN = re.compile(r"\[img[^\]]*\].*?\[/img\]|<img[^>]*>", re.I | re.S)
+10 | URL_PATTERN = re.compile(r"(https?://|\{STEAM_[A-Z_]+\})\S*")
+11 | BBCODE_PATTERN = re.compile(r"\[/?[a-z0-9*]+(=[^\]]*)?[^\]]*\]", re.I)
+   |                                                                  ^^^^
+12 | HTML_PATTERN = re.compile(r"<[^>]+>")
+13 | # words, numbers like 7.36a or 1.5, and percentages like 15%
+   |
+help: Replace with `re.IGNORECASE`
+   |
+10 | URL_PATTERN = re.compile(r"(https?://|\{STEAM_[A-Z_]+\})\S*")
+   - BBCODE_PATTERN = re.compile(r"\[/?[a-z0-9*]+(=[^\]]*)?[^\]]*\]", re.I)
+11 + BBCODE_PATTERN = re.compile(r"\[/?[a-z0-9*]+(=[^\]]*)?[^\]]*\]", re.IGNORECASE)
+12 | HTML_PATTERN = re.compile(r"<[^>]+>")
+   |
+
+SIM905 [*] Consider using a list literal instead of `str.split`
+  --> patchdiff/preprocess.py:16:17
+   |
+14 |   TOKEN_PATTERN = re.compile(r"[a-z]+(?:'[a-z]+)?|\d+(?:\.\d+)*[a-z]?%?")
+15 |
+16 |   STOPWORDS = set("""
+   |  _________________^
+17 | | a about above after again against all am an and any are as at be because been before
+18 | | being below between both but by can could did do does doing down during each few for
+19 | | from further had has have having he her here hers herself him himself his how i if in
+20 | | into is it its itself just me more most my myself no nor not now of off on once only or
+21 | | other our ours ourselves out over own same she should so some such than that the their
+22 | | theirs them themselves then there these they this those through to too under until up
+23 | | very was we were what when where which while who whom why will with you your yours
+24 | | yourself yourselves us also get got let s t ll re ve d m
+25 | | """.split())
+   | |___________^
+help: Replace with list literal
+   |
+15 |
+   - STOPWORDS = set("""
+   - a about above after again against all am an and any are as at be because been before
+   - being below between both but by can could did do does doing down during each few for
+   - from further had has have having he her here hers herself him himself his how i if in
+   - into is it its itself just me more most my myself no nor not now of off on once only or
+   - other our ours ourselves out over own same she should so some such than that the their
+   - theirs them themselves then there these they this those through to too under until up
+   - very was we were what when where which while who whom why will with you your yours
+   - yourself yourselves us also get got let s t ll re ve d m
+   - """.split())
+16 + STOPWORDS = set(["a", "about", "above", "after", "again", "against", "all", "am", "an", "and", "any", "are", "as", "at", "be", "because", "been", "before", "being", "below", "between", "both", "but", "by", "can", "could", "did", "do", "does", "doing", "down", "during", "each", "few", "for", "from", "further", "had", "has", "have", "having", "he", "her", "here", "hers", "herself", "him", "himself", "his", "how", "i", "if", "in", "into", "is", "it", "its", "itself", "just", "me", "more", "most", "my", "myself", "no", "nor", "not", "now", "of", "off", "on", "once", "only", "or", "other", "our", "ours", "ourselves", "out", "over", "own", "same", "she", "should", "so", "some", "such", "than", "that", "the", "their", "theirs", "them", "themselves", "then", "there", "these", "they", "this", "those", "through", "to", "too", "under", "until", "up", "very", "was", "we", "were", "what", "when", "where", "which", "while", "who", "whom", "why", "will", "with", "you", "your", "yours", "yourself", "yourselves", "us", "also", "get", "got", "let", "s", "t", "ll", "re", "ve", "d", "m"])
+17 |
+   |
+
+FURB167 [*] Use of regular expression alias `re.I`
+  --> patchdiff/preprocess.py:36:58
+   |
+35 |     # bullets become line breaks so sections stay separated
+36 |     text = re.sub(r"\[\*\]|<li[^>]*>", "\n", text, flags=re.I)
+   |                                                          ^^^^
+37 |     text = BBCODE_PATTERN.sub(" ", text)
+38 |     text = HTML_PATTERN.sub(" ", text)
+   |
+help: Replace with `re.IGNORECASE`
+   |
+35 |     # bullets become line breaks so sections stay separated
+   -     text = re.sub(r"\[\*\]|<li[^>]*>", "\n", text, flags=re.I)
+36 +     text = re.sub(r"\[\*\]|<li[^>]*>", "\n", text, flags=re.IGNORECASE)
+37 |     text = BBCODE_PATTERN.sub(" ", text)
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> patchdiff/records.py:1:1
+  |
+1 | / import argparse, hashlib, html, json, re, sqlite3
+2 | | from datetime import datetime, timezone
+3 | | from pathlib import Path 
+4 | | from patchdiff.labels import PATCH, weak_label 
+5 | | from patchdiff.preprocess import BBCODE_PATTERN, HTML_PATTERN, IMG_PATTERN, URL_PATTERN, load_posts 
+6 | | from dotenv import load_dotenv 
+7 | | import os 
+  | |_________^
+8 |
+9 |   load_dotenv()
+  |
+help: Organize imports
+   |
+   - import argparse, hashlib, html, json, re, sqlite3
+1  + import argparse
+2  + import hashlib
+3  + import html
+4  + import json
+5  + import os
+6  + import re
+7  + import sqlite3
+8  | from datetime import datetime, timezone
+   - from pathlib import Path 
+   - from patchdiff.labels import PATCH, weak_label 
+   - from patchdiff.preprocess import BBCODE_PATTERN, HTML_PATTERN, IMG_PATTERN, URL_PATTERN, load_posts 
+   - from dotenv import load_dotenv 
+   - import os 
+9  + from pathlib import Path
+10 +
+11 + from dotenv import load_dotenv
+12 +
+13 + from patchdiff.labels import PATCH, weak_label
+14 + from patchdiff.preprocess import (
+15 +     BBCODE_PATTERN,
+16 +     HTML_PATTERN,
+17 +     IMG_PATTERN,
+18 +     URL_PATTERN,
+19 +     load_posts,
+20 + )
+21 |
+   |
+
+FURB167 [*] Use of regular expression alias `re.I`
+  --> patchdiff/records.py:11:84
+   |
+ 9 | load_dotenv()
+10 | NUM = r"\d+(?:\.\d+)?"
+11 | TAGS = re.compile(r"(\[/?(?:h\d|o?list|\*)[^\]]*\]|</?(?:h\d|ul|ol|li)[^>]*>|\n)", re.I)
+   |                                                                                    ^^^^
+12 | SKIP = re.compile(r"\b(store|sales?|giveaway|merch|esports|tournaments?|credits|streams?)\b", re.I)
+13 | FROM_TO = re.compile(rf"from\s+({NUM}%?)\s+to\s+({NUM}%?)|({NUM}%?)\s*(?:->|\u2192)\s*({NUM}%?)", re.I)
+   |
+help: Replace with `re.IGNORECASE`
+   |
+10 | NUM = r"\d+(?:\.\d+)?"
+   - TAGS = re.compile(r"(\[/?(?:h\d|o?list|\*)[^\]]*\]|</?(?:h\d|ul|ol|li)[^>]*>|\n)", re.I)
+11 + TAGS = re.compile(r"(\[/?(?:h\d|o?list|\*)[^\]]*\]|</?(?:h\d|ul|ol|li)[^>]*>|\n)", re.IGNORECASE)
+12 | SKIP = re.compile(r"\b(store|sales?|giveaway|merch|esports|tournaments?|credits|streams?)\b", re.I)
+   |
+
+FURB167 [*] Use of regular expression alias `re.I`
+  --> patchdiff/records.py:12:95
+   |
+10 | NUM = r"\d+(?:\.\d+)?"
+11 | TAGS = re.compile(r"(\[/?(?:h\d|o?list|\*)[^\]]*\]|</?(?:h\d|ul|ol|li)[^>]*>|\n)", re.I)
+12 | SKIP = re.compile(r"\b(store|sales?|giveaway|merch|esports|tournaments?|credits|streams?)\b", re.I)
+   |                                                                                               ^^^^
+13 | FROM_TO = re.compile(rf"from\s+({NUM}%?)\s+to\s+({NUM}%?)|({NUM}%?)\s*(?:->|\u2192)\s*({NUM}%?)", re.I)
+14 | CHANGES = ("buff", "nerf", "bug_fix", "new_content", "other")
+   |
+help: Replace with `re.IGNORECASE`
+   |
+11 | TAGS = re.compile(r"(\[/?(?:h\d|o?list|\*)[^\]]*\]|</?(?:h\d|ul|ol|li)[^>]*>|\n)", re.I)
+   - SKIP = re.compile(r"\b(store|sales?|giveaway|merch|esports|tournaments?|credits|streams?)\b", re.I)
+12 + SKIP = re.compile(r"\b(store|sales?|giveaway|merch|esports|tournaments?|credits|streams?)\b", re.IGNORECASE)
+13 | FROM_TO = re.compile(rf"from\s+({NUM}%?)\s+to\s+({NUM}%?)|({NUM}%?)\s*(?:->|\u2192)\s*({NUM}%?)", re.I)
+   |
+
+FURB167 [*] Use of regular expression alias `re.I`
+  --> patchdiff/records.py:13:99
+   |
+11 | TAGS = re.compile(r"(\[/?(?:h\d|o?list|\*)[^\]]*\]|</?(?:h\d|ul|ol|li)[^>]*>|\n)", re.I)
+12 | SKIP = re.compile(r"\b(store|sales?|giveaway|merch|esports|tournaments?|credits|streams?)\b", re.I)
+13 | FROM_TO = re.compile(rf"from\s+({NUM}%?)\s+to\s+({NUM}%?)|({NUM}%?)\s*(?:->|\u2192)\s*({NUM}%?)", re.I)
+   |                                                                                                   ^^^^
+14 | CHANGES = ("buff", "nerf", "bug_fix", "new_content", "other")
+15 | COLS = ["record_id", "appid", "game", "gid", "url", "date", "post_title", "version",
+   |
+help: Replace with `re.IGNORECASE`
+   |
+12 | SKIP = re.compile(r"\b(store|sales?|giveaway|merch|esports|tournaments?|credits|streams?)\b", re.I)
+   - FROM_TO = re.compile(rf"from\s+({NUM}%?)\s+to\s+({NUM}%?)|({NUM}%?)\s*(?:->|\u2192)\s*({NUM}%?)", re.I)
+13 + FROM_TO = re.compile(rf"from\s+({NUM}%?)\s+to\s+({NUM}%?)|({NUM}%?)\s*(?:->|\u2192)\s*({NUM}%?)", re.IGNORECASE)
+14 | CHANGES = ("buff", "nerf", "bug_fix", "new_content", "other")
+   |
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+  --> patchdiff/records.py:77:20
+   |
+75 |               continue
+76 |           full = f"{parent}: {text}" if parent else text
+77 |           out.append(dict(record_id=hashlib.sha1(f"{post['gid']}|{i}|{full}".encode()).hexdigest()[:16],
+   |  ____________________^
+78 | |                         appid=str(post.get("appid") or ""), game=post.get("game"), gid=str(post["gid"]),
+79 | |                         url=post.get("url"), date=day, post_title=post.get("title"),
+80 | |                         version=ver.group(0) if ver else "", section=sec, parent=parent,
+81 | |                         text=text[:800], full_text=full[:1000]))
+   | |_______________________________________________________________^
+82 |       return out
+   |
+help: Rewrite as a literal
+
+BLE001 Do not catch blind exception: `Exception`
+   --> patchdiff/records.py:148:12
+    |
+146 |         from patchdiff.classifiers import load_model
+147 |         model = load_model("models/best.json")
+148 |     except Exception:
+    |            ^^^^^^^^^
+149 |         model = None  # falls back to title rules
+150 |     posts = [p for p in load_posts() if (model.predict(p) if model else weak_label(p)) == PATCH]
+    |
+
+Found 12 errors.
+[*] 10 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

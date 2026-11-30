@@ -1,0 +1,877 @@
+{"context": "Fixed some bad boosts and walkable ledges", "score": 0.4559059187767023, "llm": null}
+{"context": "Fixed third-person silent reload animations to play at correct speed", "score": 0.39386286283999994, "llm": null}
+{"context": "Purchase a Singapore 2026 Viewer Pass to receive an upgradable Singapore 2026 Coin. With an active pass, you can upgrade your coin and earn rewards by playing the Pick'Em Challenge. Additionally, you will show up on the Active Pass Leaderboard where you can compare your Pick'Em Challenge performance to your friends.", "score": 0.36336457698719593, "llm": null}
+{"context": "Added 8 new music kits from Monstercat.", "score": 0.387712068631425, "llm": null}
+{"context": "Fixed a case of defuse kits not getting correctly granted in Retakes.", "score": 0.4162325959745108, "llm": null}
+{"context": "Fixed T-side bots to attack CTs who try to defuse the bomb.", "score": 0.35235066923519187, "llm": null}
+{"context": "Added \"health_c4_preview\" output value in player_state objects for Game State Integration.", "score": 0.35420257675352174, "llm": null}
+{"context": "PGL Major Singapore 2026 Tournament Items > We've heard your feedback and made some adjustments. Team and Player Autograph stickers are available in Paper, Foil, Holo, and Gold finishes for a fixed price and can be purchased directly. Souvenirs are craftable for a fixed price as well based on the rarity of the weapon you choose.", "score": 0.4489422375488759, "llm": null}
+{"context": "Fixed a rendering hang on DX11", "score": 0.39933547741220726, "llm": null}
+{"context": "Improved avx / avx512 instruction set detection", "score": 0.3905322989682323, "llm": null}
+{"context": "Added support for GameRules.AddTeamMoney with CSTeamMoneyReason.NONE and an amount", "score": 0.3614549957093718, "llm": null}
+{"context": "Fixed a crash in GameRules.AddTeamMoney with CSTeamMoneyReason.NONE", "score": 0.39953305273326545, "llm": null}
+{"context": "Changed the classic dynamic crosshair alpha increments to 0.01", "score": 0.37243534570387604, "llm": null}
+{"context": "Changed the format of the crosshair share code to accommodate newly included crosshair settings", "score": 0.4111333926738069, "llm": null}
+{"context": "Various gap fixes and clipping adjustments.", "score": 0.38848689338400005, "llm": null}
+{"context": "Increased the maximum countdown-after-elimination time from 7 seconds to 14 seconds on end rooms and Convoy.", "score": 0.43797664723130325, "llm": null}
+{"context": "Warmup time once all players have connected, freeze time, and technical timeout time are all reduced.", "score": 0.380211040470702, "llm": null}
+{"context": "Various gap fixes and clipping adjustments.", "score": 0.455949102966976, "llm": null}
+{"context": "Some additional information about the new crosshair system:", "score": 0.42294881118188665, "llm": null}
+{"context": "Some additional information about the new crosshair system: > The new crosshair thickness and length units are in pixels. In the past, the values were defined with an arbitrary scale and converted to pixels based on display resolution so the same value would result in different pixel counts at different resolutions. With the new settings, if you want a 1-pixel wide crosshair with a bar length of 8 pixels and a gap of 4 pixels, then you would set: thickness = 1, length = 8, and gap = 4.", "score": 0.6324615794097007, "llm": null}
+{"context": "Added option to draw half-outlines. This will only draw the top-left portions of the outline for a crosshair.", "score": 0.40089339654301115, "llm": null}
+{"context": "Fixed a bug preventing 0 gap width from being respected.", "score": 0.385851955374002, "llm": null}
+{"context": "Reduced the minimum dynamic spread distance to 64 pixels. The new dynamic crosshair styles will show you the real weapon spread and inaccuracy and the 'Dynamic Spread Limit' setting is a limit on how far the crosshair will spread at maximum inaccuracy and spread. There is a baseline spread distance of 64 pixels which covers the weapons with the largest spread so that players can better understand how accurate they actually are with their equipped weapon.", "score": 0.5051941704867129, "llm": null}
+{"context": "Fixed a case where thirdperson player models would animate too fast while silent reloading.", "score": 0.3610955801370678, "llm": null}
+{"context": "Put your foot on the gas and floor it. Welcome to Rush, a new fast-paced 3v3 queued mode for CS2. Experience the push and pull as you advance through a gauntlet of randomly-selected battle arenas, and dominate your opponent to win the match!", "score": 0.4433499350024265, "llm": null}
+{"context": "Change You Can See > Today's update also includes several quality of life improvements, starting with blood and bullet impact visiblity. Blood is now much more bloody, and bullet impacts are far more impacty.", "score": 0.644401754927726, "llm": null}
+{"context": "Starjunk 95 > There's a new Music Kit in town, featuring the sounds of Starjunk 95. Experience music from the grooviest station in the galaxy, available now!", "score": 0.401312339887548, "llm": null}
+{"context": "Globally increased visual clarity and improved fidelity of bullet impact decals.", "score": 0.4281087139135019, "llm": null}
+{"context": "Some gap fixes and clipping adjustments around the blue doors in Mid.", "score": 0.38903834687845146, "llm": null}
+{"context": "Added ability to set a \"Clan Tag\" for players who are members of Steam Community Groups. You can adjust your Clan Tag from your Player Profile.", "score": 0.3950509076998761, "llm": null}
+{"context": "Added support for applying stickers to C4.", "score": 0.35938112638641456, "llm": null}
+{"context": "Added AddTeamMoney API method.", "score": 0.36886368381598433, "llm": null}
+{"context": "Fixed several bugs related to stale custom_hud_layout state when changing spectator targets.", "score": 0.43352908154773573, "llm": null}
+{"context": "Added CSPlantedC4.IsBombsiteB", "score": 0.35749438064839645, "llm": null}
+{"context": "Added CSPlantedC4.GetPlanter", "score": 0.35749438064839645, "llm": null}
+{"context": "Added CSPlantedC4.GetDefuser", "score": 0.35749438064839645, "llm": null}
+{"context": "Added CSPlantedC4.IsActive", "score": 0.35749438064839645, "llm": null}
+{"context": "Added CSPlantedC4.IsExploded", "score": 0.35749438064839645, "llm": null}
+{"context": "Added CSPlantedC4.IsDefused", "score": 0.35749438064839645, "llm": null}
+{"context": "Added CSPlantedC4.GetPlantTime", "score": 0.35749438064839645, "llm": null}
+{"context": "Added CSPlantedC4.GetExplodeTime", "score": 0.35749438064839645, "llm": null}
+{"context": "Added CSPlantedC4.GetDefuseStartTime", "score": 0.35749438064839645, "llm": null}
+{"context": "The original dynamic pricing system determined the relative interest in players and teams, but it didn't produce reasonable prices. So the Ranked stickers have a lower price, but with the same relationship between players and teams as the Event Series stickers (as of today's update).", "score": 0.3876137686987632, "llm": null}
+{"context": "Check out the new stickers and support your favorite players and teams! The Cologne 2026 Shop will be available until September 29th.", "score": 0.4494719827321735, "llm": null}
+{"context": "Removed map-wide minimum one point of damage from new C4 explosions.", "score": 0.3643168031352885, "llm": null}
+{"context": "Fixed a case where new C4 damage was calculated incorrectly near boundaries to other map areas.", "score": 0.48635308919091547, "llm": null}
+{"context": "New C4 explosions now apply more force to dropped weapons.", "score": 0.3643168031352885, "llm": null}
+{"context": "Various stability improvements.", "score": 0.3553285147453781, "llm": null}
+{"context": "Added two new weapon collections based on the recent Call to Arms community announcement: Spy Tech + Arabesque", "score": 0.3518902577008128, "llm": null}
+{"context": "Added two new sticker collections based on the recent Call to Arms community announcement: Fruits & Vegetables + Auto Racing", "score": 0.3718705578034776, "llm": null}
+{"context": "Clipping fix to prevent pixel boost at Top of Mid", "score": 0.38213958223467054, "llm": null}
+{"context": "Reporting for Active Duty > Cache has officially arrived, and replaces Overpass in the active duty map pool. Put your hard-earned strats to the test and rise through the Premier ranks in CS2's newest battlefield.", "score": 0.401312339887548, "llm": null}
+{"context": "Get out of there, it's gonna blow! > Season 5 has arrived with some explosive changes to CS2--bomb damage has been completely reworked.", "score": 0.45203893506633086, "llm": null}
+{"context": "Answering the Call > We sent out a call to arms recently for some new weapon and sticker collections, and the community answered! Head to the Armory, where you'll find two new weapon collections, Arabesque and Spy Tech.", "score": 0.45016600268752216, "llm": null}
+{"context": "Answering the Call > Two new sticker collections, Fruits & Vegetables and Auto Racing, have also been added to the Armory.", "score": 0.45016600268752216, "llm": null}
+{"context": "...And More > We've fixed some bugs, tweaked some maps, and scoreboard performance has been improved so you can check your stats as often as you like.", "score": 0.583044465080298, "llm": null}
+{"context": "...And More > Check out the release notes for all the details in today's update!", "score": 0.3832964298601381, "llm": null}
+{"context": "Facing the defending Major Champions in the Quarterfinals, Falcons defeated Vitality 2-1, with each map taking 24 rounds to determine a winner. The Semifinals weren't any easier, where the Falcons met Team Spirit in a best of three that saw two maps go to Overtime. In the end, the Falcons outlasted Team Spirit 16:12 on Dust II, taking the series 2-1 and booking their first appearance in the Grand Finals.", "score": 0.4069738229582657, "llm": null}
+{"context": "In the Grand Finals the Falcons left no doubt, defeating FURIA 3-0 to claim the organization's first Major Championship.", "score": 0.39682840782151846, "llm": null}
+{"context": "To celebrate the closing of the Cologne Major, new items are available in the Major Shop: the IEM Cologne 2026 Champions Autograph stickers (featuring Paper, Holo, Foil, and Gold autographs from Falcons players), and IEM Cologne 2026 Highlight Charms (featuring 10 highlights for each of the six stages of the Cologne 2026 Major, and the Falcons' trophy-lifting moment.)", "score": 0.4886607345419771, "llm": null}
+{"context": "Congratulations to the Falcons, champions of the Cathedral and champions of the IEM Cologne 2026 Major!", "score": 0.3647093237416962, "llm": null}
+{"context": "After losing the opening map of their Playoffs, FURIA have been unbeaten, rallying back against 9z Team to win 2-1 in the Quarterfinals and taking down Aurora Gaming 2-0 in the Semifinals to reach the Grand Finals for the first time in the organization's history.", "score": 0.3507410156163271, "llm": null}
+{"context": "Added display of lowest and highest sticker price in the last 7 days in the Cologne 2026 Major Shop.", "score": 0.421089194451464, "llm": null}
+{"context": "Added stickers showcase to the Cologne 2026 Major Hub tile on the main menu.", "score": 0.35669944729819575, "llm": null}
+{"context": "Pick'Em > Purchase and activate a Cologne 2026 Viewer Pass, and you'll receive a 2026 Cologne Major Challenge Coin. Play the Pick'Em Challenge to upgrade your Challenge Coin from Bronze to Silver, Gold, or Diamond and with each upgrade you'll get 300 tokens that you can redeem for the stickers or souvenirs of your choice.", "score": 0.45016600268752216, "llm": null}
+{"context": "Q. What if the sticker price goes down after I redeem my tokens? > If the price of any redeemed sticker decreases by 25 tokens or more within the next 24 hours, we'll automatically issue you a refund of tokens for the difference between your redemption price and the lowest price in that period. Refunds are automatically credited to your tokens balance after one week.", "score": 0.574442516811659, "llm": null}
+{"context": "Purchase a Cologne 2026 Viewer Pass to receive an upgradable Cologne 2026 Coin. With an active pass, you can upgrade your coin and earn rewards by playing the Pick'Em Challenge. Additionally, you will show up on the Active Pass Leaderboard where you can compare your Pick'Em Challenge performance to your friends.", "score": 0.3560501245942589, "llm": null}
+{"context": "Adjusted player and grenade collision.", "score": 0.3503963324322974, "llm": null}
+{"context": "Adjusted material blending to improve accuracy of footstep sounds.", "score": 0.47843300586682125, "llm": null}
+{"context": "Added weapon_accuracy_stack_boost_limit (default value \"2\") to apply ladder inaccuracy to players boosted by a stack of this many or more players.", "score": 0.443370043829325, "llm": null}
+{"context": "Adjustments to AWP draw to idle animation transition.", "score": 0.3639968705931357, "llm": null}
+{"context": "Added roundmvpanthem_02 for all NIGHTMODE II music kits which plays at 1:5 ratio.", "score": 0.4104053978603608, "llm": null}
+{"context": "Adjusted XP limits in Deathmatch and Arms Race.", "score": 0.3506634258667988, "llm": null}
+{"context": "Adjusted grenade clipping throughout map.", "score": 0.35319090829144206, "llm": null}
+{"context": "Adjusted particle effect sprite opacity for fully occluded flashbangs.", "score": 0.35319090829144206, "llm": null}
+{"context": "Improved smoke lighting consistency.", "score": 0.3555106057938362, "llm": null}
+{"context": "Minor adjustments to dropped pistol magazine velocity.", "score": 0.3555106057938362, "llm": null}
+{"context": "Ambient Occlusion adjustment settings in Environment Blend shader restored.", "score": 0.35319090829144206, "llm": null}
+{"context": "Minor mix changes and adjustments.", "score": 0.43797667852460603, "llm": null}
+{"context": "Fixed issue where C4 equip sound was not getting interrupted by other equip sounds.", "score": 0.38400970179319466, "llm": null}
+{"context": "Fixed XM1014 shells flickering when starting a reload.", "score": 0.3989892768120996, "llm": null}
+{"context": "Fixed bugs with dual berettas in first person and in spectator mode.", "score": 0.3644094650415276, "llm": null}
+{"context": "Fixed inspect/cancel causing multiple worldmodel deploys.", "score": 0.3548272341501959, "llm": null}
+{"context": "Adjusted the firstperson in-air crouch transition time to match the thirdperson animation better.", "score": 0.37394269448383016, "llm": null}
+{"context": "Fixed a case where high frequency stutter steps would cause large pose changes.", "score": 0.47820128432318987, "llm": null}
+{"context": "Fixed a case where legs would snap when quickly stopping and then continuing in same direction.", "score": 0.3791568139563354, "llm": null}
+{"context": "Adjusted thirdperson bomb plant animation to more closely match firstperson animation.", "score": 0.3699052679157574, "llm": null}
+{"context": "Adjusted official map guides to match new surface smoothing.", "score": 0.4486767556878003, "llm": null}
+{"context": "Dropped weapons with silencers now correctly reflect the silenced state.", "score": 0.38895433289114295, "llm": null}
+{"context": "Trade offers containing Counter-Strike 2 items are now limited to 1,000 items.", "score": 0.38870322937993196, "llm": null}
+{"context": "Adjusted camera motion due to recoil to match CS:GO more closely. Bullet trajectories should continue to match CS2.", "score": 0.3698367259779398, "llm": null}
+{"context": "Minor adjustments to viewmodel animations.", "score": 0.35185570526628024, "llm": null}
+{"context": "Fixed several cases where crouch transitions in the air were instantaneous.", "score": 0.3695063240997552, "llm": null}
+{"context": "Fixed a bug where MVP panel characters weren't resetting correctly.", "score": 0.45515726318958416, "llm": null}
+{"context": "All changes from the animgraph_2_beta build are now live. \\[ ANIMGRAPH 2 ]", "score": 0.4801495533165532, "llm": null}
+{"context": "Minor adjustments to viewmodel animations.", "score": 0.391543721710472, "llm": null}
+{"context": "Adjusted general weapon deploy animation logic.", "score": 0.36953383940672657, "llm": null}
+{"context": "Fixed issues with transitioning between knife attacks.", "score": 0.3567755031435592, "llm": null}
+{"context": "Adjusted ground smoothing at locations where sloped ground surfaces transition to flat ground.", "score": 0.36721414190433255, "llm": null}
+{"context": "Fixed held grenades inheriting incorrect scale in some circumstances such as after being dropped and picked up.", "score": 0.3567755031435592, "llm": null}
+{"context": "Fixed a crash at halftime when transitioning from CT to T.", "score": 0.3544558056411651, "llm": null}
+{"context": "The following changes are available in the animgraph_2_beta build. To opt into the beta build, follow the instructions here: \\[ ANIMGRAPH 2 ]", "score": 0.44711416342687194, "llm": null}
+{"context": "The following changes are available in the animgraph_2_beta build. To opt into the beta build, follow the instructions here: \\[ ANIMGRAPH 2 ]", "score": 0.470550771806172, "llm": null}
+{"context": "Fixed wrong pose when backing into corners", "score": 0.38357401331400304, "llm": null}
+{"context": "Improved stuttering of 3rd person aim", "score": 0.3946195715589708, "llm": null}
+{"context": "Fix pop when switching weapons after throwing a grenade", "score": 0.35907865002690376, "llm": null}
+{"context": "Fixed head wobbling when planting C4", "score": 0.4242085713416421, "llm": null}
+{"context": "Fixed issue when holding inspect and changing weapons", "score": 0.45161247535441795, "llm": null}
+{"context": "The following changes are available in the animgraph_2_beta build. To opt into the beta build, follow the instructions here: \\[ NETWORK]", "score": 0.3610963489904578, "llm": null}
+{"context": "It's time for you to take a look, poke around for bugs, and tell us what you think. To opt into the beta build, follow the instructions [url= and choose the 'animgraph_2_beta' build. Note that you will not be able to connect to Valve servers while you are using the beta build. To report bugs or provide feedback about Animgraph 2, please email csgoteamfeedback@valvesoftware.com with the subject \"AG2 Beta\".", "score": 0.582760455721419, "llm": null}
+{"context": "The following changes are available in the animgraph_2_beta build. To opt into the beta build, follow the instructions here: \\[ ANIMGRAPH 2 ] The CS2 animation system has been updated to Animgraph 2, which reduces CPU and networking costs associated with animation.", "score": 0.5992453881695958, "llm": null}
+{"context": "All third-person animations have been re-authored, and in several cases adjusted in response to player feedback.", "score": 0.3767579600828225, "llm": null}
+{"context": "In support of Animgraph 2, the logic adjusting player height on sloped surfaces has been refactored.", "score": 0.366951811761175, "llm": null}
+{"context": "In support of Animgraph 2, the logic adjusting player height on sloped surfaces has been refactored. > As a result of this change, grenade lineups on sloped surfaces may have changed.", "score": 0.4221008088266334, "llm": null}
+{"context": "New c4 equip sound.", "score": 0.3623570632840887, "llm": null}
+{"context": "sv_allow_annotations_access_level supports 3 values: 0 \u2013 disabled. 1 \u2013 limited view. 2 \u2013 full and editable.", "score": 0.37632637637415356, "llm": null}
+{"context": "Map Guides in Competitive Matches > We get it. You could learn some smokes offline, but who has the time?", "score": 0.42394924907282217, "llm": null}
+{"context": "Map Guides in Competitive Matches > To help you pick up some new tricks, map guides can now be used during the first five rounds of the half in your competitive matches. Competitive map guides are more limited than the ones you use offline, but should be enough to give you a few reminders.", "score": 0.4525987566694004, "llm": null}
+{"context": "The Dead Hand Collection is now available, featuring 17 finishes from community contributors, and including 22 all-new gloves as rare special items.", "score": 0.35374513809587227, "llm": null}
+{"context": "Today we're introducing the Dead Hand Collection, featuring 17 finishes from community contributors and 22 all-new gloves as rare special items.", "score": 0.6456563062257954, "llm": null}
+{"context": "Mutually Assured Distraction > The Dead Hand collection features 22 all-new gloves guaranteed to add style to your highlight reel.", "score": 0.4354281844043836, "llm": null}
+{"context": "Fixed a case of visual corruption using iron sights on AMD GPUs.", "score": 0.3540794815174928, "llm": null}
+{"context": "Expanding list of console variables addons are allowed to change.", "score": 0.40234492634153796, "llm": null}
+{"context": "Adjusted player clipping around new drop.", "score": 0.39642016878684605, "llm": null}
+{"context": "Weekly Care Package > Today we are introducing two new collections to your weekly care package. One has color and the other one does not. We'll let you figure out which is which.", "score": 0.45016600268752216, "llm": null}
+{"context": "LTD Edition > The armory also has a new entry--the AK-47 | Aphrodite. With mother-of-pearl accents and amber patina, this entry varies in both wear and pattern:", "score": 0.401312339887548, "llm": null}
+{"context": "Minor adjustments to the MP7 and MP5-SD:", "score": 0.39168840131481514, "llm": null}
+{"context": "Minor adjustments to the MP7 and MP5-SD: > Reduced price by $100.", "score": 0.377594703172757, "llm": null}
+{"context": "Reduced price of the PP-Bizon by $100.", "score": 0.377594703172757, "llm": null}
+{"context": "Added two all-new weapon collections to the Weekly Care Package drop list: Harlequin, Achroma", "score": 0.35290639230693865, "llm": null}
+{"context": "Removed four weapon collections from the Weekly Care Package drop list: Safehouse, Dust 2, 2018 Nuke Collection, and the 2018 Inferno Collection", "score": 0.35290639230693865, "llm": null}
+{"context": "Added a new Limited Edition Item: the AK47 | Aphrodite", "score": 0.3696210311162468, "llm": null}
+{"context": "Starting January 1, 2026, the newest Service Medal will be available in-game.", "score": 0.4335487225228095, "llm": null}
+{"context": "Reach Global General (Rank 40) to reset your Profile Rank and earn (or upgrade) your 2026 Service Medal.", "score": 0.352350626487923, "llm": null}
+{"context": "Team Vitality are trying to win back to back Majors, a feat which hasn't been accomplished since 2019. FaZe Clan are trying to win their second Counter-Strike Major after being runners up in 2 of the last 3.", "score": 0.37436120381023313, "llm": null}
+{"context": "Counter-Strike's first ever best of five Major Grand Finals begins tomorrow, December 14th at 18:00 CET.", "score": 0.3701511462321529, "llm": null}
+{"context": "FURIA and Team Spirit finished Stage III with perfect 3-0 records. MOUZ, The MongolZ, and Vitality advanced at 3-1, and Falcons, FaZe Clan, and Natus Vincere survived with 3-2 records.", "score": 0.37404019544138484, "llm": null}
+{"context": "Playoffs begin tomorrow, December 11th from the 20,000 seat MVM Dome with the following Quarterfinals matchups:", "score": 0.35405989533872, "llm": null}
+{"context": "Today we are introducing optional Supplemental Terms for releasing Counter-Strike 2 items in-game, found", "score": 0.38030897269711983, "llm": null}
+{"context": "Weapon finish: $35,000.00 USD", "score": 0.3591730819461153, "llm": null}
+{"context": "Sticker: $6,000.00 USD", "score": 0.35447621733478096, "llm": null}
+{"context": "Charm: $6,000.00 USD", "score": 0.35004439984459923, "llm": null}
+{"context": "A Call to Arms-ory > To submit weapon finishes and/or stickers to the Call to Arms, select the appropriate option using the updated Counter-Strike 2 Workshop Tool: If you already have Steam Workshop submissions you believe fit into these themes, you will need to re-submit the items and tag them using the options above. Finally, today we're releasing the Dr. Boom charm model, which can be painted and submitted for a future community charm collection. And we're adding a new Paint Kit type, Custom Paint Job Extended, which includes options for iridescence and other features. We're excited to see what you come up with!", "score": 0.4772723853549606, "llm": null}
+{"context": "Fixed a wiggle at the end of SG 556 deploy animation.", "score": 0.35827557068961474, "llm": null}
+{"context": "Stability improvements.", "score": 0.36369692867381276, "llm": null}
+{"context": "Fixed ability to plant C4 while standing on top of a teammate.", "score": 0.38464347476247884, "llm": null}
+{"context": "Fixed a rendering bug on transparent charms attached to planted C4 or dropped weapons.", "score": 0.4227462329968964, "llm": null}
+{"context": "Fixed a bug where Budapest 2025 Coin sometimes wasn't showing up in the scoreboard.", "score": 0.4131640021055646, "llm": null}
+{"context": "Fixed a replay bug causing infinite shell casing effects.", "score": 0.351921504962819, "llm": null}
+{"context": "Purchase a Budapest 2025 Viewer Pass to receive an upgradable Budapest 2025 Coin. With an active pass, you can upgrade your coin and earn extra souvenir packages by playing the Pick'Em Challenge. Additionally, you will show up on the Active Pass Leaderboard where you can compare your Pick'Em Challenge performance to your friends.", "score": 0.3568418672476759, "llm": null}
+{"context": "Added new \"Sticker Slab\" item, a charm that seals any sticker and can be attached to weapons. The sealed sticker can be returned to your inventory at any time by cracking open and discarding the slab.", "score": 0.35352187857871714, "llm": null}
+{"context": "Increased the maximum effective sv_maxvelocity to 16,384 units per second. The default value of 3500 is unchanged.", "score": 0.47786566928325314, "llm": null}
+{"context": "Fixed a case where clients would mispredict jump button presses.", "score": 0.36515636134905616, "llm": null}
+{"context": "Make Your Picks > You can begin supporting your favorite teams participating in the Major with the Budapest 2025 Viewer Pass. Your activated Budapest 2025 Viewer Pass includes a coin that can be upgraded by playing the Pick'Em challenge. Pass holders gain access to unlimited team graffiti for the duration of the event and can earn and purchase Souvenir Tokens, which can be redeemed for a Souvenir from the match of your choice. And back by popular demand, Playoff Souvenirs for the StarLadder Budapest Major come with Souvenir Charms, featuring highlights from the match!", "score": 0.3543436937742046, "llm": null}
+{"context": "Today we're adding a new feature to demo playback called TrueView . With TrueView, demo playback will match the player's original experience much more closely. Previously, demo playback showed the server's view of the world, without accounting for network latency. This could be confusing because shots would hit that didn't look like they should have, and vice versa. TrueView provides a more accurate representation of the observed player's experience by re-running their . The video below shows the difference between the old demo playback and the same playback with TrueView. A few caveats:", "score": 0.3711946703625052, "llm": null}
+{"context": "Additionally, we're shipping movement changes that we made available last week in a beta branch. All that and more and today's update!", "score": 0.4347838034839788, "llm": null}
+{"context": "Animation fixes for G3SG1 bolt.", "score": 0.41364817036420676, "llm": null}
+{"context": "Fixed developer console scrollbar to accept mouse clicks.", "score": 0.3737470914688968, "llm": null}
+{"context": "Retake loadout cards will now randomly offer M4A1-S or M4A4 if player has both equipped in their CT loadout.", "score": 0.4292775263046797, "llm": null}
+{"context": "Added Body Armor to 4v3, 4 Bad Guys Left, and Blind Fire cards.", "score": 0.49611227214589815, "llm": null}
+{"context": "Fixed idle animations on CZ75-Auto, SSG 08, AUG, Galil AR.", "score": 0.4507592834738778, "llm": null}
+{"context": "Performance improvements.", "score": 0.3911997413781009, "llm": null}
+{"context": "Stability improvements.", "score": 0.37397040852666763, "llm": null}
+{"context": "Improvements to animation fidelity during demo playback.", "score": 0.37397040852666763, "llm": null}
+{"context": "Increased matchmaking party size for Retakes to allow 4 players in a party.", "score": 0.3744232295297677, "llm": null}
+{"context": "Adjustments to top of Quad and under Balcony to improve visibility.", "score": 0.41484058518211286, "llm": null}
+{"context": "Extended functionality of the \"Trade Up Contract\" to allow exchanging 5 items of Covert quality as follows:", "score": 0.3539363499997049, "llm": null}
+{"context": "The bomb has been planted and you're running out of time. It's the return of retakes! In this classic game mode, each round drops you in to a fast-paced 4v3 after-plant scenario. Select your loadout card each round, check the map to coordinate with your teammates, and use your resources wisely to defuse (or defend) the planted bomb. The clock is ticking, what are you waiting for? Jump into a retakes server now!", "score": 0.3543436937742046, "llm": null}
+{"context": "Improved core utilization of some client particle and sound effects processing, reducing overall CPU usage when players are shooting.", "score": 0.4294831022371142, "llm": null}
+{"context": "Defusing C4 will now lower the viewmodel weapon, prevent scoping, and delay firing the weapon by 150ms after exiting the defuse.", "score": 0.405288348678863, "llm": null}
+{"context": "Added BOOSTS value to CSGearSlot. This is the gear slot for healthshots.", "score": 0.3950596964059139, "llm": null}
+{"context": "A new pre-release build (\u201c1.41.1.3-rc1\u201d) is now available in the CS2 beta depot. This build is not compatible with public matchmaking. For instructions on how to opt into a CS2 beta depot build, visit the following page: \\[ ENGINE ]", "score": 0.4429749219852969, "llm": null}
+{"context": "Reworked bullet penetration simulation to reduce CPU usage.", "score": 0.354318700636674, "llm": null}
+{"context": "Improved core utilization of some client particle and sound effects processing, reducing overall CPU usage when players are shooting.", "score": 0.43385454662544715, "llm": null}
+{"context": "Defusing C4 will now lower the viewmodel weapon, prevent scoping, and delay firing the weapon by 150ms after exiting the defuse.", "score": 0.42778225119894864, "llm": null}
+{"context": "Fixed a case where 1 tick was incorrectly subtracted from sv_predictable_damage_tag_ticks.", "score": 0.3718578198430871, "llm": null}
+{"context": "Added BOOSTS value to CSGearSlot. This is the gear slot for healthshots.", "score": 0.3994311407942468, "llm": null}
+{"context": "Adjusted AUG and SG 553 scope dot sizes.", "score": 0.3740055518763406, "llm": null}
+{"context": "Fixed a bug where new callbacks could be invoked multiple times after a script reload.", "score": 0.4206964498230251, "llm": null}
+{"context": "Fixed missing Instance.IsFreezePeriod.", "score": 0.36473334291274895, "llm": null}
+{"context": "Fixed Instance.OnGunReload and Instance.OnGunFire not working for XM1014, Nova, and Sawed-Off.", "score": 0.3932877513011622, "llm": null}
+{"context": "Added Missing Link Community Charms collection featuring 23 new charms created by Counter-Strike Workshop community artists.", "score": 0.412231878595193, "llm": null}
+{"context": "Added Dr. Boom Charms collection featuring 22 new charms.", "score": 0.4698836671834379, "llm": null}
+{"context": "Added 2025 Community Stickers collection featuring 29 new stickers created by Counter-Strike Workshop community artists.", "score": 0.5225859370857624, "llm": null}
+{"context": "Added Sugarface 2 Stickers collection featuring 9 new stickers with the Sugarface theme.", "score": 0.4873841484986564, "llm": null}
+{"context": "Minor adjustments to MAC-10 and R8 Revolver skinning.", "score": 0.4062175339659152, "llm": null}
+{"context": "Let's get right into it. Today's update features new Wingman and Competitive community maps, along with brand new charms (including community designs), stickers, and more.", "score": 0.45016600268752216, "llm": null}
+{"context": "New Armory Content > It's a lil' HE grenade... for your gun. It doesn't explode, but it sure is charming . Introducing the all new Dr. Boom Charms, now available in the Armory. A few months ago we added charms to the workshop, and you responded. For some insight into the creative and occasionally twisted minds of the CS2 community, check out the Missing Link Community Charms in the Armory. Speaking of community designs, the Armory now features two brand new sticker collections, including the return of Sugarface!", "score": 0.549833997312478, "llm": null}
+{"context": "Changed point_script entity to no longer remove itself on a failed script load during spawn. Instead it will remain in an inactive state and listen for script changes if the game is running in tools mode.", "score": 0.44101438569487933, "llm": null}
+{"context": "Fixed purchasing errors for users with Steam Wallet funds in Chilean Peso, Colombian Peso, Costa Rican Col\u00f3n, Indonesian Rupiah, Indian Rupee, Japanese Yen, South Korean Won, Kazakhstani Tenge, New Taiwan Dollar, Ukrainian Hryvnia, Uruguayan Peso, and Vietnamese Dong.", "score": 0.36693689336106167, "llm": null}
+{"context": "Fixed type declaration for the newAngles parameter of Entity.Teleport.", "score": 0.4066783614472444, "llm": null}
+{"context": "Hear that? It's the sound of a new update in CS2... and your grenades, which now have unique higher-fidelity sounds for draw, inspect, pin-pull, and throw. For community map makers, there's a new scripting system available along with some examples for you to check out. All that and more in today's update!", "score": 0.549833997312478, "llm": null}
+{"context": "Genesis Collection > Introducing the Genesis Collection, featuring 17 finishes from community contributors. Genesis Collection items can be accessed via Genesis Uplink Terminals, which are available as a weekly drop.", "score": 0.401312339887548, "llm": null}
+{"context": "Fixed a case where viewmodel motion due to view angle changes depended on the direction you were facing.", "score": 0.44641020644049245, "llm": null}
+{"context": "Fixed an issue where player sounds would not visualize correctly on the minimap.", "score": 0.42775744771238733, "llm": null}
+{"context": "Fixed a crash when changing sound devices.", "score": 0.46735180883010463, "llm": null}
+{"context": "Fixed a case where sounds would play incorrectly as players move through water.", "score": 0.3707681904131682, "llm": null}
+{"context": "Fixed a case where viewmodel motion due to view angle changes misbehaved at certain frame rates.", "score": 0.4192822511331915, "llm": null}
+{"context": "Added new blending options for ancient materials including wetness and moss.", "score": 0.38242263306280444, "llm": null}
+{"context": "New Limited Time Item, the M4A1-S | Solitude, is now available in The Armory.", "score": 0.37863009073890547, "llm": null}
+{"context": "Improved deploy +quick inspect animations for all knives.", "score": 0.35777044165664396, "llm": null}
+{"context": "Improved deploy +quick inspect animations for the AK, Galil, AUG, PP-Bizon.", "score": 0.38915484949604007, "llm": null}
+{"context": "Improved deploy animations for the AWP, M4A4, M4A1-S.", "score": 0.5296940603848409, "llm": null}
+{"context": "Improved animations for legacy SSG08 models.", "score": 0.42479647280797045, "llm": null}
+{"context": "Fixed XM1014 blocking crosshair during reload.", "score": 0.3512213922170427, "llm": null}
+{"context": "Rendering resolution and aspect ratio can now be changed in fullscreen windowed mode.", "score": 0.360090139159038, "llm": null}
+{"context": "fps_max can no longer be changed while connected to a server.", "score": 0.35777044165664396, "llm": null}
+{"context": "Fixed a case where movement button changes were ignored while adjusting view angles at very high frame rates", "score": 0.5611458339489875, "llm": null}
+{"context": "Fixed a case where air strafing would result in higher than usual velocities", "score": 0.37476434357282157, "llm": null}
+{"context": "Various bug fixes and and changes to first-person animations and sounds", "score": 0.40463079704048277, "llm": null}
+{"context": "Fixed a bug where the CS2 music kit was replaced by the CS:GO music kit", "score": 0.35535672244300115, "llm": null}
+{"context": "Fixed a case where individual player voice volume adjustments weren't working correctly", "score": 0.5235519235043818, "llm": null}
+{"context": "Various improvements to weapon reload and draw sounds in conjunction with AnimGraph2 updates.", "score": 0.4595991768035378, "llm": null}
+{"context": "Added new speed-sensitive sounds that play while surfing (can be turned on with sv_surf_sounds, and can be adjusted via snd_surf_volume_inair, snd_surf_volume_map, snd_surf_volume_slide)", "score": 0.5092523649650383, "llm": null}
+{"context": "Added new cover on A site by Hell train", "score": 0.37781686286991495, "llm": null}
+{"context": "Added new cover and adjusted platform on B site outside of Z", "score": 0.5140294173706222, "llm": null}
+{"context": "Added new cover in Upper B halls", "score": 0.38634954734393373, "llm": null}
+{"context": "Adjusted Banana visuals to improve player legibility", "score": 0.4081315237451632, "llm": null}
+{"context": "MP9 - increased recoil magnitude and substantially reduced jumping accuracy", "score": 0.4886825490382327, "llm": null}
+{"context": "New for Season 3 > With the new season comes an update to the Active Duty Map Pool: Overpass is back in, and Anubis is out.", "score": 0.43350893160533566, "llm": null}
+{"context": "New for Season 3 > There are a few gameplay changes with Season Three. Fire from the incendiary grenade now spreads faster, occupying space rapidly to counter rushing Ts. The MP9 has gotten a bit of a nerf, with a harder to control spray and substantially less jumping accuracy. There's also a change to the CT economy: win or lose, CTs now receive a shared team award for each T eliminated in the round, so the more you win and the closer you keep your losses, the more you'll have to spend.", "score": 0.5664910683946645, "llm": null}
+{"context": "Trade Protected Items > Today we are introducing a new feature to help keep your Counter-Strike items secure. In the unlikely event that you lose control of your account or were the target of a scam by a bad actor, you may reverse all Counter-Strike item trades from the last 7 days.", "score": 0.6491807393252901, "llm": null}
+{"context": "Trade Protected Items > Obviously we hope you'll never need it, but you can review your recent trades and find the trade reversal feature on the Trade History page on your Steam Account. For more information about what happens when trades are reversed, visit the [url=\"", "score": 0.5206563840612757, "llm": null}
+{"context": "Various stability improvements.", "score": 0.35857578823557623, "llm": null}
+{"context": "Fixed community maps not reloading correctly with \"restart\" command.", "score": 0.4106290596189736, "llm": null}
+{"context": "Facing The MongolZ in the Grand Finals, Team Vitality lost the opening map 13:5, then stormed back on the next two, winning 13:4 on Dust II and 13:6 on Inferno to win the BLAST.tv Austin Major and the organization's second Major Championship.", "score": 0.35832050500218626, "llm": null}
+{"context": "The Grand Finals begin tomorrow, June 22nd at 12:30 CDT. Don't miss a second!", "score": 0.37937395683238956, "llm": null}
+{"context": "Stick to Your Guns > We've partnered with Games Workshop to celebrate the Warhammer Skulls 2025 event by releasing four Warhammer 40,000-themed sticker capsules.", "score": 0.4039018559590698, "llm": null}
+{"context": "Stick to Your Guns > Themed after Warhammer 40,000 decal sheets, you'll find the Warhammer 40,000 Adeptus Astartes, Traitor Astartes, Imperium, and Xenos Sticker Capsules in-game now!", "score": 0.4291368450836802, "llm": null}
+{"context": "Fixed a case where molotov and incendiary fire was visible through the AK-47 viewmodel.", "score": 0.39620826226695977, "llm": null}
+{"context": "Fixed a case where stickers covering the gap on the front grip of the AK-47 weren't lit correctly in left hand mode.", "score": 0.5126994262022685, "llm": null}
+{"context": "Shortened front end of the AK-47 fire sound.", "score": 0.38306684393264057, "llm": null}
+{"context": "Reduced delay for body shot impact sounds from the attacker perspective.", "score": 0.3700410041028089, "llm": null}
+{"context": "Body shot impact sounds from the attacker perspective will momentarily reduce the volume of weapon fire and ambience to help ensure feedback remains audible.", "score": 0.3602929897305174, "llm": null}
+{"context": "Various crash fixes and stability improvements.", "score": 0.40422791905767747, "llm": null}
+{"context": "Various fixes for running on Linux with SDL_VIDEODRIVER=wayland.", "score": 0.3557138583376542, "llm": null}
+{"context": "Various UI sound bug fixes and tweaks.", "score": 0.3859124104667461, "llm": null}
+{"context": "Various crash fixes and stability improvements.", "score": 0.3859124104667461, "llm": null}
+{"context": "Fixed a bug where input bindings to scancode56 (US English key \"/\") wouldn't persist across app launches.", "score": 0.4148360774164577, "llm": null}
+{"context": "New Drop Collections > Your weekly care packages just got a bit more interesting. Three new weapon collections have been added to the care package drop list, so keep an eye out for items from the all-new Ascent, Boreal, and Radiant collections. With over 70 new finishes, these collections feature a wide range of styles from solid colors, gold reliefs, camo patterns, custom paint jobs and more.", "score": 0.549833997312478, "llm": null}
+{"context": "New additions to the Armory > The Armory has received some new offerings, beginning with the all-new Fever Case, featuring 17 weapon finishes from community contributors and Shattered Web knives in Chroma finishes:", "score": 0.44244127236881914, "llm": null}
+{"context": "New additions to the Armory > And one more thing, we have added a new Limited Edition Item: the XM1014 | Solitude. Its mountainous pattern comes in a wide range of variations:", "score": 0.4536622131119161, "llm": null}
+{"context": "New additions to the Armory > What are you waiting for? Jump into a match and check out what's new!", "score": 0.3809501864009814, "llm": null}
+{"context": "Increased supported upload size for Counter-Strike 2 Steam Workshop Maps to 3 GB.", "score": 0.3913483823793752, "llm": null}
+{"context": "Fixed Premier progress bar not displaying properly in low resolutions.", "score": 0.38410025621181465, "llm": null}
+{"context": "Fixed certain UI panels not rendering transparently when using CMAA2 and HDR performance settings simultaneously.", "score": 0.4628808761078874, "llm": null}
+{"context": "Improved dynamic radar scale to snap size when a newly discovered enemy/C4 enters radar view, but still shrink gradually when enemy/C4 disappears and enough time passes.", "score": 0.6265565293216981, "llm": null}
+{"context": "Fixed sounds from Train inspect scenery not getting cleared when going back to the main menu.", "score": 0.42084110356242677, "llm": null}
+{"context": "Fixed misprediction error smoothing near walls to avoid clipping through walls.", "score": 0.38410025621181465, "llm": null}
+{"context": "Fixed cloth simulation bug on loopback=1 local servers.", "score": 0.42722029522280747, "llm": null}
+{"context": "Welcome to Premier Season Two.", "score": 0.3729474959831719, "llm": null}
+{"context": "If you haven't heard the news, here's what's new in Season Two. Vertigo is out, Train is in, the M4A4 is more... A4-dable... and we've tweaked the FAMAS.", "score": 0.615286421944484, "llm": null}
+{"context": "Season Two runs from now through the Austin Major, at which point players who meet the requirements will be awarded a Premier Season Two Medal. The color will correspond to your highest CS Rating achieved during the season, and the bars will reflect your total wins, with one bar for every 25\u2014up to five bars.", "score": 0.35197140601718846, "llm": null}
+{"context": "M4A4 price reduced to $2,900", "score": 0.5305919194109809, "llm": null}
+{"context": "FAMAS accuracy improved and price reduced to $1,950", "score": 0.6356485096923461, "llm": null}
+{"context": "Reduced crouching accuracy for the MP9, MP5-SD, and MP7", "score": 0.5614321442564608, "llm": null}
+{"context": "Adjusted scope dot on AUG/SG to be more useable at range", "score": 0.36070231142438436, "llm": null}
+{"context": "Added a new radar dynamic zoom option that will grow or shrink the radar to include your team mates, bomb and other detected elements", "score": 0.3715815347265395, "llm": null}
+{"context": "Adjusted grenade order in spectator UI to match weapon selection order", "score": 0.3794883736940913, "llm": null}
+{"context": "Increased brightness of carried C4 in UI", "score": 0.3852516801349853, "llm": null}
+{"context": "Fixed an exploit where users could use secondary fire on R8 Revolver and then sell it back", "score": 0.42248180832220855, "llm": null}
+{"context": "Counter-strafe summaries are now available in game server log data distributed via log address in addition to console logs", "score": 0.524466493295945, "llm": null}
+{"context": "Next week we will say \"goodbye\" to Premier Season One, and \"hello\" to Season Two. To celebrate, every player who earned a CS Rating during Season One will receive a commemorative Premier Season One Medal. Your medal includes detailed Season Statistics that you can view by clicking on the medal in your inventory. Review your Season One highs and lows with graphs of your CSR and playtime, or view your map-specific stats to find areas of improvement for Season Two.", "score": 0.41893076745943597, "llm": null}
+{"context": "As we transition to Season Two, there'll be one day of Premier downtime during which your CS Rating will be recalibrated for the new season based on your Season One performance. At the start of the new Season you will need to re-establish your CS Rating by winning 10 matches.", "score": 0.5183318439095397, "llm": null}
+{"context": "Season Two comes with some changes. Train is in and Vertigo is out, the M4A4 is a bit less expensive, and the FAMAS has some improvements to its standing and crouching accuracy (along with a price cut).", "score": 0.6058827729506675, "llm": null}
+{"context": "And when Season Two comes to a close after the Austin Major, players who meet the requirements will be awarded a Premier Season Two Medal. The color will correspond to your highest CS Rating achieved during the season, and the bars will reflect your total wins, with one bar for every 25\u2014up to five bars.", "score": 0.352981002398359, "llm": null}
+{"context": "Added support for updating existing map annotations on Steam Workshop. For example use \"workshop_annotation_submit 123456\" to update your submission ID=123456 found in the workshop URL. Passing an ID that does not belong to you will create a brand new submission. After the first update the ID will get embedded in the annotation file and you can submit more changes without having to provide the ID again.", "score": 0.5693757541585269, "llm": null}
+{"context": "Fixed a bug related to changing inspect scenery while inspecting knives", "score": 0.4474942350986484, "llm": null}
+{"context": "Fixed offset discrepancy in legacy SSG08 model.", "score": 0.35452961324575993, "llm": null}
+{"context": "Fixed a bug where +attack2 and +lookatweapon composite binding could get silenced weapon into an inconsistent silencer state.", "score": 0.3830501405888457, "llm": null}
+{"context": "Adjusted the rarity of the rare AK-47 inspect animation.", "score": 0.40094550557048125, "llm": null}
+{"context": "Fixed a regression with the rare Desert Eagle inspect animation.", "score": 0.35870851400908194, "llm": null}
+{"context": "During warmup, changing teams now has a two second cooldown.", "score": 0.37336060502615925, "llm": null}
+{"context": "Added server settings controlling which items drop on the ground during warmup period: mp_warmup_items_drop_policy, mp_warmup_items_nocost, mp_warmup_items_nocount_policy. Community servers that run with free non-droppable weapons during warmup can set these settings as follows: mp_warmup_items_drop_policy 0, mp_warmup_items_nocost 1, mp_warmup_items_nocount_policy 251.", "score": 0.46612523612502144, "llm": null}
+{"context": "Improvements to display of extra-long custom weapon names in UI.", "score": 0.3512459058947286, "llm": null}
+{"context": "Stability improvements.", "score": 0.37805746963749354, "llm": null}
+{"context": "Added all-new 2025 Service Medal which will be available starting January 1st GMT", "score": 0.49638980897754204, "llm": null}
+{"context": "Workshop Tools - Fixed bug on shadows for low sunlight angles", "score": 0.3921106971170911, "llm": null}
+{"context": "Down 12:5 on map 3, FaZe Clan battled back with 6 consecutive round wins\u2014and some incredible clutches along the way\u2014to force round 24. With the bomb planted and down to a 1v1, sh1ro's final kill earned Team Spirit their first Major Championship.", "score": 0.3683836145635867, "llm": null}
+{"context": "2025 Service Medal > Beginning January 1st, 2025 players can receive the newest Service Medal in-game.", "score": 0.4335487225228095, "llm": null}
+{"context": "2025 Service Medal > When you reach Global General (Rank 40) you'll have the option to reset your Profile Rank and earn (or upgrade) a 2025 Service Medal.", "score": 0.352350626487923, "llm": null}
+{"context": "On one side of the Playoff bracket, FaZe Clan defeated Team Vitality 2-1 and G2 Esports 2-0 to reach the Grand Finals for the second consecutive Major.", "score": 0.3963508317375062, "llm": null}
+{"context": "On the other side, Team Spirit overwhelmed Team Liquid 2-0, then outlasted MOUZ 2-1 on their way to the organization's first Major Grand Finals appearance.", "score": 0.4215858208621166, "llm": null}
+{"context": "The Grand Finals begin on December 15th at 01:00 PST and the Showmatch takes place two hours prior. Don't miss a moment!", "score": 0.4034633627303639, "llm": null}
+{"context": "The Elimination Stage of the 2024 Perfect World Shanghai Major delivered memorable plays, breathtaking clutches, and some of the best 1vX moments in recent memory. And now the final eight teams will battle in front of sold-out crowds at the SPD Bank Oriental Sports Center to become Major Champions.", "score": 0.37099389371135005, "llm": null}
+{"context": "The MongolZ and Team Vitality finished the Elimination Stage with perfect 3-0 records. G2 Esports, Team Spirit, and Team Liquid went 3-1, and HEROIC, FaZe Clan, and MOUZ advanced at 3-2.", "score": 0.414113932722343, "llm": null}
+{"context": "The first Playoff match begins Wednesday, December 11th at 22:00 PST between The MongolZ and MOUZ, and all Playoff picks for the Pick'Em Challenge must be made before the match begins!", "score": 0.40557370548192206, "llm": null}
+{"context": "Fixed 'boost player contrast' visibility rendering option sometimes revealing parts of players or weapons through thin surfaces.", "score": 0.4136922643619105, "llm": null}
+{"context": "Added r_allow_low_gpu_memory_mode setting to allow running CS2 Workshop Tools in low memory GPU conditions.", "score": 0.36430421208914626, "llm": null}
+{"context": "Purchase a Shanghai 2024 Viewer Pass to receive an upgradable Shanghai 2024 Coin. With an active pass, you can upgrade your coin and earn extra souvenir packages by playing the Pick'Em Challenge. Additionally, you will show up on the Active Pass Leaderboard where you can compare your Pick'Em Challenge performance to your friends.", "score": 0.36122682425312386, "llm": null}
+{"context": "Increased node limit from 100 to 300", "score": 0.583578404162965, "llm": null}
+{"context": "Player model of a disconnecting player should now immediately suicide when disconnect is detected instead of lingering for 10 additional seconds under certain conditions", "score": 0.3614621686604668, "llm": null}
+{"context": "Fixed a case where damage prediction was incorrect due to view angle changes mid-spray", "score": 0.4237179900430382, "llm": null}
+{"context": "Overpass Updates and New Community Maps > Overpass has received a number of updates based on community feedback, and we're adding four new community maps to the game. Basalt returns to Counter-Strike 2 alongside Edin in casual and competitive game modes, and Palais and Whistle have been added to Wingman.", "score": 0.4255574831883411, "llm": null}
+{"context": "Fixed a case where legs weren't animating correctly while taking damage.", "score": 0.393547502867785, "llm": null}
+{"context": "Added a map guide for Train, which demonstrates four simple Terrorist grenade line-ups. To load a map guide, go to Play\u2192Practice and toggle \"Load Map Guides\" on.", "score": 0.44471237725003915, "llm": null}
+{"context": "Fixed a case where progress from a previously completed Armory Pass would show during activation of a new pass.", "score": 0.40588027243210484, "llm": null}
+{"context": "Fixed some bad boost spots.", "score": 0.39421441948252745, "llm": null}
+{"context": "Added a sign that blocks a bad line of sight from long boost to CT spawn.", "score": 0.410717582304819, "llm": null}
+{"context": "Adjustments to fog and decreased the distance at which character models get an increased visibility effect.", "score": 0.43328478651757796, "llm": null}
+{"context": "Adjusted props and lights in heaven to reduce noise and make players brighter.", "score": 0.43328478651757796, "llm": null}
+{"context": "Fixed a case mid-spray where lag compensation wasn't aware of the user's \"Buffering to smooth over packet loss / jitter\" setting.", "score": 0.46131709672672266, "llm": null}
+{"context": "Improved clock synchronization to better handle downstream jitter bursts.", "score": 0.37271126512064157, "llm": null}
+{"context": "Prior to the Armory Update, the network quality readout in the telemetry HUD considered packets to be \"bad\" under two circumstances. 1.) If the packet was dropped. 2.) If the packet was delivered out-of-order and was not corrected at a relatively low layer in the network stack. This was not a useful metric for two reasons. First, it counted some misdelivery events as \"bad\" even though they did not negatively impact gameplay. This was especially a problem for packet reordering. Second, it was not counting as \"bad\" packets that arrived late due to network jitter and did negatively impact gameplay. After debugging many instances of gameplay hitches with players, we determined that jitter was causing problems for many players, who believed (quite reasonably) that their network was working perfectly, since there was no packet loss.", "score": 0.515982271197831, "llm": null}
+{"context": "Today's update changes the network quality readout to only measure network events that are negatively impacting gameplay. See the [url= for more details.", "score": 0.46878994911685734, "llm": null}
+{"context": "Fixes for IK logic to improve third-person feet posing, especially on slopes.", "score": 0.4269103138535825, "llm": null}
+{"context": "Fixed a case where the feet and legs of players could pop out of position when exiting the bomb-plant animation.", "score": 0.35870606833220786, "llm": null}
+{"context": "Fixed a few lighting bugs.", "score": 0.3611305826622872, "llm": null}
+{"context": "Reduced shadows to increase perf in some areas.", "score": 0.46876567001210445, "llm": null}
+{"context": "Fixed some spots in house where you could get stuck.", "score": 0.3588108851598931, "llm": null}
+{"context": "Fixed some lighting errors on lower graphics settings.", "score": 0.3983897865104967, "llm": null}
+{"context": "Increased jump tolerance for sliding along a surface to fix certain jumps like in the corner outside in cs_office.", "score": 0.4590194048697101, "llm": null}
+{"context": "Fixed a crash in page file usage when Vulkan initialization fails and the game falls back to DX11.", "score": 0.4536253831606797, "llm": null}
+{"context": "Fixed a regression with smoke rendering from old demo files.", "score": 0.35508967178972684, "llm": null}
+{"context": "Fixed damage report to show correctly in Casual and Deathmatch game modes.", "score": 0.47577661598570203, "llm": null}
+{"context": "Added sv_jump_precision_enable so servers running certain custom game modes (e.g. surf) can opt out of jump precision improvements.", "score": 0.46459195156060995, "llm": null}
+{"context": "Fixed \"I have to go, my planet needs me.\"", "score": 0.3853204984101252, "llm": null}
+{"context": "Improved jump height consistency to be within 0.015625 of a unit regardless of distance from the map origin at coordinate (0,0,0).", "score": 0.48079801982105586, "llm": null}
+{"context": "Improved jump height consistency to be within 0.015625 of a unit regardless of distance from the map origin at coordinate (0,0,0). > Previously, in both CS:GO and CS2, jump height could vary by up to 0.03125 of a unit depending on the distance from the map origin.", "score": 0.37040840938925296, "llm": null}
+{"context": "Adjusted weapon pickup logic while near the C4, prioritizing defusing over accidental weapon pick-up.", "score": 0.3589034337818688, "llm": null}
+{"context": "Fixed mixed resolution rendering from erroneously resetting during map changes.", "score": 0.46785468672928626, "llm": null}
+{"context": "Fixed a known crash when compiling lighting in Counter-Strike 2 Workshop Tools.", "score": 0.4404507827165104, "llm": null}
+{"context": "Fixed detail normal UV scaling.", "score": 0.38988649202435166, "llm": null}
+{"context": "Fixed several biplanar mapping bugs, added support for nonuniform scale in biplanar mapping mode.", "score": 0.4949687030488539, "llm": null}
+{"context": "Added a startup warning when the game is launched under low available system memory conditions or with a limited pagefile size. These conditions may cause the game to be unstable or crash.", "score": 0.4698797020293851, "llm": null}
+{"context": "Various stability improvements.", "score": 0.3595586703218538, "llm": null}
+{"context": "Fixed a regression with loading animated Steam avatars, the cows are mooooving again.", "score": 0.3657386305104403, "llm": null}
+{"context": "Fixed 3rd person weapon angles to fully incorporate recoil", "score": 0.39264046740704517, "llm": null}
+{"context": "Today's update introduces the Armory, all new Weapon Charms, and a whole lot more. Click the image below for more details!", "score": 0.45016600268752216, "llm": null}
+{"context": "Features 3 new weapon collections, 2 charm collections, 2 sticker collections, the Gallery Case, and the Heat Treated Desert Eagle", "score": 0.43405049926356387, "llm": null}
+{"context": "Added sticker scrape level selector when applying new stickers to weapons", "score": 0.3850798952836046, "llm": null}
+{"context": "Added precise sticker wear level selector when scraping existing stickers on inventory weapons. Any applied stickers can only increase their sticker scrape level", "score": 0.4439808175643529, "llm": null}
+{"context": "Added a way to immediately remove existing stickers from inventory weapons in addition to sticker scraping", "score": 0.3963008360267015, "llm": null}
+{"context": "Changed ladder animations and behavior so characters heads are much more representative of where the player camera is, including characters now display crouch correctly when on ladders", "score": 0.454340884417079, "llm": null}
+{"context": "Removed popping when crouching or uncrouching while jumped and reduced leaning on jump animations", "score": 0.36573505281099783, "llm": null}
+{"context": "Fixed a bug where UI sounds wouldn't position correctly when in-game", "score": 0.4099659738470496, "llm": null}
+{"context": "Fixed an issue where step sounds would play for the local player but fail to broadcast to other players and vice-versa", "score": 0.35051586459791234, "llm": null}
+{"context": "Changed how packet misdelivery is measured. Previously, if packets arrived out of order, this could be counted as misdelivery even if it was corrected and did not impact gameplay. Also, jitter was not considered, even though excessive jitter can disrupt smooth gameplay. The new measurement method will only count reordered packets as misdelivered if they impact gameplay. Furthermore, if network jitter exceeds a threshold where gameplay is affected, the packets are counted as misdelivered even if they are not dropped and arrive in order", "score": 0.49414768427875716, "llm": null}
+{"context": "Nuke > Fixed some C4 stuck spots", "score": 0.362419841259038, "llm": null}
+{"context": "Added color correction, roughness, and normal adjustments to foliage shader and static overlays", "score": 0.49414768427875716, "llm": null}
+{"context": "Fixed a C4 stuck spot", "score": 0.36446947305771005, "llm": null}
+{"context": "Fixed some prop collision that could hide C4", "score": 0.36320805303940534, "llm": null}
+{"context": "Slightly delayed tagging effects to reduce instances of players experiencing teleportation when taking damage. Delaying tagging results in a smoother experience, however players will have slightly more time to move at full speed when receiving damage. The delay can be adjusted on servers using convar sv_predictable_damage_tag_ticks (default 2)", "score": 0.48304388707520185, "llm": null}
+{"context": "Fixed a case where players could start the bomb plant animation outside of bomb sites", "score": 0.36053056010925405, "llm": null}
+{"context": "Added a server setting \"sv_vote_to_changelevel_rndmin\" to control rounds/time during which voting for a level change is allowed.", "score": 0.4123131520506439, "llm": null}
+{"context": "Official game servers in Casual game mode now allow voting for a level change only at the end of the match or during the first round of the match.", "score": 0.35271733363686214, "llm": null}
+{"context": "Fixed an empty radio-command string which plays when planted C4 is within several seconds from detonation", "score": 0.3770259865323462, "llm": null}
+{"context": "Sharing your favorite CS2 moments just got a whole lot easier. Introducing Game Recording, a new built-in Steam feature that lets you clip your clutch kills and ridiculous spray transfers with the click of a few buttons.", "score": 0.45880247081092196, "llm": null}
+{"context": "Game Recording saves your gameplay by recording in the background (or by pressing a hotkey), so you can play it back any time you want--even while you're still playing. CS2 recordings will feature a timeline auto-filled with game-defined markers (like kills and deaths), but you can add your own markers at any time.", "score": 0.3716181021250905, "llm": null}
+{"context": "Since the launch of CS2, community map mappers have been hard at work creating new experiences and updating some classics. Today, we're excited to add the first community maps to CS2!", "score": 0.4862642173930961, "llm": null}
+{"context": "Speaking of Competitive Matchmaking, we've given map-based skill groups an overhaul. In addition to redistributing players across the Skill Groups, we've also made it easier to earn those badges in the first place.", "score": 0.36364312082394434, "llm": null}
+{"context": "There are a bunch of other fixes and adjustments in today's update, including a brand new MVP panel (and animated MVPs in Premier!) and new ways to optimize your video settings.", "score": 0.5920401516185096, "llm": null}
+{"context": "Jump into a match and check it out!", "score": 0.3639037832121338, "llm": null}
+{"context": "Added all-new animated MVP panels to Premier matches", "score": 0.3977833686289316, "llm": null}
+{"context": "Added several new MVP conditions and adjusted prior MVP rules", "score": 0.48302539578541426, "llm": null}
+{"context": "Settings Recommendations > Added a Settings Recommendation popup if NVIDIA G-Sync is enabled but not V-Sync and/or NVIDIA Reflex. It is generally recommended to enable all three settings together when they are available. Note that applying these settings will limit your frame rate to your display's refresh rate or slightly lower, which is usually the smoothest-looking and lowest input latency settings combination. See [url= for technical details.", "score": 0.4031143949346335, "llm": null}
+{"context": "Increased the default \"Maximum FPS In Menus\" setting from 120 FPS to 200 FPS.", "score": 0.43031922606762896, "llm": null}
+{"context": "Fixed a case where the game would think a key was still pressed after it had been released", "score": 0.3618827106569854, "llm": null}
+{"context": "More improvements to networking to account for packet loss and jitter", "score": 0.3700016519153647, "llm": null}
+{"context": "Improve connection quality in the presence of jitter or loss, by automatically adjusting user command pacing so that commands arrive at the server earlier.", "score": 0.401306653440442, "llm": null}
+{"context": "Improved legibility of teammate health at lower resolutions", "score": 0.401306653440442, "llm": null}
+{"context": "Fixed a case where scores weren't incrementing correctly in Deathmatch and Arms Race", "score": 0.42365427889367235, "llm": null}
+{"context": "Fixed a case where players were able to clip their first-person camera through ceilings", "score": 0.37378640053586687, "llm": null}
+{"context": "Fixed a case where the C4 could get stuck outside the playable area", "score": 0.37736956632396546, "llm": null}
+{"context": "Fixed an issue where the game client would never reconnect to Counter-Strike Network if launched while there was no connection to Steam Network", "score": 0.3640053077459888, "llm": null}
+{"context": "Reduced the terrorist team award when bomb was planted but defused from $800 to $600, to decrease the impact of the first-round on subsequent rounds", "score": 0.5841458306225049, "llm": null}
+{"context": "Reduced the price of the M4A4 from $3100 to $3000", "score": 0.5166866351521607, "llm": null}
+{"context": "Reduced price from $600 to $500", "score": 0.39518810839051466, "llm": null}
+{"context": "Vertigo: > Changed Wingman layout to feature bombsite A changes", "score": 0.40852293720595084, "llm": null}
+{"context": "Today's update includes some love for the CT economy, with price cuts to the M4A4 and Incendiary grenade, and a bit less cash going to the T's when the bomb gets defused.", "score": 0.4499224701275553, "llm": null}
+{"context": "In addition to the price cut, the incendiary grenade has gotten a bit of a makeover with a new visual treatment for its explosion and flames, and reduced spread and duration.", "score": 0.5768314469359155, "llm": null}
+{"context": "And in other gameplay news, Vertigo's A-site has gotten some significant changes--it's now the site featured in Wingman matches, so check it out.", "score": 0.496734825592485, "llm": null}
+{"context": "Calling all Kilowatt Collection fans! Now, when you open a Kilowatt case with a key, you'll be given the option to rent the whole collection for a week (excluding the rare special item) instead of keeping a single item. You can play with the weapons as much as you like during that week, but they can't be modified by stickers or nametags.", "score": 0.36850755766873483, "llm": null}
+{"context": "Lots of other changes in today's update, including some quality of life improvements for demo playback, slightly smarter chickens, and a bit of spring cleaning--good news for fans of 'various bug fixes.'", "score": 0.6441619614542219, "llm": null}
+{"context": "Jump into a match and see what's new!", "score": 0.46353970651782517, "llm": null}
+{"context": "Fixed too many usercommands being processed when skipping forward in demos. This reduces the skip time by as much as 80%.", "score": 0.4820418774560693, "llm": null}
+{"context": "Added console output that may be helpful for advanced users to diagnose performance problems. When a very long frame occurs, a brief profile of the frame is printed. At the end of a match, a summary is printed.", "score": 0.3735025341997367, "llm": null}
+{"context": "Fixed a spot in Dust 2 above mid doors where grenades would fall through the world.", "score": 0.36369455389755606, "llm": null}
+{"context": "Fixed a spot in Inferno where weapons could fall through the world.", "score": 0.35867727312098074, "llm": null}
+{"context": "Today's update includes a bunch of quality-of-life improvements that touch upon every part of the game, from maps to UI to gameplay. A few highlights are below, but check out the to see what's new!", "score": 0.42687538246597645, "llm": null}
+{"context": "There are several more HUD/UI changes in today's update. For those of you who have memorized a library of grenade line-ups, a line-up reticle will appear shortly after you pull the pin (you can even customize the delay for each grenade type). And if you've had trouble navigating through smoke, set a Radar Map Alternate Zoom and add a Toggle Radar Zoom key binding, which will let you switch between zoom levels during a round.", "score": 0.4540947682232727, "llm": null}
+{"context": "We've updated the Active Duty map pool (for both Premier and competitions), removing Overpass and bringing back Dust II. And there are changes to many other maps, including significant changes to Inferno.", "score": 0.5253663391427708, "llm": null}
+{"context": "Jump right into a match and see what's new, or practice with your friends--practice matches and workshop maps can now be launched with members of your party.", "score": 0.46590244056490343, "llm": null}
+{"context": "Increased Zeus movement speed and adjusted the attack cone", "score": 0.46100033057936135, "llm": null}
+{"context": "Increased Zeus kill reward from $0 to $100 ($50 in Casual)", "score": 0.5521803161869147, "llm": null}
+{"context": "Increased CZ75-Auto kill reward from $100 to $300 ($150 in Casual)", "score": 0.559130327392486, "llm": null}
+{"context": "Reduced XM1014 kill reward from $900 to $600 ($300 in Casual)", "score": 0.4992253922100041, "llm": null}
+{"context": "Inferno: > Various map tweaks to improve player collision and readability", "score": 0.4010953953968794, "llm": null}
+{"context": "AK-47 | Inheritance: Texture and mask adjustments", "score": 0.36159915656469954, "llm": null}
+{"context": "Added ability to launch practice matches and workshop maps with party members", "score": 0.35636496277587915, "llm": null}
+{"context": "Added ability to adjust brightness in windowed modes", "score": 0.3750982643598759, "llm": null}
+{"context": "Congratulations to Team Spirit and MOUZ who advanced unbeaten, finishing with a perfect 3-0 record. Eternal Fire, Cloud9, and Team Vitality each went 3-1, and Natus Vincere, G2 Esports, and FaZe Clan went the distance, needing all five matches to advance with 3-2 records.", "score": 0.3741199046640825, "llm": null}
+{"context": "Added a reminder for players who purchased their Copenhagen 2024 Viewer Pass that the pass must be activated in order to become eligible for the Copenhagen 2024 Coin Challenges", "score": 0.4190751695443554, "llm": null}
+{"context": "Various UI improvements in Copenhagen 2024 Major Hub", "score": 0.38535631632827355, "llm": null}
+{"context": "Fixed a case when C4 could fall through the floor if dropped while planting", "score": 0.38570021930134124, "llm": null}
+{"context": "Added a popup confirmation before launching Training Day from the Play menu", "score": 0.4238029775357588, "llm": null}
+{"context": "Purchase a Copenhagen 2024 Viewer Pass to receive an upgradable Copenhagen 2024 Coin. With an active pass, you can upgrade your coin and earn extra souvenir packages by playing the Pick'Em Challenge. Additionally, you will show up on the Active Pass Leaderboard where you can compare your Pick'Em Challenge performance to your friends.", "score": 0.39406445532908707, "llm": null}
+{"context": "Adjusted molotov fire to address a case where a player who could see through fire could not be seen by their opponent.", "score": 0.5229544508826465, "llm": null}
+{"context": "Fixed a threading bug that could lead to a frame rate hitch, especially if all CPUs were busy.", "score": 0.3543436937742046, "llm": null}
+{"context": "Fixed an instance of weapon switches sometimes being ignored by the server", "score": 0.3592623582151161, "llm": null}
+{"context": "Fixed smoke shadow rendering issues and improvements to perf", "score": 0.4583068285819706, "llm": null}
+{"context": "Fixed a bug where the game would crash on Linux while alt-tabbing", "score": 0.3592623582151161, "llm": null}
+{"context": "Improved behavior when user input does not arrive on the server in time due to packet loss or client frame rate issues", "score": 0.36207852404922364, "llm": null}
+{"context": "Adjusted various music kit cues in NIGHTMODE Music Kit box (ISOxo, Knock2, and TWERL and Ekko & Sidetrack)", "score": 0.4059445887245352, "llm": null}
+{"context": "Raised Arch exit towards Mid (or \"Raised arch in Arch\")", "score": 0.4274683718210423, "llm": null}
+{"context": "Fix lightmaps being capped at 4k resolution in CS2 Workshop Tools", "score": 0.40771138827391423, "llm": null}
+{"context": "Fixed in-game bot avatar images not reloading correctly after pause menu was opened", "score": 0.4334167594362597, "llm": null}
+{"context": "Fixed behaviour of previous round button during demo playback", "score": 0.35398635008445756, "llm": null}
+{"context": "Fixed issues with implementation of scancode-based key bindings. Bindings are now independent of input locales.", "score": 0.40109819802994784, "llm": null}
+{"context": "Fixed sniper scope performance hitch and adjusted visual treatment.", "score": 0.42416585939508095, "llm": null}
+{"context": "Anubis: > Added and removed a ladder near boost spot by T spawn", "score": 0.3884283437880667, "llm": null}
+{"context": "Fixed a regression in items shuffling when matchmaking for Premier, Competitive, or Wingman.", "score": 0.3562794299420322, "llm": null}
+{"context": "Fixed spectator kill streak effects playing when switching to a player with 5 kills.", "score": 0.399399468953025, "llm": null}
+{"context": "Fixed a regression with Butterfly Knife inspect sounds.", "score": 0.3518476124518505, "llm": null}
+{"context": "Various bug fixes and tweaks to inspect animations", "score": 0.38534489513480863, "llm": null}
+{"context": "cl_interp can no longer be changed directly. Some players had scripts that were setting this to a large value, leading to very bad rubber-banding. The interpolation amount can be adjusted through the \"Buffering to smooth over packet loss\" setting instead", "score": 0.39680691072394697, "llm": null}
+{"context": "To ensure loadouts are correct at the beginning of matches, loadout changes are no longer allowed while searching for Premier, Competitive, or Wingman", "score": 0.4240190147696116, "llm": null}
+{"context": "Added the option to change your microphone threshold (the minimum loudness before we start transmitting audio) from the audio options menu, as well as metering for your current mic loudness", "score": 0.4164710759993385, "llm": null}
+{"context": "The amount of peeker's advantage in the steady state is reduced by 16ms", "score": 0.38018945938619503, "llm": null}
+{"context": "Also reduced the frequency of situations that lead to very large peeker's advantage due to excessive command queue depth", "score": 0.3518794200897687, "llm": null}
+{"context": "Added an option to buffer server updates and user commands by one or more packets. This can be used to smooth over stuttering due to packet loss, at the expense of increased latency", "score": 0.5057260312795201, "llm": null}
+{"context": "Added 'XP Overload' status which is awarded to players who have earned all of their normal XP during the week (11,166 XP) and reached reduced XP gain. XP Overload status is attached to players' names in scoreboard, main menu, death notices, etc. XP Overload status is awarded for a minimum of one week. Additional tiers of XP Overload status can be unlocked by earning all of the normal XP over multiple consecutive weeks", "score": 0.5549566033062318, "llm": null}
+{"context": "Inferno: > Fixed various gaps and adjusted grenade collision to make grenade bounces more predictable", "score": 0.44845341140343636, "llm": null}
+{"context": "Inferno: > Adjusted texture blending to improve player visibility", "score": 0.45936372588879326, "llm": null}
+{"context": "Anubis: > Fixed holes in world at Lower Tunnel", "score": 0.4460288970733571, "llm": null}
+{"context": "Anubis: > Fixed collision on all pillars so players can no longer pixel boost", "score": 0.4745494244164428, "llm": null}
+{"context": "Anubis: > Fixed collision so utility does not fall out of world on top of structure at T Start", "score": 0.3534950717458429, "llm": null}
+{"context": "Anubis: > Fixed invisible boost ledge at Bombsite B", "score": 0.41130243635625874, "llm": null}
+{"context": "Office: > Fixed a case where players could jump on a wall, fixed a case where players could get stuck if they crouched", "score": 0.38196380170197625, "llm": null}
+{"context": "Fixed a bug where loadout items couldn't be unequipped", "score": 0.3858587964848912, "llm": null}
+{"context": "Fixed a bug where loadout changes weren't saved if the game was quit shortly after making changes", "score": 0.5942501691648026, "llm": null}
+{"context": "Fixed a bug where loadout changes on the main menu character were delayed", "score": 0.4783926218124054, "llm": null}
+{"context": "Fixed an issue where animations would not play back correctly in a CSTV broadcast", "score": 0.4542800519608544, "llm": null}
+{"context": "Celebrate your time in CS2 with the all-new 2024 Service Medal, available starting January 1st!", "score": 0.5504181214493499, "llm": null}
+{"context": "To get your service medal, earn XP by playing in official game modes and rank up your CS2 Profile. When you reach Global General (Rank 40), you'll have the option to reset your Profile Rank and earn (or upgrade) a 2024 Service Medal. The medal is an inspectable display item you can show off wherever your avatar is shown.", "score": 0.49843554135062446, "llm": null}
+{"context": "Added all-new 2024 Service Medal which will be available starting January 1st", "score": 0.4732773861775168, "llm": null}
+{"context": "Fixed an issue that prevented some older demos from playing back", "score": 0.38527286853996623, "llm": null}
+{"context": "Fixed multiple exploits that allowed adding non-text data into UI labels", "score": 0.43126917598774683, "llm": null}
+{"context": "Added the ability to add a Friend by using their friend code", "score": 0.4044120597069501, "llm": null}
+{"context": "Adjusted clipping to remove exploitable ledges and improve player movement", "score": 0.447444630815178, "llm": null}
+{"context": "Fixed metal railing props that were generating incorrect footstep sounds", "score": 0.3683300708084465, "llm": null}
+{"context": "Adjusted positions of props and ledges to more accurately match falling damage from CS:GO", "score": 0.3543343129353951, "llm": null}
+{"context": "Fixed some places where players could get stuck", "score": 0.3683300708084465, "llm": null}
+{"context": "Adjusted some props and materials to improve character readability", "score": 0.4759651581582638, "llm": null}
+{"context": "Fixed some cases where weapons could be accidently dropped out of reach", "score": 0.3683300708084465, "llm": null}
+{"context": "Vertigo: > Changed the collision properties on railings to emit the correct footstep sounds", "score": 0.3992657021820125, "llm": null}
+{"context": "Nuke: > Fix for the sun material not blooming and adjusted the size of the material", "score": 0.41213347129181965, "llm": null}
+{"context": "Nuke: > Changed the collision properties on railings to emit the correct footstep sounds", "score": 0.4277862295250983, "llm": null}
+{"context": "Inferno: > Changed the collision properties on railings to emit the correct footstep sounds", "score": 0.4277862295250983, "llm": null}
+{"context": "Dust2: > Changed the collision properties on railings to emit the correct footstep sounds", "score": 0.43922630238734217, "llm": null}
+{"context": "Fixed a bug where grenade throw strength adjustments were sometimes delayed", "score": 0.4284506610881123, "llm": null}
+{"context": "Nuke: > Fixed pixel boost on chainlink fence outside", "score": 0.43266388153703017, "llm": null}
+{"context": "Mirage: > Adjusted bombsite A size and added visual boundaries", "score": 0.4054590504040347, "llm": null}
+{"context": "Vertigo: > Extended staircase and added grenade clip to stairs at near t-spawn to prevent grenades becoming wedged in gap", "score": 0.3713420184068559, "llm": null}
+{"context": "Ancient: > Adjusted clipping around tree base on A-site boost", "score": 0.4439833232190721, "llm": null}
+{"context": "Ancient: > Adjusted position of stone near B-site that player could crouch in", "score": 0.3600232025065193, "llm": null}
+{"context": "Fixed a bug where players could respawn into a bad state during reconnect", "score": 0.39582905410467395, "llm": null}
+{"context": "Fixed a bug where ramps were not correctly reducing fall damage", "score": 0.5960013217278303, "llm": null}
+{"context": "Fixed a case where sub-tick movement timestamps were temporarily incorrect after changing host_timescale", "score": 0.510354087135353, "llm": null}
+{"context": "Various fixes and improvements to de_ancient", "score": 0.3643459195105089, "llm": null}
+{"context": "Fixed a few minor sub-tick input bugs", "score": 0.35201179390280435, "llm": null}
+{"context": "Fixed a bug with first person animation in bot takeover", "score": 0.35201179390280435, "llm": null}
+{"context": "Fixed a bug where dropped/thrown weapons had too much velocity", "score": 0.35201179390280435, "llm": null}
+{"context": "Fixed a case where players could push their view through low ceilings", "score": 0.35201179390280435, "llm": null}
+{"context": "Fixed a bug that occurred when interrupting the CZ75a deploy with inspect", "score": 0.3568769639457878, "llm": null}
+{"context": "Adjusted the Mac10 first person animation to include strap and bolt movement", "score": 0.3990676366973194, "llm": null}
+{"context": "Fixed cases where the C4 light would not blink when held or holstered by players", "score": 0.3853974912888736, "llm": null}
+{"context": "Added time to weekly rollover to the reduced XP message in the player profile tooltip", "score": 0.424844510390609, "llm": null}
+{"context": "Fixed kill feed and death panel not displaying correct information if the killer died earlier or disconnected", "score": 0.45727843770307275, "llm": null}
+{"context": "Fixed round-delayed stats not updating at match end", "score": 0.3545639492427703, "llm": null}
+{"context": "Added convars sv_walkable_normal and sv_standable_normal to allow community servers to tweak player movement on angled surfaces", "score": 0.41261289664027634, "llm": null}
+{"context": "Fixed health getting clipped when it exceeds 3 digits", "score": 0.3739405133162613, "llm": null}
+{"context": "Overpass: > Added a metal plate to swat van to hide player feet, adjusted clipping around van", "score": 0.42654474292415334, "llm": null}
+{"context": "Office: > Fixed bad boost onto electrical boxes in garage", "score": 0.40397978382669136, "llm": null}
+{"context": "Fixed a bug where players could slide up walls in Mirage mid", "score": 0.35113958770661235, "llm": null}
+{"context": "Fixed a movement systems bug where players could get stuck on geometry", "score": 0.3706886180604397, "llm": null}
+{"context": "Fixed a bug that prevented \"Zoom Button Hold: Repeat Disabled\" from working correctly", "score": 0.45865925465266266, "llm": null}
+{"context": "Fixed a case where switching weapons immediately after shooting would result in the shot not registering on the server", "score": 0.3706886180604397, "llm": null}
+{"context": "Fixed a case where players could shoot during freeze time at the ends of warmup, halves, and matches", "score": 0.35113958770661235, "llm": null}
+{"context": "Addressed issue where sometimes headshot dink sounds playing as feedback for the attacker could be mistaken for incoming damage", "score": 0.3956595896905719, "llm": null}
+{"context": "Lowered volume of sound for headshot damage with no armor from a victims perspective to bring it inline with volume of other headshot sounds", "score": 0.36286043102119847, "llm": null}
+{"context": "Changed jump land sounds to have the same maximum audible distance as footstep sounds", "score": 0.35061449790101296, "llm": null}
+{"context": "Changed volume falloff curve of jump landing sounds to better convey distance", "score": 0.35061449790101296, "llm": null}
+{"context": "Fixed a case where unsilenced m4a1-s did not have any distant gunfire sounds", "score": 0.41221590623602195, "llm": null}
+{"context": "Improved bomb light visibility from back of bomb", "score": 0.35061449790101296, "llm": null}
+{"context": "Reduced muzzle flash during quickswitch from scoped rifles", "score": 0.35061449790101296, "llm": null}
+{"context": "Added notice to end of match for when CS Rating had been adjusted midmatch (e.g. due to the outcome of a match that the player was kicked from or abandoned, or recovering lost points from playing against a cheater)", "score": 0.4130290832286067, "llm": null}
+{"context": "There are a bunch of other workshop tool updates today, along with a host of other fixes and adjustments to CS2. Check out the notes, play some matches, and keep that feedback coming!", "score": 0.4592594840905717, "llm": null}
+{"context": "Added option to toggle \"Automatic PBR Color Correction\" to all sticker types in Item Editor", "score": 0.3941603109269691, "llm": null}
+{"context": "Support -sv_maxuptimelimit command line parameter to randomly select uptime limit per instance within a range, e.g. \"-sv_maxuptimelimit 48-72\" command line parameter will request game server instance to self-shutdown somewhere between 48 and 72 hours by issuing \"sv_shutdown\" command on the game server.", "score": 0.3708600221553455, "llm": null}
+{"context": "Fixed a bug showing 100% packet loss immediately after connection", "score": 0.3973017219492727, "llm": null}
+{"context": "Fixed a bug where scoreboard ping could get stuck at a value lower than the real ping", "score": 0.4291374434522302, "llm": null}
+{"context": "Various bug fixes and tweaks: > Inferno > Adjusted garage door on bombsite A to improve player readability and clipping", "score": 0.43534745866669794, "llm": null}
+{"context": "Various bug fixes and tweaks: > Overpass > Removed or tweaked models and textures to improve player readability", "score": 0.4597818553005227, "llm": null}
+{"context": "Various bug fixes and tweaks: > Overpass > Adjusted lighting in certain areas to improve player readability", "score": 0.46831453977454146, "llm": null}
+{"context": "Various bug fixes and tweaks: > Anubis > Fixed missing collision on geometry where c4 could be thrown out of the map", "score": 0.3665283161927936, "llm": null}
+{"context": "Various bug fixes and tweaks: > Ancient > Made fog adjustments to improve player readability", "score": 0.4140981957793263, "llm": null}
+{"context": "Improved performance for muzzle flashes and HE grenade effects", "score": 0.3642470230906605, "llm": null}
+{"context": "Various bug fixes and tweaks to weapon finishes and stickers", "score": 0.4674184853193212, "llm": null}
+{"context": "Added code to correct packets that arrive out of order in quick succession. These packets were showing up as loss in the net graph.", "score": 0.4315996552516805, "llm": null}
+{"context": "Fixed a bug where SDR routing could sometimes choose the second-best route when immediately connecting, and then stick to that route for too long.", "score": 0.35861006576890664, "llm": null}
+{"context": "Fixed rendering issue related to GPU UltraWide+ feature.", "score": 0.350471473796594, "llm": null}
+{"context": "Stability improvements.", "score": 0.365341930047549, "llm": null}
+{"context": "Fixed a bug in Windows 11 Auto HDR that led to smokes intermittently disappearing", "score": 0.36794917539379124, "llm": null}
+{"context": "Various tweaks and bug fixes around occlusion filters and footstep clarity", "score": 0.42409890259412114, "llm": null}
+{"context": "Various bug fixes and tweaks to agents, gloves, and stickers", "score": 0.42172646773886846, "llm": null}
+{"context": "Made adjustments to character shaders to improve player visibility", "score": 0.4467535028237585, "llm": null}
+{"context": "Various bug fixes and tweaks to Inferno, Mirage, Nuke, Overpass, and Vertigo", "score": 0.4048981466652365, "llm": null}
+{"context": "Fixed a bug where graffiti changes mid-match were delayed", "score": 0.4795172661649718, "llm": null}
+{"context": "Various bug fixes and tweaks to weapon finishes and stickers", "score": 0.45542855631206774, "llm": null}
+{"context": "Fixed knife spinning not feeling as fast as in CS:GO", "score": 0.35558129539760497, "llm": null}
+{"context": "Fixed the bolt not moving during the M4A4 and M4A1-S deployment animations", "score": 0.5079212338881925, "llm": null}
+{"context": "Various bug fixes and tweaks to Mirage, Vertigo, and Nuke", "score": 0.4117125950242459, "llm": null}
+{"context": "Various bug fixes and tweaks to weapon finishes and stickers", "score": 0.5101717586828988, "llm": null}
+{"context": "Fixed a bug where loadout changes weren't saved if the game was closed shortly after making changes", "score": 0.5975087786922102, "llm": null}
+{"context": "Fixed a bug where Steam Friends' match status was delayed or missing", "score": 0.36912956314323186, "llm": null}
+{"context": "Adjusted M4A4 and M4A1-S draw animation to start from out-of-frame", "score": 0.47472984366947807, "llm": null}
+{"context": "Various bug fixes and tweaks to Nuke, Vertigo, Anubis, and Overpass", "score": 0.3946494258803133, "llm": null}
+{"context": "Various bug fixes and tweaks to Inferno, Anubis, Vertigo, Ancient, and Mirage", "score": 0.39611782937310097, "llm": null}
+{"context": "Various bug fixes and tweaks to stickers", "score": 0.42695805421858085, "llm": null}
+{"context": "Adjusted crosshair outline rendering for fractional values", "score": 0.36687274995558544, "llm": null}
+{"context": "Fixed a bug with shader compilation when connecting to a server that was causing hitches after connecting. Note that these hitches may still exist on AMD GPUs; we are working with AMD to address this", "score": 0.45566059631357675, "llm": null}
+{"context": "Various bug fixes and tweaks to weapon finishes and gloves", "score": 0.42063854328288813, "llm": null}
+{"context": "Various bug fixes and tweaks to weapon finishes and stickers", "score": 0.41682398544848753, "llm": null}
+{"context": "Various bug fixes and tweaks to Ancient", "score": 0.3895724208901086, "llm": null}
+{"context": "Fixed smokes not rendering correctly on AMD GPUs on Linux", "score": 0.3975133781459993, "llm": null}
+{"context": "Adjusted grenade throw animations to reduce view obstruction", "score": 0.4400356509192637, "llm": null}
+{"context": "Various bug fixes and tweaks to Mirage and Overpass", "score": 0.39818029476074174, "llm": null}
+{"context": "Various bug fixes and tweaks to weapon finishes and stickers", "score": 0.4110480638705489, "llm": null}
+{"context": "Come take a look around. Counter-Strike 2 is the largest technical leap forward in Counter-Strike's history, supporting new features today and updates for years to come.", "score": 0.36358781617176206, "llm": null}
+{"context": "For new players, learn the basics with some offline training and jump into Casual and Deathmatch to hone your skills. Once you've unlocked Competitive matchmaking you'll be off to the races.", "score": 0.39045733071174793, "llm": null}
+{"context": "Added the new CS2 default music kit", "score": 0.3868646021914577, "llm": null}
+{"context": "Various bug fixes and tweaks for all shipped maps", "score": 0.41837174365168, "llm": null}
+{"context": "Rebalanced lag compensation to favor lower-latency players", "score": 0.4358718831105328, "llm": null}
+{"context": "Fixed a bug where dropped grenades were invisible", "score": 0.3544376256014072, "llm": null}
+{"context": "Various bug fixes and tweaks to weapon finishes", "score": 0.3940165269520108, "llm": null}
+{"context": "Various bug fixes and tweaks for all shipped maps", "score": 0.38653375449129607, "llm": null}
+{"context": "Various bug fixes and tweaks to UI elements", "score": 0.38653375449129607, "llm": null}
+{"context": "Fixed a pixel boost on pillars in B bomb site", "score": 0.39606322586099546, "llm": null}
+{"context": "Fixes to prevent players boosting out of playable space", "score": 0.39606322586099546, "llm": null}
+{"context": "Added a C4 loadout slot for users who have C4 items with a name tag applied", "score": 0.3792085514674871, "llm": null}
+{"context": "Shortened \"Waiting For Players\" from 5 minutes to 2 minutes", "score": 0.42689989540305595, "llm": null}
+{"context": "Fixed voting to surrender and voting for tactical timeouts", "score": 0.3563759523792872, "llm": null}
+{"context": "Teams can use 3 tactical timeouts during regulation time and 1 during overtime", "score": 0.3563759523792872, "llm": null}
+{"context": "Various bug fixes and tweaks to UI elements", "score": 0.42689989540305595, "llm": null}
+{"context": "Overpass > Adjusted spawn locations to reduce the likelihood of players spawning stuck together", "score": 0.3984150588345042, "llm": null}
+{"context": "Various bug fixes and tweaks to Premier UI elements", "score": 0.3936129144930868, "llm": null}
+{"context": "Fixed missing player models for the first few seconds after team introductions", "score": 0.3655372993564815, "llm": null}
+{"context": "Various bug fixes and tweaks to Premier UI elements", "score": 0.446885896422643, "llm": null}
+{"context": "Various bug fixes and tweaks to weapon finishes", "score": 0.4974163060694742, "llm": null}
+{"context": "Fixed a crash that occurs when changing audio devices", "score": 0.4754064237657287, "llm": null}
+{"context": "Fixed an issue where players who abandon during Premier map voting receive multiple cooldowns", "score": 0.37636195339887424, "llm": null}
+{"context": "Various bug fixes and tweaks for all shipped maps", "score": 0.40884780578785457, "llm": null}
+{"context": "Today we\u2019re updating the CS2 Limited Test with a new map (Inferno!) and the all new CS Rating.", "score": 0.43771879153026694, "llm": null}
+{"context": "Additionally, today we\u2019re starting the process of inviting as many eligible players as possible to the Limited Test. To be eligible for a CS2 Limited Test invite players must have CS:GO Prime status, an active official competitive matchmaking Skill Group, and play majority of their official matchmaking games in one of the regions where the Limited Test is available.", "score": 0.3560318799465554, "llm": null}
+{"context": "Saving Time > Over the past decade, we\u2019ve shipped updates to the economy and weapon balance to trim the fat and reduce the number of uncontested rounds in a match of CS.", "score": 0.487239867780476, "llm": null}
+{"context": "Saving Time > Because of these changes, exciting competitive matches can be resolved with fewer rounds. And shorter matches mean players can play more, and more often. So with CS2, we\u2019re moving to a maximum of 24 rounds in regulation time (with a 6 round overtime in case of a tie) for Premier, Competitive, and the Majors.", "score": 0.6232792446332277, "llm": null}
+{"context": "Saving Time > We expect the structure and flow of matches to evolve over time as the community adapts. And we\u2019re excited to see where they go next.", "score": 0.3883913612342761, "llm": null}
+{"context": "Adjusted sticker sizes on CS2 M4A4 so they no longer overlap", "score": 0.4598204401983532, "llm": null}
+{"context": "Fixed a case where the camera would not interpolate correctly when switching between chase and roaming spectator modes.", "score": 0.4070271767583303, "llm": null}
+{"context": "Improvements to 3d sound processing.", "score": 0.41632040728139186, "llm": null}
+{"context": "General mix tweaks and improvements.", "score": 0.4764023061877, "llm": null}
+{"context": "Fixed bug where sometimes sounds would not respect the occlusion values of surrounding geometry resulting in sources appearing closer than what they were.", "score": 0.3543798094608031, "llm": null}
+{"context": "Sending game delta frames is now asynchronous, reducing dedicated server main thread CPU usage, thus reducing probability of dropped ticks.", "score": 0.4072935396268429, "llm": null}
+{"context": "Various improvements to the look of the M249, MP5-SD, Desert Eagle, Dual Elites, and Taser", "score": 0.4487884580930893, "llm": null}
+{"context": "CS2 > Improved the look of SCAR-20, G3SG1.", "score": 0.45543266122702875, "llm": null}
+{"context": "Adjusted Famas and MP5-SD reload events to match the moment when the magazine is fully inserted.", "score": 0.3815229924880809, "llm": null}
+{"context": "Fixed new item acknowledgement UI controls not working sometimes.", "score": 0.4237820729445837, "llm": null}
+{"context": "Stability improvements.", "score": 0.3832410045263287, "llm": null}
+{"context": "Fixed a regression with weapon recoil on high-punch weapons like MAG-7 sometimes punching weapon view model towards the ground instead of up in the air.", "score": 0.3930159717038298, "llm": null}
+{"context": "Improved the look of UMP-45, MAG-7, R8 Revolver, Sawed-Off.", "score": 0.49112576797011964, "llm": null}
+{"context": "Fixed legacy models appearing when previewing new weapon paint finishes.", "score": 0.36051973504321067, "llm": null}
+{"context": "Fixed a regression where 10-second music cue was sometimes not playing.", "score": 0.3616315638644336, "llm": null}
+{"context": "Today we're shipping the first major update to the CS2 Limited Test. You can check out the to see what's new, but here are some of the big changes in today's update:", "score": 0.6224593312018547, "llm": null}
+{"context": "Workshop Tools > The Limited Test now also includes all-new Counter-Strike 2 Workshop Tools, which can be enabled and downloaded from the in-game settings menu. These tools will allow community contributors to create weapon finishes, stickers, and maps.", "score": 0.4575796473878841, "llm": null}
+{"context": "Workshop Tools > There's much more in today's update, from smoke grenade adjustments to input and animation. Jump into the Limited Test and send your feedback to cs2team valvesoftware com (make sure to include CS2LT in your title).", "score": 0.518175209311323, "llm": null}
+{"context": "The BLAST.tv Paris Major began with 24 teams and 2 finalists remain: GamerLegion and Team Vitality.", "score": 0.37099389371135005, "llm": null}
+{"context": "The Champions Stage saw GamerLegion defeat Monte 2-0 and Heroic 2-1 on their path to the Grand Finals.", "score": 0.414113932722343, "llm": null}
+{"context": "In front of a home crowd Team Vitality bested Into the Breach and Apeks 2-0 on consecutive days. The Grand Finals of the last CS:GO Major take place tomorrow, May 21st, from Accor Arena in Paris.", "score": 0.40557370548192206, "llm": null}
+{"context": "Adjusted 9INE team and autograph stickers.", "score": 0.3849292846701765, "llm": null}
+{"context": "The Paris 2023 Viewer Pass > With a Paris 2023 Viewer Pass, you'll receive an upgradable Paris 2023 Event Coin, access to the Pick'em Challenge, team graffiti, Steam.tv flair, and exclusive access to Paris 2023 Souvenir Packages.", "score": 0.39083384557144635, "llm": null}
+{"context": "Introducing the Anubis Collection, featuring 19 weapon finishes themed around the newest addition to Counter-Strike's Active Duty map pool.", "score": 0.4232100404332415, "llm": null}
+{"context": "Today we're introducing the Anubis Collection, featuring 19 weapon finishes themed around the newest addition to Counter-Strike's Active Duty map pool.", "score": 0.4207607724930894, "llm": null}
+{"context": "Scoreboard - Various font and style changes", "score": 0.35907056852480285, "llm": null}
+{"context": "Adjusted voting panel to more closely match other UI", "score": 0.36582208351737866, "llm": null}
+{"context": "Added some functionality to support fine-tuning individual items in future content adjustments.", "score": 0.4510555121875736, "llm": null}
+{"context": "Adjusted some main menu and end of round animations to reduce interpenetration of weapons and character models.", "score": 0.5021967806083268, "llm": null}
+{"context": "Various improvements to character models.", "score": 0.3879367826488093, "llm": null}
+{"context": "Continued improvements to inspect/reload behavior.", "score": 0.36582208351737866, "llm": null}
+{"context": "Added dedicated player-only sound when a grenade is correctly jump-thrown.", "score": 0.4073683726396953, "llm": null}
+{"context": "Lowered volume of some dust2 ambience.", "score": 0.3943585624259258, "llm": null}
+{"context": "Reduced stereo spread of grenade explosions.", "score": 0.35192781586108024, "llm": null}
+{"context": "Counter-Strike 2 is the largest technical leap forward in Counter-Strike\u2019s history, ensuring new features and updates for years to come.", "score": 0.42375291014689803, "llm": null}
+{"context": "All of the game\u2019s new features will be revealed when it officially launches this summer, but the road to Counter-Strike 2 will begin later today with a Limited Test for select CS:GO players. During this testing period, we\u2019ll be evaluating a subset of features to shake out any issues before the worldwide release.", "score": 0.46249839839386825, "llm": null}
+{"context": "Today's update includes an adjustment to the Active Duty map pool as well as some weapon adjustments.", "score": 0.5363750707811261, "llm": null}
+{"context": "For starters, we're making changes to the Active Duty map pool, which will determine which maps get played at the 2023 Paris Major.", "score": 0.4733541421016485, "llm": null}
+{"context": "Anubis is being added to Active Duty and and Dust2 is being removed. But both maps are still available in Casual, Deathmatch, and Competitive modes.", "score": 0.45716904175522466, "llm": null}
+{"context": "We're also making some adjustments to weapons. The AWP has had its magazine size reduced to five bullets (so make them count!), and the M4A1-S now does less damage at long ranges.", "score": 0.6126666270080946, "llm": null}
+{"context": "Try the changes out and let us know what you think!", "score": 0.40350638343828193, "llm": null}
+{"context": "Congratulations to Cloud9, FURIA, Fnatic, Heroic, Outsiders, MOUZ, Natus Vincere, and Team Spirit; they will compete in front of 18,000+ CS:GO fans at the sold out Jeunesse Arena to become Major Champions.", "score": 0.363451108174796, "llm": null}
+{"context": "10 Year Birthday Sticker Capsule > The community pulled together for the 10th anniversary sticker competition, and the results speak for themselves--the 10 Year Birthday Sticker Capsule contains over 60 community submitted designs, including an all new animated 'Lenticular' quality. Congratulations to the winners!", "score": 0.5986876601124522, "llm": null}
+{"context": "Maps > You've been patient, and it's finally here. Tuscan is available in all game modes, so jump in to this classic map and put it through its paces!", "score": 0.4495818785506503, "llm": null}
+{"context": "Maps > And that's not all: we've brought back Anubis and Breach to competitive matchmaking, and added Primetime and Blagai to Wingman!", "score": 0.5015644586493757, "llm": null}
+{"context": "Cake! > It wouldn't be a birthday without some cake... specifically, a cupcake topped with a birthday coin! For the next week (until Monday, August 22nd), CS:GO players with Prime status can grab their birthday coin by earning enough XP for their first in-game drop of the week.", "score": 0.37613411160209553, "llm": null}
+{"context": "Cake! > Ten years. It's a big number, yet CS:GO is stronger than ever. Over the past 12 months alone, we've seen more players than ever before (averaging over 20 million monthly unique players), record viewership for Majors (2.7m concurrent viewers), and massive community support with over $70 million raised for professional organizations, teams, and players. The future could not look brighter.", "score": 0.5087578033885978, "llm": null}
+{"context": "This weekend, thousands of screaming fans in Antwerp and millions of viewers around the world witnessed the crowning of a new Major Champion. Congratulations to FaZe Clan who proved to be an unstoppable force, taking the Grand Final 2-0.", "score": 0.40935141200828346, "llm": null}
+{"context": "All submissions for this event must be completed and submitted to the workshop by July 21st, 2022, and the capsule will release on or around CS:GO's 10th birthday (August 21, 2022). All items submitted for this event will still be eligible for future sticker capsules.", "score": 0.3762614490354274, "llm": null}
+{"context": "The CS:GO team reviewed over 15,000 entries from artists around the world and selected 17 weapon finishes to ship in the case. Each winning entry received $100,000 USD, for a grand total prize pool of $1.7 million.", "score": 0.3548439626301495, "llm": null}
+{"context": "we announced the Dreams & Nightmares Workshop Contest, a $1 mil art event offering the ten winning entries $100,000 each for their dream or nightmare themed weapon finish for CS:GO.", "score": 0.4271691816047887, "llm": null}
+{"context": "By the time the deadline for submissions hit in October, we had received over 15,000 entries.", "score": 0.3986147732163754, "llm": null}
+{"context": "The CS:GO team reviewed the amazing work from artists and teams from all parts of the globe, and decided that ten winners wouldn\u2019t be enough. So, an additional seven winners were selected (17 winners total) for a grand total prize pool of $1.7 million.", "score": 0.45457788012665157, "llm": null}
+{"context": "Today we are releasing the Battlefield 2042 Sticker Capsule, featuring 12 unique stickers from EA's incoming shooter, Battlefield 2042, !", "score": 0.3681522880325384, "llm": null}
+{"context": "After nearly two years, CS:GO has finally crowned a new Major Champion. In front of a roaring Stockholm arena and with record breaking viewership, NAVI took the grand final from G2 in dramatic double-overtime fashion and closed out the series 2-0.", "score": 0.5140371133250649, "llm": null}
+{"context": "Today we're releasing player autograph capsules to celebrate the champions and other finalists from the PGL Stockholm 2021 Major. You'll find s1mple, electronic, Boombl4, b1t, and Perfecto in the , with autographs in paper, holo, and gold.", "score": 0.421967378359236, "llm": null}
+{"context": "First, teams are sorted through Regional Major Ranking events, and the number of teams invited from each region depends on how well that region performed in the last Major. The top 8 ranked teams are invited as Legends, the next 8 as Challengers, and the last 8 as Contenders.", "score": 0.3507014270233204, "llm": null}
+{"context": "Today we are shipping a new Music Kit from bbno$ featuring the song \u201cu mad!\u201d from his new album \u201ceat ya veggies\u201d\u2014out tomorrow!", "score": 0.36187126873411624, "llm": null}
+{"context": "Added new VO for Trapper and Trapper Agressor Agents.", "score": 0.3574018429835951, "llm": null}
+{"context": "\u2014 Added an additional window to Red Barn", "score": 0.35065032799101936, "llm": null}
+{"context": "New challenges await, with new maps, new game mode options, and the all-new Private Queues! The Operation mission system has gotten an overhaul--complete your weekly missions and choose from a variety of rewards including new agents, weapon collections, stickers, and patches.", "score": 0.35569508847938336, "llm": null}
+{"context": "Vision after death reduced from 3.0s to 2.0s (vision by headshot reduced from 1.0s to 0.5s).", "score": 0.6053306174552124, "llm": null}
+{"context": "Release Notes for 8/12/2021 can be found below:", "score": 0.38979508877333546, "llm": null}
+{"context": "Added the \u201cTacticians\u201d Music Kit Box, available in regular and StatTrak\u2122 variants, featuring 6 new music kits:", "score": 0.4105569765016615, "llm": null}
+{"context": "On July 22nd the CS:GO team is launching the $1 Million Dreams & Nightmares Workshop Contest.", "score": 0.4674501852458931, "llm": null}
+{"context": "We are looking for 10 original dream or nightmare-themed weapon finishes for CS:GO. Each of the 10 winning entries will earn $100,000. Beyond submitting your original weapon finish to the CS:GO Workshop, all you need to enter is a non-limited Steam account. And yes, teams of more than one person can also enter.", "score": 0.43101083807376467, "llm": null}
+{"context": "To help content creators get a better feel for what we\u2019re looking for we\u2019ve launched a . Here you will find more info on the types of finishes we\u2019re looking for, examples of the Dreams & Nightmares theme, info on how to enter, details of the contest, and more. We've also for artists, technical artists, and others to collaborate on contest-themed submissions and ideas.", "score": 0.3825132509795336, "llm": null}
+{"context": "We launched the Workshop on Steam almost 10 years ago in the hopes of creating a centralized hub for community created content. Since then, over five million content creators have submitted and published over 20 million new items for a variety of games on Steam, making them available to millions of gamers around the world. And, as everyone who plays these games knows \u2013 including CS players \u2013 many of the most iconic in-game items, maps, and more have been authored by members of the community. The Dreams & Nightmares Content Contest is designed to help further support this community.", "score": 0.5083121161639568, "llm": null}
+{"context": "Fixed bot difficulty selector to correctly apply for offline with bots War Games matches.", "score": 0.4249860880278483, "llm": null}
+{"context": "Stability improvements.", "score": 0.38265587878350465, "llm": null}
+{"context": "Along with all the gameplay that we made available for free, new players had access to drops, Ranks, Skill Groups, and a free path to Prime matchmaking. Unfortunately, over time, those benefits have become an incentive for bad actors to hurt the experience of both new and existing players. So today we\u2019re revising the offering for new players.", "score": 0.3958615652091575, "llm": null}
+{"context": "In Deathmatch, fixed the ability to extend invulnerability by repeatedly issuing the \u201copen_buymenu\u201d command.", "score": 0.43566475270508587, "llm": null}
+{"context": "\u2014 Lowered cover on A Short to allow boosting over smokes.", "score": 0.4692917347585889, "llm": null}
+{"context": "\u2014 Removed unintended boost locations.", "score": 0.3674558911647568, "llm": null}
+{"context": "\u2014 Navigation mesh improvements.", "score": 0.35492342292465784, "llm": null}
+{"context": "\u2014 Added additional bombsite markers.", "score": 0.3852851256724833, "llm": null}
+{"context": "Adjusted the calculation for the weapon performance category score.", "score": 0.36365263425003347, "llm": null}
+{"context": "Fixed a case where players would receive duplicate warnings about launching in untrusted mode.", "score": 0.3756731753252028, "llm": null}
+{"context": "-Sparsed foliage and improved clipping on boost planter near A main", "score": 0.4119789326513787, "llm": null}
+{"context": "Fixed out of map boost near A site", "score": 0.42156812652493525, "llm": null}
+{"context": "As part of today\u2019s update we are making changes to the Active Duty Map Pool. Train is leaving the station, and Ancient is taking its place with a revamped A Site and minor changes to B site.", "score": 0.43500999954814057, "llm": null}
+{"context": "Numerous security and stability improvements.", "score": 0.3775406687981454, "llm": null}
+{"context": "Up until today, players were ineligible to participate in Valve-sponsored events if they had ever received a VAC-ban in CS:GO. These guidelines had not seen an update since the game was new and all CS:GO VAC bans were relatively recent. But VAC bans can now be more than 8 years old. So we\u2019ve decided to update them.", "score": 0.37571961565675777, "llm": null}
+{"context": "Moving forward, a VAC ban will only disqualify a player from an event if it was either received less than 5 years prior, or if it was received at any time after their first participation in a Valve-sponsored event (e.g., after participating in a qualifier for an RMR event). Note that VAC bans stay in place with all of their other effects; the only change is how they influence your eligibility to play in Valve-sponsored events.", "score": 0.4017758973489805, "llm": null}
+{"context": "Fixed Steam networking sockets implementation to dynamically load \"wlanapi.dll\" system library and to work on Windows Server systems which don't have Wireless LAN Service enabled.", "score": 0.39378631979221496, "llm": null}
+{"context": "Adjusted Zeus texture to read Zeus X-27. For the record, this counts as a Zeus skin.", "score": 0.42563184339235727, "llm": null}
+{"context": "Strike Now! > All 16 Operation Broken Fang mission cards have been released, including the final Strike mission! But don\u2019t worry if you can\u2019t get everything done this week, you still have until April 30th to earn your stars.", "score": 0.3543436937742046, "llm": null}
+{"context": "Multiple exploits, clipping faults and boosts etc. fix based on the feedback of Oliv1er and timure of the MapInk Discord", "score": 0.4354269275867383, "llm": null}
+{"context": "Over the past year, the top CS:GO teams in the world competed in regional ranking events for invitations to a Major Championship. Ultimately there would be no Major in 2020, but it is important that fans have an opportunity to celebrate and recognize the hard work of the best teams of 2020. So we\u2019re excited to announce 2020 CS:GO RMR Capsules.", "score": 0.36865544870296046, "llm": null}
+{"context": "We will continue to hold regional RMR events to identify the 24 teams to invite to the 2021 PGL Stockholm Major. In the link below you can find all the details and updates to the 2021 RMR event system, but here are some highlights:", "score": 0.3867779068347132, "llm": null}
+{"context": "We will continue to hold regional RMR events to identify the 24 teams to invite to the 2021 PGL Stockholm Major. In the link below you can find all the details and updates to the 2021 RMR event system, but here are some highlights: > RMR points are reset for 2021, however the 2020 RMR Legends will start with 600, Challengers with 300, and contenders with 100 points.", "score": 0.3796653758418555, "llm": null}
+{"context": "This update contains a gameplay change for disconnected players in competitive and wingman modes - fixes and optimizations to Ancient, Cache, Engage, and Guard - and other miscellaneous changes.", "score": 0.4892159776736565, "llm": null}
+{"context": "Fixed players being able to see into the tower area when boosted at dumpster (u/ReVoLTimE)", "score": 0.4003449502732934, "llm": null}
+{"context": "In 2020 we shipped a number of gameplay updates, including adjustments to multiple maps, improved communication tools, weapon changes, player pings, new game modes, 1v1 arenas, and more.", "score": 0.643796860840454, "llm": null}
+{"context": "We also introduced agent patches and shipped new weapon cases, sticker collections, and , which features an abundance of new content on its own.", "score": 0.4714154672304835, "llm": null}
+{"context": "The CS:GO team is proud to receive this award, and we look forward to shipping updates and new content to CS:GO in 2021.", "score": 0.3615944949760767, "llm": null}
+{"context": "In 2020 CS:GO received a number of meaningful updates, including Operation Broken Fang which introduced new game modes, agents, maps, weapon collections, stickers, and graffiti.", "score": 0.4207607724930894, "llm": null}
+{"context": "We've updated Broken Fang Agents, fixed bugs associated with incorrect star progression, and added a donation key (CTRL) when purchasing a weapon to donate to teammates without dropping your primary weapon.", "score": 0.5, "llm": null}
+{"context": "2021 Service Medal > When you reach Global General (Rank 40), you\u2019ll have the option to reset your Profile Rank and earn (or upgrade) a Service Medal. After January 1, 2021 you\u2019ll be able to receive the new 2021 Service Medal, an inspectable display item that will be visible wherever your avatar is shown.", "score": 0.40486649691580795, "llm": null}
+{"context": "2021 Service Medal > Adjusted end of match animations for Operation Broken Fang master agents.", "score": 0.37615948261684573, "llm": null}
+{"context": "2021 Service Medal > Fixed a bug that could allow extra stars to be earned from missions. Going forward players will be correctly limited to receiving the total number of stars available from all unlocked cards.", "score": 0.48591447331962606, "llm": null}
+{"context": "2021 Service Medal > Fixed kill distance in missions UI to be correctly rounded for display.", "score": 0.3779969823758222, "llm": null}
+{"context": "2021 Service Medal > Added 2021 Service Medal to be awarded for outstanding service and achievement starting from January 1, 2021 GMT.", "score": 0.40316801118931506, "llm": null}
+{"context": "2021 Service Medal > Players were able to 2 man boost outside and see into the site from an unfair position", "score": 0.3805577246958293, "llm": null}
+{"context": "Week 2's mission card\u2014\"MOON SHOT\"\u2014is now live. The updates over the last week include changes to the pings and updates to Guard.", "score": 0.4023628215820031, "llm": null}
+{"context": "Fixed Operation Shop buttons to appear correctly on OSX and Linux.", "score": 0.443510073217283, "llm": null}
+{"context": "Fixed a rare bug when several Broken Fang Premier game settings could get applied in regular Competitive matches.", "score": 0.35110761913487826, "llm": null}
+{"context": "Added new cover for players entering the site from connector.", "score": 0.3573871597070001, "llm": null}
+{"context": "Reduced round restart delay to 5 seconds in Retakes.", "score": 0.38237497871293613, "llm": null}
+{"context": "Join the Fight! > Take part in Operation Broken Fang. New challenges await, with the all-new Retakes and the exclusive Broken Fang Premier. Play new maps in every game mode, and see how you measure up in the Operation Stats page. Complete weekly missions and choose from a variety of rewards including new agents, weapon collections, stickers, patches, and graffiti.", "score": 0.45016600268752216, "llm": null}
+{"context": "Play Broken Fang Premier > Ready to take your Competitive matches to the next level? Queue for Broken Fang Premier mode, featuring 5v5 Competitive matchmaking with map picks and bans prior to match start\u2014available exclusively to Operation Pass Holders.", "score": 0.3543436937742046, "llm": null}
+{"context": "Complete the Mission > Each week, you\u2019ll receive a new mission card featuring a variety of missions that can be completed in any order. Complete missions and earn stars in Casual, Competitive, Danger Zone, Guardian, and two new modes: Retakes and Broken Fang Premier.", "score": 0.45016600268752216, "llm": null}
+{"context": "Choose your rewards > Spend your stars on rewards of your choice. Operation rewards include: Five new agents in the redesigned CT SWAT team to battle five new Professionals. One new weapon case, three weapon collections, a new set of gloves, stickers, patches and more!", "score": 0.45016600268752216, "llm": null}
+{"context": "Small Details > Lastly, we've recently added kill feed icons for blind kills, kills through smoke, flash kills, and no scope sniper kills. Today we're adding a new kill feed icon when players die from C4 explosions. Look for these the next time a CT forgets their Defuse Kit!", "score": 0.549833997312478, "llm": null}
+{"context": "Also today we are adding a new case, the ! Lightly based on Anime/Manga themes, the collection features 17 community created weapon finishes, as well as the chance to receive a Horizon Collection knife in one of the Chroma finishes.", "score": 0.4367529345929635, "llm": null}
+{"context": "New operation missions \u2013 Light Buy > Maximize your earnings. Play new Shattered Web Operation missions beginning Tuesday at 2:00 pm PT.", "score": 0.5, "llm": null}
+{"context": "Get 15 default pistol kills in Deathmatch, 20 M4A1-S kills in Gaurdian: Canals, 5 kills with the enemy's rifle in Casual: Dust II, 3 knife kills in Arms Race, deal 100 utility damage in Competitive, and earn 5 aces in Wingman.", "score": 0.37067734938418984, "llm": null}
+{"context": "Yesterday, we released a new music kit featuring Scarlxrd. With heavy trap beats and unique delivery, 'King, Scar' brings a new and exciting musical subgenre.", "score": 0.35763770923061744, "llm": null}
+{"context": "This week's collection of missions, Secret Agent Man, unlocks today! Grab your MP5-SD and quietly make your mark on Nuke. Earn more stars in a variety of game modes to advance your Shattered Web Operation Coin and reap the rewards!", "score": 0.401312339887548, "llm": null}
+{"context": "Introducing Operation Shattered Web. For the first time in CS:GO, bring your favorite character into battle with all-new equippable agents. Earn rewards featuring the new agents, all-new weapon collections, stickers, graffiti, and more through a new battle pass format. Complete weekly Operation Missions in various game modes including Co-op Guardian and a new Co-op Strike Mission!", "score": 0.37459572826779486, "llm": null}
+{"context": "Operation Rewards > For the first time in CS:GO, unlock all-new T and CT-sided characters equippable on any map.", "score": 0.3633319445828769, "llm": null}
+{"context": "Operation Rewards > All-new CT Operators and T Agents are available as mission progress rewards. Complete missions and earn Stars to unlock them and equip them for deployment. Or equip the default Local Agent or Operator to use the pre-existing map-based characters.", "score": 0.3683383947507539, "llm": null}
+{"context": "Missions > Receive new missions each week. Complete missions to earn stars, unlock rewards, bonus XP and Operation Coin upgrades.", "score": 0.3681522880325384, "llm": null}
+{"context": "These updates are now reflected in the .", "score": 0.39158879383034434, "llm": null}
+{"context": "If you have a Custom Paint Job, Gunsmith, or Patina Mac-10 finish posted to your workshop, we recommend that you update these finishes using the new resources. We also welcome contributors that have already had their Mac-10 submissions included in the game to update the submission if they notice any discrepancies after this update.", "score": 0.4520957421436047, "llm": null}
+{"context": "The response to the CS20 event has been phenomenal! Although we're excited to sort through all of the great content that has been submitted, we realize some of you might still be putting the finishing touches on your submissions. So we're extending the deadline for submissions to October 7th. There won't be any more extensions, so make sure all of your content and changes are submitted by this date to be eligible for the event weapon case or sticker capsule.", "score": 0.583044465080298, "llm": null}
+{"context": "GLHF!", "score": 0.3832964298601381, "llm": null}
+{"context": "New Process > With today's update, Steam will send an email to the account owner when a new item is posted for the first time, asking them to review and confirm the item they just posted. If an item was posted without their knowledge, this email provides an easy path to recover the account and change their password.", "score": 0.5185996650553083, "llm": null}
+{"context": "New Process > Our aim with this change is to reduce the potential for scams on the Steam platform, without creating unnecessary hassle for frequent Workshop creators.", "score": 0.5116813228732854, "llm": null}
+{"context": "As before, Prime Status matches you with other Prime Status players. Additionally, your Prime Status will give you access to the new Souvenir MP5-SD | Lab Rats (available by earning XP while playing Danger Zone matches) and the all new Danger Zone Case.", "score": 0.4133157204244565, "llm": null}
+{"context": "A new game mode, a new case, and CS:GO is free. What are you waiting for?", "score": 0.37437021373315643, "llm": null}
+{"context": "We encourage callers to cache the response for 24 hours, as aggregated data doesn't change until next daily aggregation cycle happens after midnight GMT.", "score": 0.35738233388140184, "llm": null}
+{"context": "We encourage callers to cache the response for 24 hours, as aggregated data doesn't change until next daily aggregation cycle happens after midnight GMT.", "score": 0.35738233388140184, "llm": null}
+{"context": "The quality of workshop submissions has been steadily increasing. We\u2019ve seen some incredible work by new and returning contributors. For the next case, in order to direct this amazing creative force in the most useful direction, we\u2019ve decided to announce in advance the weapons we hope to ship.", "score": 0.3822383511531343, "llm": null}
+{"context": "The quality of workshop submissions has been steadily increasing. We\u2019ve seen some incredible work by new and returning contributors. For the next case, in order to direct this amazing creative force in the most useful direction, we\u2019ve decided to announce in advance the weapons we hope to ship.", "score": 0.3822383511531343, "llm": null}
+{"context": "It\u2019s that magic time where spring prepares to give way to summer; a time for fun in the sun, vacations, friends, and of course\u2026 a brand new operation for CSGO! New modes, campaigns, and bragging rights await you\u2026 welcome to Operation Bloodhound.", "score": 0.45016600268752216, "llm": null}
+{"context": "SOMETHING FOR NOTHING > The Global Offensive is ever changing, and with new conflicts comes new places to do battle\u2026 which you\u2019ll get to experience FOR FREE.", "score": 0.47611934403807754, "llm": null}
+{"context": "THIS IS A KNIFE > Each Falchion Weapons Case contains a chance at one of 16 community-created weapon finishes, as well as a chance to gain a new (and deadly) addition to the knife family: The Falchion. This wicked blade can only be found in this operation exclusive case.", "score": 0.549833997312478, "llm": null}
+{"context": "It\u2019s that magic time where spring prepares to give way to summer; a time for fun in the sun, vacations, friends, and of course\u2026 a brand new operation for CSGO! New modes, campaigns, and bragging rights await you\u2026 welcome to Operation Bloodhound.", "score": 0.45016600268752216, "llm": null}
+{"context": "SOMETHING FOR NOTHING > The Global Offensive is ever changing, and with new conflicts comes new places to do battle\u2026 which you\u2019ll get to experience FOR FREE.", "score": 0.47611934403807754, "llm": null}
+{"context": "THIS IS A KNIFE > Each Falchion Weapons Case contains a chance at one of 16 community-created weapon finishes, as well as a chance to gain a new (and deadly) addition to the knife family: The Falchion. This wicked blade can only be found in this operation exclusive case.", "score": 0.549833997312478, "llm": null}
+{"context": "This operation features unlimited free access to a collection of six top-rated community maps, and introduces Campaigns \u2013 a new and rewarding way to play CS:GO. Forge your own path through a series of missions, earning extra Operation Vanguard Cases or weapon drops as a reward.", "score": 0.3794972127512518, "llm": null}
+{"context": "This operation features unlimited free access to a collection of six top-rated community maps, and introduces Campaigns \u2013 a new and rewarding way to play CS:GO. Forge your own path through a series of missions, earning extra Operation Vanguard Cases or weapon drops as a reward.", "score": 0.3794972127512518, "llm": null}
+{"context": "We've recently updated the workshop submission tools for CS:GO, and as a result the process for generating a new (or modifying an old) submission has changed.", "score": 0.394957687380189, "llm": null}
+{"context": "We've recently updated the workshop submission tools for CS:GO, and as a result the process for generating a new (or modifying an old) submission has changed.", "score": 0.394957687380189, "llm": null}
+{"context": "The CS:GO workshop community has generated a ton of custom made maps of increasingly high quality. We're currently in our fourth Operation, and so far Operations have featured a total of 21 unique community made maps. On average, each community map has earned over $23,000, per Operation it was featured in.", "score": 0.4957181632350254, "llm": null}
+{"context": "Playtime / Interest > The short answer is that they are both equally important and different types players will value them differently. Players who have been playing for a long time have built up a lot of skills and expectations and playing a map that feels \u201cfamiliar\u201d to them is very important. But on the other hand, there are a lot of players who value new experiences which they can share with their friends and have fun. Producing a map that is both new and incorporates familiar things from classic maps is a good goal when producing a map.", "score": 0.36784735931908097, "llm": null}
+{"context": "The CS:GO workshop community has generated a ton of custom made maps of increasingly high quality. We're currently in our fourth Operation, and so far Operations have featured a total of 21 unique community made maps. On average, each community map has earned over $23,000, per Operation it was featured in.", "score": 0.4957181632350254, "llm": null}
+{"context": "Playtime / Interest > The short answer is that they are both equally important and different types players will value them differently. Players who have been playing for a long time have built up a lot of skills and expectations and playing a map that feels \u201cfamiliar\u201d to them is very important. But on the other hand, there are a lot of players who value new experiences which they can share with their friends and have fun. Producing a map that is both new and incorporates familiar things from classic maps is a good goal when producing a map.", "score": 0.36784735931908097, "llm": null}
+{"context": "The CS:GO workshop community constantly amazes us with weapon finishes and stickers of increasingly high quality. We have currently shipped over 70 weapon submissions made by the community and all together, CS:GO weapon finish creators have earned over $3 million, with each finish earning over $40,000 on average.", "score": 0.478469289195273, "llm": null}
+{"context": "The CS:GO workshop community constantly amazes us with weapon finishes and stickers of increasingly high quality. We have currently shipped over 70 weapon submissions made by the community and all together, CS:GO weapon finish creators have earned over $3 million, with each finish earning over $40,000 on average.", "score": 0.478469289195273, "llm": null}
+{"context": "Recently we received a DMCA takedown notice regarding copyright infringement with respect to the the M4A4 | Howl, and a community sticker, Howling Dawn, claiming that the artwork was not originally created by the stated contributors. This matter is extremely serious, and we have taken appropriate action to resolve it.", "score": 0.462746448323875, "llm": null}
+{"context": "When we launched the , our goal was to provide artists with a space to share their creative ideas. By design, the Items Workshop has very low friction for artists to submit their work \u2013 new contributions do not require Valve review or approval. To ensure that these contributions represent original content, we require that all Workshop contributors sign a confirming that their contributions are original. We also enable the community to monitor Workshop submissions and identify copies and plagiarism via the .", "score": 0.3926608616180345, "llm": null}
+{"context": "Recently we received a DMCA takedown notice regarding copyright infringement with respect to the the M4A4 | Howl, and a community sticker, Howling Dawn, claiming that the artwork was not originally created by the stated contributors. This matter is extremely serious, and we have taken appropriate action to resolve it.", "score": 0.462746448323875, "llm": null}
+{"context": "When we launched the , our goal was to provide artists with a space to share their creative ideas. By design, the Items Workshop has very low friction for artists to submit their work \u2013 new contributions do not require Valve review or approval. To ensure that these contributions represent original content, we require that all Workshop contributors sign a confirming that their contributions are original. We also enable the community to monitor Workshop submissions and identify copies and plagiarism via the .", "score": 0.3926608616180345, "llm": null}
+{"context": "Release Notes for 5/21/2014", "score": 0.40784020258533427, "llm": null}
+{"context": "Added a dedicated server convar host_rules_show to control whether the server is allowed to reply to connectionless rules requests.", "score": 0.3596291506110167, "llm": null}
+{"context": "Improved server lobby slot allocation logic to reduce the chance of getting 'session is full' errors when connecting to a game server with available player slots.", "score": 0.49395893165922744, "llm": null}
+{"context": "Fixed a slow memory leak in Linux dedicated servers.", "score": 0.3884359642971978, "llm": null}
+{"context": "Fixed several rare game server crashes on Linux.", "score": 0.40167305614895304, "llm": null}
+{"context": "Added a convar (cl_hideserverip) that when set to 1, will hide most cases of the server and client IP address appearing in the developer console.", "score": 0.5555419961007845, "llm": null}
+{"context": "Release Notes for 5/21/2014", "score": 0.40784020258533427, "llm": null}
+{"context": "Added a dedicated server convar host_rules_show to control whether the server is allowed to reply to connectionless rules requests.", "score": 0.3596291506110167, "llm": null}
+{"context": "Improved server lobby slot allocation logic to reduce the chance of getting 'session is full' errors when connecting to a game server with available player slots.", "score": 0.49395893165922744, "llm": null}
+{"context": "Fixed a slow memory leak in Linux dedicated servers.", "score": 0.3884359642971978, "llm": null}
+{"context": "Fixed several rare game server crashes on Linux.", "score": 0.40167305614895304, "llm": null}
+{"context": "Added a convar (cl_hideserverip) that when set to 1, will hide most cases of the server and client IP address appearing in the developer console.", "score": 0.5555419961007845, "llm": null}
+{"context": "Release Notes for 5/14/2014", "score": 0.3733508321368572, "llm": null}
+{"context": "Fixed CZ75a reload animation: the player will now perform a traditional magazine reload if the forward magazine has already been used. If there's enough spare ammo, the forward magazine is restored when the weapon is hostered and re-drawn.", "score": 0.37034671089423876, "llm": null}
+{"context": "Release Notes for 5/14/2014", "score": 0.3733508321368572, "llm": null}
+{"context": "Fixed CZ75a reload animation: the player will now perform a traditional magazine reload if the forward magazine has already been used. If there's enough spare ammo, the forward magazine is restored when the weapon is hostered and re-drawn.", "score": 0.37034671089423876, "llm": null}
+{"context": "Release Notes for 5/7/2014", "score": 0.3573861975632353, "llm": null}
+{"context": "Increased warmuptime when all players are connected from 30 sec to 60 sec", "score": 0.44698754321888223, "llm": null}
+{"context": "Fixed the default radar scale and money position settings overlapping with the spectator UI in the most common resolutions.", "score": 0.3606521084989785, "llm": null}
+{"context": "Fixed HUD background alpha not saving if you set cl_hud_background_alpha to 0.", "score": 0.3987975957272796, "llm": null}
+{"context": "Added concommand 'rangefinder' for map makers (provides 2d and 3d distance to target).", "score": 0.4212228945178946, "llm": null}
+{"context": "Release Notes for 5/7/2014", "score": 0.3573861975632353, "llm": null}
+{"context": "Increased warmuptime when all players are connected from 30 sec to 60 sec", "score": 0.44698754321888223, "llm": null}
+{"context": "Fixed the default radar scale and money position settings overlapping with the spectator UI in the most common resolutions.", "score": 0.3606521084989785, "llm": null}
+{"context": "Fixed HUD background alpha not saving if you set cl_hud_background_alpha to 0.", "score": 0.3987975957272796, "llm": null}
+{"context": "Added concommand 'rangefinder' for map makers (provides 2d and 3d distance to target).", "score": 0.4212228945178946, "llm": null}
+{"context": "Release Notes for 5/1/2014", "score": 0.3740321825948498, "llm": null}
+{"context": "Fixed the health bar not scaling properly with health greater than 100.", "score": 0.3743555903347923, "llm": null}
+{"context": "UPS, M4A1-S, & CZ75a are now available in Community Arms Race and Demolition games. To use them, add them to your server's gamemodes config file.", "score": 0.4756538429979303, "llm": null}
+{"context": "Increased default downloadable file size from servers to 150MB, added client launch option -maxdownloadfilesizemb N if clients needs to download even larger files from community servers.", "score": 0.5679501533180339, "llm": null}
+{"context": "Release Notes for 5/1/2014", "score": 0.3740321825948498, "llm": null}
+{"context": "Fixed the health bar not scaling properly with health greater than 100.", "score": 0.3743555903347923, "llm": null}
+{"context": "UPS, M4A1-S, & CZ75a are now available in Community Arms Race and Demolition games. To use them, add them to your server's gamemodes config file.", "score": 0.4756538429979303, "llm": null}
+{"context": "Increased default downloadable file size from servers to 150MB, added client launch option -maxdownloadfilesizemb N if clients needs to download even larger files from community servers.", "score": 0.5679501533180339, "llm": null}
+{"context": "Release Notes for 4/23/2014", "score": 0.3627840391527386, "llm": null}
+{"context": "Added a new trigger (trigger_bomb_reset) that teleports dropped bombs back to a valid in-play position. This is intended to be used in player-inaccessible areas where a dropped bomb cannot be retrieved.", "score": 0.3571875344986456, "llm": null}
+{"context": "In Official Competitive matchmaking, the initial warmup timer will now start at 5min and reduce to 30s when the last player connects.", "score": 0.4467888801542925, "llm": null}
+{"context": "Increased minimum distance from the center of a smoke grenade volume in which a player's view will be completely obscured by smoked.", "score": 0.3530584943694396, "llm": null}
+{"context": "Fixed some \"micro hitches\" related to picking up weapons with custom finishes and new players joining a game.", "score": 0.42381795164355274, "llm": null}
+{"context": "Improved Official Competitive matchmaking scheduler to support more than 65,535 users playing competitive matches concurrently.", "score": 0.48714108214254853, "llm": null}
+{"context": "Default USP, M4A1-S, and CZ-75 Auto weapons that are on the ground will show the correct names in \"swap for\" message.", "score": 0.5332013357604234, "llm": null}
+{"context": "Decoy grenades now work properly for the USP-S, M4A1-S, and CZ75 Auto.", "score": 0.40756805863117634, "llm": null}
+{"context": "Release Notes for 4/23/2014", "score": 0.3627840391527386, "llm": null}
+{"context": "Added a new trigger (trigger_bomb_reset) that teleports dropped bombs back to a valid in-play position. This is intended to be used in player-inaccessible areas where a dropped bomb cannot be retrieved.", "score": 0.3571875344986456, "llm": null}
+{"context": "In Official Competitive matchmaking, the initial warmup timer will now start at 5min and reduce to 30s when the last player connects.", "score": 0.4467888801542925, "llm": null}
+{"context": "Increased minimum distance from the center of a smoke grenade volume in which a player's view will be completely obscured by smoked.", "score": 0.3530584943694396, "llm": null}
+{"context": "Fixed some \"micro hitches\" related to picking up weapons with custom finishes and new players joining a game.", "score": 0.42381795164355274, "llm": null}
+{"context": "Improved Official Competitive matchmaking scheduler to support more than 65,535 users playing competitive matches concurrently.", "score": 0.48714108214254853, "llm": null}
+{"context": "Default USP, M4A1-S, and CZ-75 Auto weapons that are on the ground will show the correct names in \"swap for\" message.", "score": 0.5332013357604234, "llm": null}
+{"context": "Decoy grenades now work properly for the USP-S, M4A1-S, and CZ75 Auto.", "score": 0.40756805863117634, "llm": null}
+{"context": "Scoreboard will adjust to the size of the number of players in the match. Max is still 24 players.", "score": 0.36370999917945845, "llm": null}
+{"context": "Fixed the CZ-75A icon not showing overhead during freetime.", "score": 0.3703894766156256, "llm": null}
+{"context": "Added Commonwealth of Independent States flag, uses alpha 2 code \"CC\".", "score": 0.3640580865889158, "llm": null}
+{"context": "Scoreboard will adjust to the size of the number of players in the match. Max is still 24 players.", "score": 0.36370999917945845, "llm": null}
+{"context": "Fixed the CZ-75A icon not showing overhead during freetime.", "score": 0.3703894766156256, "llm": null}
+{"context": "Added Commonwealth of Independent States flag, uses alpha 2 code \"CC\".", "score": 0.3640580865889158, "llm": null}
+{"context": "Release Notes for 3/6/2014", "score": 0.3831765924018643, "llm": null}
+{"context": "Release Notes for 3/6/2014", "score": 0.3831765924018643, "llm": null}
+{"context": "Release Notes for 2/27/2014", "score": 0.4181913692429443, "llm": null}
+{"context": "Fixed the molotov not having the same collision bounds as the rest of the grenades.", "score": 0.39462036058577865, "llm": null}
+{"context": "Fixed some grenades allowing radar visibility when they shouldn't and vice versa - this fixes bugs like players showing up on radar through smoke volumes when they shouldn't.", "score": 0.520776235422642, "llm": null}
+{"context": "Increased radarvispow from 0.2 to 0.4.", "score": 0.6477592099422929, "llm": null}
+{"context": "Fixed icons on the radar not fading out properly when they should have.", "score": 0.4132565684765916, "llm": null}
+{"context": "Added convar host_info_show, operators can set it to the following values: 0 to block server info queries; 1 (default) to respond with all details excluding identities; 2 to respond with all available details.", "score": 0.5198808599702988, "llm": null}
+{"context": "Added convar host_players_show, operators can set it to the following values: 0 to block server players queries; 1 (default) to respond only with max players and uptime; 2 to respond with all players details.", "score": 0.5338949083518122, "llm": null}
+{"context": "Server operators can now list game rules cvars in gamerulescvars.txt file, those cvars when marked as FCVAR_NOTIFY will be included in A2S_RULES response packet to server management software and 3rd party clients. The total size of A2S_RULES response packet must be within approximately 1Kb (MTU). File gamerulescvars.txt.example is provided.", "score": 0.4269730076434904, "llm": null}
+{"context": "DE_Favela: Fixed exploits where players could get out of map, various other polish", "score": 0.36548909934061957, "llm": null}
+{"context": "DE_Inferno: Fixed exploit where players could see through roof near Bombsite A balcony", "score": 0.36548909934061957, "llm": null}
+{"context": "Release Notes for 2/27/2014", "score": 0.4181913692429443, "llm": null}
+{"context": "Fixed the molotov not having the same collision bounds as the rest of the grenades.", "score": 0.39462036058577865, "llm": null}
+{"context": "Fixed some grenades allowing radar visibility when they shouldn't and vice versa - this fixes bugs like players showing up on radar through smoke volumes when they shouldn't.", "score": 0.520776235422642, "llm": null}
+{"context": "Increased radarvispow from 0.2 to 0.4.", "score": 0.6477592099422929, "llm": null}
+{"context": "Fixed icons on the radar not fading out properly when they should have.", "score": 0.4132565684765916, "llm": null}
+{"context": "Added convar host_info_show, operators can set it to the following values: 0 to block server info queries; 1 (default) to respond with all details excluding identities; 2 to respond with all available details.", "score": 0.5198808599702988, "llm": null}
+{"context": "Added convar host_players_show, operators can set it to the following values: 0 to block server players queries; 1 (default) to respond only with max players and uptime; 2 to respond with all players details.", "score": 0.5338949083518122, "llm": null}
+{"context": "Server operators can now list game rules cvars in gamerulescvars.txt file, those cvars when marked as FCVAR_NOTIFY will be included in A2S_RULES response packet to server management software and 3rd party clients. The total size of A2S_RULES response packet must be within approximately 1Kb (MTU). File gamerulescvars.txt.example is provided.", "score": 0.4269730076434904, "llm": null}
+{"context": "DE_Favela: Fixed exploits where players could get out of map, various other polish", "score": 0.36548909934061957, "llm": null}
+{"context": "DE_Inferno: Fixed exploit where players could see through roof near Bombsite A balcony", "score": 0.36548909934061957, "llm": null}
+{"context": "Fixed cl_draw_only_deathnotices 1 and cl_teamid_overhead 0 not hiding the overhead player arrows.", "score": 0.42748327847177947, "llm": null}
+{"context": "Client address is no longer transmitted in official game events or saved in official GOTV demos.", "score": 0.375881594476217, "llm": null}
+{"context": "Fixed cl_draw_only_deathnotices 1 and cl_teamid_overhead 0 not hiding the overhead player arrows.", "score": 0.42748327847177947, "llm": null}
+{"context": "Client address is no longer transmitted in official game events or saved in official GOTV demos.", "score": 0.375881594476217, "llm": null}
+{"context": "Release Notes for 2/13/2014", "score": 0.42334703931616546, "llm": null}
+{"context": "Aug and SG 553 scope modes now correctly respect players' zoomed mouse sensitivity settings.", "score": 0.41376480842483376, "llm": null}
+{"context": "Fixed miniscoreboard causing hitches by refreshing the avatars too often.", "score": 0.35380000513357135, "llm": null}
+{"context": "Fixed the chat on Macs showing hex colors instead of names.", "score": 0.361062538522509, "llm": null}
+{"context": "Fixed Scar-20 icon not being visible in the in-game weapon inventory.", "score": 0.40418257753350195, "llm": null}
+{"context": "Fixed NameTag text field not taking input.", "score": 0.37064476941384084, "llm": null}
+{"context": "Fixed Classic Static (crosshairstyle 4) not being static.", "score": 0.40418257753350195, "llm": null}
+{"context": "Release Notes for 2/13/2014", "score": 0.42334703931616546, "llm": null}
+{"context": "Aug and SG 553 scope modes now correctly respect players' zoomed mouse sensitivity settings.", "score": 0.41376480842483376, "llm": null}
+{"context": "Fixed miniscoreboard causing hitches by refreshing the avatars too often.", "score": 0.35380000513357135, "llm": null}
+{"context": "Fixed the chat on Macs showing hex colors instead of names.", "score": 0.361062538522509, "llm": null}
+{"context": "Fixed Scar-20 icon not being visible in the in-game weapon inventory.", "score": 0.40418257753350195, "llm": null}
+{"context": "Fixed NameTag text field not taking input.", "score": 0.37064476941384084, "llm": null}
+{"context": "Fixed Classic Static (crosshairstyle 4) not being static.", "score": 0.40418257753350195, "llm": null}
+{"context": "Release Notes for 2/12/2014", "score": 0.38119210606268145, "llm": null}
+{"context": "Added the CZ75-Auto as a new stock pistol that is a loadout alternative to the P250. Its stats are identical to the P250's with the exception of being fully automatic and having only two magazines.", "score": 0.535683022831047, "llm": null}
+{"context": "[ CS:GO Weapon Case #3 ]", "score": 0.36540179054962263, "llm": null}
+{"context": "Introducing the CS:GO Weapon Case #3, comprised entirely of pistol finishes, including finishes for the new CZ75-Auto.", "score": 0.4687314729060669, "llm": null}
+{"context": "Reduced Aug and Sg553 scoped run speeds", "score": 0.40402257495758775, "llm": null}
+{"context": "Increased Desert Eagle accuracy recovery by 2.5%", "score": 0.4360781297013403, "llm": null}
+{"context": "Improved scope visuals for Aug and Sg553.", "score": 0.41957860033647304, "llm": null}
+{"context": "Fixed regression that broke environment fog not being reduced when zoomed with a scoped weapon.", "score": 0.42245135773543424, "llm": null}
+{"context": "Fixed teammate colors sometimes shuffling on some panels when a player disconnected in Competitive Mode.", "score": 0.3576380025158843, "llm": null}
+{"context": "Crosshair style 2 (Classic) has been changed to accurately show weapon accuracy.", "score": 0.4166395705633036, "llm": null}
+{"context": "Added some ConVars to be used with crosshairstyle 2 (Classic) to allow users to further customize how they want it to display. (cl_crosshair_dynamic_splitdist, cl_crosshair_dynamic_splitalpha_innermod, cl_crosshair_dynamic_splitalpha_outermod, cl_crosshair_dynamic_maxdist_splitratio)", "score": 0.35495023053513736, "llm": null}
+{"context": "Fixes to improve game stability during startup.", "score": 0.43367229847853117, "llm": null}
+{"context": "Fixed a bug causing certain workshop maps to re-download every time the game is launched.", "score": 0.42568125906538623, "llm": null}
+{"context": "Release Notes for 2/12/2014", "score": 0.38119210606268145, "llm": null}
+{"context": "Added the CZ75-Auto as a new stock pistol that is a loadout alternative to the P250. Its stats are identical to the P250's with the exception of being fully automatic and having only two magazines.", "score": 0.535683022831047, "llm": null}
+{"context": "[ CS:GO Weapon Case #3 ]", "score": 0.36540179054962263, "llm": null}
+{"context": "Introducing the CS:GO Weapon Case #3, comprised entirely of pistol finishes, including finishes for the new CZ75-Auto.", "score": 0.4687314729060669, "llm": null}
+{"context": "Reduced Aug and Sg553 scoped run speeds", "score": 0.40402257495758775, "llm": null}
+{"context": "Increased Desert Eagle accuracy recovery by 2.5%", "score": 0.4360781297013403, "llm": null}
+{"context": "Improved scope visuals for Aug and Sg553.", "score": 0.41957860033647304, "llm": null}
+{"context": "Fixed regression that broke environment fog not being reduced when zoomed with a scoped weapon.", "score": 0.42245135773543424, "llm": null}
+{"context": "Fixed teammate colors sometimes shuffling on some panels when a player disconnected in Competitive Mode.", "score": 0.3576380025158843, "llm": null}
+{"context": "Crosshair style 2 (Classic) has been changed to accurately show weapon accuracy.", "score": 0.4166395705633036, "llm": null}
+{"context": "Added some ConVars to be used with crosshairstyle 2 (Classic) to allow users to further customize how they want it to display. (cl_crosshair_dynamic_splitdist, cl_crosshair_dynamic_splitalpha_innermod, cl_crosshair_dynamic_splitalpha_outermod, cl_crosshair_dynamic_maxdist_splitratio)", "score": 0.35495023053513736, "llm": null}
+{"context": "Fixes to improve game stability during startup.", "score": 0.43367229847853117, "llm": null}
+{"context": "Fixed a bug causing certain workshop maps to re-download every time the game is launched.", "score": 0.42568125906538623, "llm": null}
+{"context": "Several adjustments to improve performance for a range of hardware configurations.", "score": 0.4229529615206596, "llm": null}
+{"context": "Added a new material type called 'Lightmapped_4WayBlend' that can be used on displacements. Documentation can be found here:", "score": 0.4416675236942332, "llm": null}
+{"context": "Added more diagnostic information for buffer overflows in network channel.", "score": 0.4176150901593339, "llm": null}
+{"context": "Improved Sg553 and AUG rates of fire.", "score": 0.4126847167880322, "llm": null}
+{"context": "Improved Sg553 and AUG scoped control ( reduced inaccuracy and recoil ).", "score": 0.5414694224047334, "llm": null}
+{"context": "Increased movement inaccuracy on all automatic weapons by 50%.", "score": 0.41701980142382056, "llm": null}
+{"context": "Fixed some areas where thrown C4 could get stuck.", "score": 0.3877590330157067, "llm": null}
+{"context": "Increased brightness slightly in hallway leading to balcony in Bombsite A.", "score": 0.3550776327654871, "llm": null}
+{"context": "Nerfed the refire rate on the churchbells (changed from infinite dings per second to 1 ding per second).", "score": 0.4731607130789978, "llm": null}
+{"context": "Several adjustments to improve performance for a range of hardware configurations.", "score": 0.4229529615206596, "llm": null}
+{"context": "Added a new material type called 'Lightmapped_4WayBlend' that can be used on displacements. Documentation can be found here:", "score": 0.4416675236942332, "llm": null}
+{"context": "Added more diagnostic information for buffer overflows in network channel.", "score": 0.4176150901593339, "llm": null}
+{"context": "Improved Sg553 and AUG rates of fire.", "score": 0.4126847167880322, "llm": null}
+{"context": "Improved Sg553 and AUG scoped control ( reduced inaccuracy and recoil ).", "score": 0.5414694224047334, "llm": null}
+{"context": "Increased movement inaccuracy on all automatic weapons by 50%.", "score": 0.41701980142382056, "llm": null}
+{"context": "Fixed some areas where thrown C4 could get stuck.", "score": 0.3877590330157067, "llm": null}
+{"context": "Increased brightness slightly in hallway leading to balcony in Bombsite A.", "score": 0.3550776327654871, "llm": null}
+{"context": "Nerfed the refire rate on the churchbells (changed from infinite dings per second to 1 ding per second).", "score": 0.4731607130789978, "llm": null}
+{"context": "Release Notes for 1/23/2014", "score": 0.3741675231003785, "llm": null}
+{"context": "Increased C4 radius to 500 from 400", "score": 0.4581345848433873, "llm": null}
+{"context": "Release Notes for 1/23/2014", "score": 0.3741675231003785, "llm": null}
+{"context": "Increased C4 radius to 500 from 400", "score": 0.4581345848433873, "llm": null}
+{"context": "Release Notes for 1/23/2014", "score": 0.3741675231003785, "llm": null}
+{"context": "Increased C4 radius to 500 from 400", "score": 0.4581345848433873, "llm": null}
+{"context": "Fixed a bug causing workshop uploader tools to retrieve only the first 50 of a user's items.", "score": 0.3750401630868282, "llm": null}
+{"context": "Fixed a bug causing workshop uploader tools to retrieve only the first 50 of a user's items.", "score": 0.3750401630868282, "llm": null}
+{"context": "25 Apr 2013 -", "score": 0.3709800618106399, "llm": null}
+{"context": "Since we launched the back in February, over 1,400 maps have been uploaded. The CS team has been consistently blown away by how complex, well thought out, and just plain fun so many of these maps have been.", "score": 0.41752795149948657, "llm": null}
+{"context": "25 Apr 2013 -", "score": 0.3709800618106399, "llm": null}
+{"context": "Since we launched the back in February, over 1,400 maps have been uploaded. The CS team has been consistently blown away by how complex, well thought out, and just plain fun so many of these maps have been.", "score": 0.41752795149948657, "llm": null}
+{"context": "Starting yesterday at 10am until Sunday at 1pm PST \u2013 Counter-Strike: Global Offensive is free. You can click this link , , or launch steam and start downloading the game now. All weekend you can play the complete game.", "score": 0.4584037817266725, "llm": null}
+{"context": "CS:GO is more than just the best looking CS. We have expanded the game with new characters, new weapons, new maps, and new game modes. So you don\u2019t get overwhelmed, let\u2019s break down the game modes and give you a suggestion on where to start based on your skill level.", "score": 0.42196443455454397, "llm": null}
+{"context": "Has it been a while since you last played CS? The franchise has existed for 12 years, so at this point you could have last played in 6th grade and since graduated college, gotten married, and had your first kid by now \u2013 so we\u2019ll excuse your rusty skills if you are bouncing the new kid on your lap as you play. A word of warning on that - don\u2019t play Competitive Mode if you think you need to drop out mid-game or just want to drop in and out of games, instead play Casual Mode. It is classic Counter-Strike with some relaxed rules on purchasing weapons and we leave all talk on so players can chat while playing.", "score": 0.4227865044756087, "llm": null}
+{"context": "Are you a CS player? Think you have what it takes to win but have been scared to try CS:GO? If you think you are up for it \u2013 jump into Competitive Mode. This is where it is all about skill, win 10 matches and you will get put into a , keep winning and you\u2019ll be placed into a higher Skill Group, lose and you might get placed lower. Match making will make sure you keep playing in games at your skill level. Leaving a match will put you into a timeout period for Competitive match making. We even have for you if you want more information.", "score": 0.4546320280757511, "llm": null}
+{"context": "Starting yesterday at 10am until Sunday at 1pm PST \u2013 Counter-Strike: Global Offensive is free. You can click this link , , or launch steam and start downloading the game now. All weekend you can play the complete game.", "score": 0.4584037817266725, "llm": null}
+{"context": "CS:GO is more than just the best looking CS. We have expanded the game with new characters, new weapons, new maps, and new game modes. So you don\u2019t get overwhelmed, let\u2019s break down the game modes and give you a suggestion on where to start based on your skill level.", "score": 0.42196443455454397, "llm": null}
+{"context": "Has it been a while since you last played CS? The franchise has existed for 12 years, so at this point you could have last played in 6th grade and since graduated college, gotten married, and had your first kid by now \u2013 so we\u2019ll excuse your rusty skills if you are bouncing the new kid on your lap as you play. A word of warning on that - don\u2019t play Competitive Mode if you think you need to drop out mid-game or just want to drop in and out of games, instead play Casual Mode. It is classic Counter-Strike with some relaxed rules on purchasing weapons and we leave all talk on so players can chat while playing.", "score": 0.4227865044756087, "llm": null}
+{"context": "Are you a CS player? Think you have what it takes to win but have been scared to try CS:GO? If you think you are up for it \u2013 jump into Competitive Mode. This is where it is all about skill, win 10 matches and you will get put into a , keep winning and you\u2019ll be placed into a higher Skill Group, lose and you might get placed lower. Match making will make sure you keep playing in games at your skill level. Leaving a match will put you into a timeout period for Competitive match making. We even have for you if you want more information.", "score": 0.4546320280757511, "llm": null}
+{"context": "CS:GO expands on the classic team-based action gameplay that Counter-Strike pioneered. Featuring an arsenal of over 45 weapons, loads of maps, new game modes, new visuals, leaderboards, and over 165 Steam Achievements.", "score": 0.5001082429208729, "llm": null}
+{"context": "CS:GO expands on the classic team-based action gameplay that Counter-Strike pioneered. Featuring an arsenal of over 45 weapons, loads of maps, new game modes, new visuals, leaderboards, and over 165 Steam Achievements.", "score": 0.5001082429208729, "llm": null}
+{"context": "We\u2019re excited to add so many new players to the beta today. As we approach the release of CS:GO on August 21st, play as much as you can, and let us know what you think in the forums.", "score": 0.41075097044153824, "llm": null}
+{"context": "We\u2019re excited to add so many new players to the beta today. As we approach the release of CS:GO on August 21st, play as much as you can, and let us know what you think in the forums.", "score": 0.41075097044153824, "llm": null}

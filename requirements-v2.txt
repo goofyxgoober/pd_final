@@ -1,0 +1,7 @@
+# New dependencies for the v2 architecture (add to requirements.txt, pin when frozen)
+numpy>=1.26
+fastembed>=0.3          # ONNX embeddings, no torch
+openai>=1.30            # already present; used against a local OpenAI-compatible server
+requests>=2.31
+Flask>=3.0
+python-dotenv>=1.0

@@ -3,43 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PatchDiff v2 - Game Patch Search</title>
-  <link rel="stylesheet" href="search.css">
+  <title>PatchDiff - Game Patch Notes &amp; Balance Changelog</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>PatchDiff v2</h1>
-      <p class="subtitle">Hybrid search engine for game patch notes and balance updates</p>
-    </header>
+  <header class="masthead">
+    <a href="/" class="wordmark">patchdiff</a>
+  </header>
 
-    <main>
-      <form id="search-form" class="search-form">
-        <div class="input-group">
-          <input
-            id="q"
-            type="search"
-            placeholder="e.g. aug recoil nerf, abaddon mist coil cooldown"
-            autocomplete="off"
-            autofocus
-          >
-          <select id="mode" aria-label="Search Mode">
-            <option value="hybrid">Hybrid</option>
-            <option value="bm25">BM25</option>
-            <option value="dense">Dense</option>
-          </select>
-          <button id="search-btn" type="submit">Search</button>
-        </div>
-      </form>
+  <div class="search">
+    <form id="search-form">
+      <label for="q" class="sr">Search patch notes</label>
+      <input
+        id="q"
+        type="search"
+        placeholder="e.g. aug recoil, zeus kill reward"
+        autocomplete="off"
+        autofocus
+      >
+      <button type="submit">Search</button>
+    </form>
+  </div>
 
-      <div id="status-container" class="status-container">
-        <p id="note" class="meta" aria-live="polite"></p>
+  <div class="ledger">
+    <aside class="rail">
+      <div class="field">
+        <label for="game">Game</label>
+        <select id="game">
+          <option value="">All games</option>
+        </select>
       </div>
 
-      <ul id="results" class="results-list"></ul>
+      <div class="field">
+        <span class="field-name">Years</span>
+        <div class="years">
+          <label for="from" class="sr">From year</label>
+          <input id="from" type="number" min="2012" max="2026" placeholder="2012">
+          <span>to</span>
+          <label for="to" class="sr">To year</label>
+          <input id="to" type="number" min="2012" max="2026" placeholder="2026">
+        </div>
+      </div>
+
+      <fieldset id="types" class="field types">
+        <legend class="field-name">Change type</legend>
+        <button type="button" class="type on" data-type=""><span class="glyph" aria-hidden="true">★</span> All</button>
+        <button type="button" class="type buff" data-type="buff"><span class="glyph" aria-hidden="true">↑</span> Buffs</button>
+        <button type="button" class="type nerf" data-type="nerf"><span class="glyph" aria-hidden="true">↓</span> Nerfs</button>
+        <button type="button" class="type bug_fix" data-type="bug_fix"><span class="glyph" aria-hidden="true">✓</span> Bug fixes</button>
+        <button type="button" class="type new_content" data-type="new_content"><span class="glyph" aria-hidden="true">+</span> New content</button>
+        <button type="button" class="type other" data-type="other"><span class="glyph" aria-hidden="true">~</span> Other changes</button>
+      </fieldset>
+
+      <div id="examples" class="field asks">
+        <span class="field-name">Try searching</span>
+        <ul>
+          <li><a href="?q=aug+recoil">aug recoil</a></li>
+          <li><a href="?q=zeus+kill+reward">zeus kill reward</a></li>
+          <li><a href="?q=node+limit">node limit</a></li>
+          <li><a href="?q=crouching+accuracy">crouching accuracy</a></li>
+          <li><a href="?q=radar+scale">radar scale</a></li>
+          <li><a href="?q=incendiary+grenade">incendiary grenade</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="sheet">
+      <div class="intro">
+        <h1>Search game patch notes.</h1>
+        <p class="lede">Track weapon buffs, ability nerfs, and system changes across every patch. Direct links to original notes and before/after values.</p>
+        <div id="specimen" class="specimen" hidden></div>
+      </div>
+
+      <div id="status" class="status" aria-live="polite"></div>
+
+      <div id="results"></div>
     </main>
   </div>
 
-  <script src="search.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>

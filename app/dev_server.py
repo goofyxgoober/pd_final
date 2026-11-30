@@ -5,8 +5,9 @@
 Search needs patchdiff/bm25.py and patchdiff/preprocess.py from the original project (see README_V2).
 """
 import argparse
+from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, request, send_from_directory
 
 from app.blueprints import register
 from patchdiff import config
@@ -19,16 +20,27 @@ from patchdiff.search.service import (
 from patchdiff.search.service import (
     search as service_search,
 )
+from patchdiff.search.timeline_stats import (
+    TimelineStatsValidationError,
+    get_stats,
+    get_timeline,
+    validate_timeline_params,
+)
 
 
 def create_app(dsn=None):
-    app = Flask(__name__)
+    root_dir = Path(__file__).resolve().parent.parent
+    public_dir = root_dir / "public"
+    app_static_dir = Path(__file__).resolve().parent / "static"
+
+    app = Flask(__name__, static_folder=str(public_dir), static_url_path="")
     register(app, dsn)
     state = {}
 
     def get_search_state(conn):
         if "state" not in state:
             from patchdiff.embeddings.embedder import Embedder
+
             embedder = Embedder()
             assert_model_matches(conn, embedder)
             state["state"] = SearchState(embedder)
@@ -36,11 +48,11 @@ def create_app(dsn=None):
 
     @app.get("/")
     def index():
-        return render_template(
-            "dev_index.html",
-            search_backend=app.config.get("SEARCH_BACKEND", config.SEARCH_BACKEND),
-            search_api_url=app.config.get("SEARCH_API_URL", config.SEARCH_API_URL),
-        )
+        return send_from_directory(str(public_dir), "index.html")
+
+    @app.get("/static/<path:filename>")
+    def dev_static(filename):
+        return send_from_directory(str(app_static_dir), filename)
 
     @app.get("/api/search")
     def search():
@@ -53,7 +65,35 @@ def create_app(dsn=None):
         except ValidationError as e:
             return jsonify(error=e.message), e.status_code
         except ImportError as e:
-            return jsonify(error=f"Missing original module: {e}. Copy bm25.py and preprocess.py from the original repo."), 501
+            return (
+                jsonify(
+                    error=f"Missing original module: {e}. Copy bm25.py and preprocess.py from the original repo."
+                ),
+                501,
+            )
+        finally:
+            conn.close()
+
+    @app.get("/api/timeline")
+    def timeline():
+        conn_str = app.config.get("DATABASE_URL")
+        conn = connect(conn_str, prepare_threshold=None)
+        try:
+            validated = validate_timeline_params(request.args.to_dict())
+            res = get_timeline(conn, validated["item"], validated["game"])
+            return jsonify(res)
+        except TimelineStatsValidationError as e:
+            return jsonify(error=e.message), e.status_code
+        finally:
+            conn.close()
+
+    @app.get("/api/stats")
+    def stats():
+        conn_str = app.config.get("DATABASE_URL")
+        conn = connect(conn_str, prepare_threshold=None)
+        try:
+            res = get_stats(conn)
+            return jsonify(res)
         finally:
             conn.close()
 

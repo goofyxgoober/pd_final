@@ -35,7 +35,9 @@ def _get_database_url() -> str:
     if _db_url:
         return _db_url
 
-    _db_url = os.getenv("DATABASE_URL", "")
+    from patchdiff import config
+
+    _db_url = os.getenv("DATABASE_URL", config.DATABASE_URL)
     if not _db_url:
         raise ValueError("DATABASE_URL must be configured")
     return _db_url
@@ -146,6 +148,7 @@ def handle_search(params: dict):
             "query_hash": q_hash,
             "result_count": result_count,
             "cold_start": is_cold,
+            "dense_fallback": bool(latencies.get("dense_fallback", False)),
             "latencies": {
                 "embed": round(latencies.get("embed", 0.0), 6),
                 "bm25": round(latencies.get("bm25", 0.0), 6),

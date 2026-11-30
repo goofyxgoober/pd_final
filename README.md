@@ -155,12 +155,15 @@ patchdiff_v2/
 ├── ruff.txt                         # Linter configuration notes / cache
 │
 ├── api/                             # Vercel Serverless Function entrypoints
-│   └── search.py                    # Serverless Python search adapter (BaseHTTPRequestHandler)
+│   ├── search.py                    # Serverless Python search adapter (BaseHTTPRequestHandler)
+│   ├── stats.py                     # List games with record counts (fast cold start, no ML dependencies)
+│   └── timeline.py                  # Item patch history and type breakdown (fast cold start, no ML dependencies)
 │
 ├── public/                          # Static web frontend for Vercel deployment
-│   ├── index.html                   # Semantic search UI HTML5 markup
-│   ├── search.js                    # Client search controller (relative /api/search, warming timer, XSS safe)
-│   └── search.css                   # Responsive dark-theme search interface styling
+│   ├── index.html                   # Reconstructed v1 ledger layout search interface
+│   ├── app.js                       # Frontend controller (relative /api requests, timeline views, XSS safe)
+│   ├── style.css                    # Dark/light ledger styling with self-hosted font faces
+│   └── fonts/                       # Self-hosted Big Shoulders Display & Public Sans woff2 files
 │
 ├── docs/                            # In-depth architectural & deployment guides
 │   └── vercel_search.md             # Vercel serverless search architecture, checklist & troubleshooting
@@ -284,13 +287,16 @@ patchdiff_v2/
   Complete environment variable template covering Supabase connection strings (session pooler port 5432 vs. transaction pooler port 6543), connection pool sizes, search backend settings, OpenAI API configuration, and rate limits.
 
 - **`vercel.json` & `.vercelignore`**
-  Minimal Vercel project configuration configuring `api/search.py` with `maxDuration: 15`, bundling `models/embed_cache/**` and core `patchdiff/` packages (`includeFiles`), and excluding worker, test, local app, and distillation code (`excludeFiles`). Regions and memory are managed in the Vercel dashboard.
+  Vercel project configuration configuring serverless Python functions (`api/search.py`, `api/stats.py`, `api/timeline.py`). `api/search.py` bundles `models/embed_cache/**` and search modules, while `api/stats.py` and `api/timeline.py` exclude embedding models to ensure minimal bundle size and instantaneous cold starts.
 
-- **`api/search.py`**
-  Serverless Python search function for Vercel using `BaseHTTPRequestHandler`. Implements lazy initialization of the psycopg connection, FastEmbed embedder, and `SearchState`. Enforces thread safety with `threading.Lock` across concurrent Fluid Compute executions, validates query parameters, queries Supabase through port 6543 using `search_ro`, logs single-line JSON telemetry, and returns `Cache-Control: public, s-maxage=60, stale-while-revalidate=300` on 200 responses.
+- **`api/search.py`, `api/stats.py`, `api/timeline.py`**
+  Serverless Python functions for Vercel using `BaseHTTPRequestHandler`. `search.py` evaluates hybrid BM25 + dense vector ranking with thread safety across concurrent Fluid Compute executions. `stats.py` and `timeline.py` run lightweight parameterized SQL queries against `search_ro` with no ML dependencies. All 200 responses emit `Cache-Control: public, s-maxage=...` headers.
 
-- **`public/` (`index.html`, `search.js`, `search.css`)**
-  Static web frontend served from Vercel's Edge CDN. Features relative `/api/search` queries, strict `textContent` DOM node creation for XSS prevention, a 3-second warming up status indicator, and graceful 429 throttling notices.
+- **`public/` (`index.html`, `app.js`, `style.css`, `fonts/`)**
+  Static web frontend mirroring the v1 changelog ledger interface. Features self-hosted Big Shoulders Display and Public Sans fonts (`public/fonts/`), 2-column responsive layout, interactive filters (game, 4-digit years, change types), item timeline inspection, specimen preview, and safe DOM construction.
+
+> [!IMPORTANT]
+> **Do not rename the lowercase model folder `models/embed_cache/models--qdrant--bge-small-en-v1.5-onnx-q`**: FastEmbed resolves model weights via offline cache matching this exact lowercase path on Linux. Changing the casing causes cache misses and runtime download failures on read-only serverless filesystems.
 
 - **`README_V2.md`**
   *(Legacy)* Historical integration notes documenting the transition from the original prototype into v2.

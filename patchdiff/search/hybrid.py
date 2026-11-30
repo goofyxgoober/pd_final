@@ -59,12 +59,14 @@ class HybridSearcher:
         fusion_lat = time.perf_counter() - t_fus
 
         total_lat = time.perf_counter() - t0
+        dense_fallback = bool(mode == "hybrid" and len(dn) == 0)
         latencies = {
             "embed": embed_lat,
             "bm25": bm25_lat,
             "dense": dense_lat,
             "fusion": fusion_lat,
             "total": total_lat,
+            "dense_fallback": dense_fallback,
         }
         return hits, latencies
 

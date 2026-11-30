@@ -68,39 +68,40 @@ To keep the function bundle lean and within limits, dependencies are strictly sp
 1. **Pre-download during build**: The model weights are downloaded into `models/embed_cache` during build time via `python scripts/fetch_model.py`. The function never downloads weights at request time.
 2. **Bundle analysis**: Run `scripts/fetch_model.py` during CI/build to ensure weights and tokenizer are pre-cached before function packaging.
 
+> [!IMPORTANT]
+> **Do not rename the lowercase model folder `models/embed_cache/models--qdrant--bge-small-en-v1.5-onnx-q`**: FastEmbed resolves model weights via offline cache matching this exact lowercase path on Linux. Changing the casing causes cache misses and runtime download failures on read-only serverless filesystems.
+
 ---
 
 ## 3. Vercel Configuration (`vercel.json` & `.vercelignore`)
 
-The function configuration sets execution timeout and bundles only necessary runtime modules:
+The configuration specifies serverless functions and bundles only necessary runtime modules:
 
 ```json
 {
+  "framework": null,
   "functions": {
     "api/search.py": {
       "maxDuration": 15,
-      "includeFiles": [
-        "models/embed_cache/**",
-        "patchdiff/*.py",
-        "patchdiff/embeddings/**",
-        "patchdiff/search/**"
-      ],
-      "excludeFiles": [
-        "app/**",
-        "tests/**",
-        "data/**",
-        "scripts/**",
-        "lambda_search/**",
-        "patchdiff/distill/**",
-        "patchdiff/jobs/**"
-      ]
+      "includeFiles": "{models/embed_cache/**,patchdiff/*.py,patchdiff/embeddings/**,patchdiff/search/**}",
+      "excludeFiles": "{app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**}"
+    },
+    "api/stats.py": {
+      "maxDuration": 15,
+      "includeFiles": "{patchdiff/*.py,patchdiff/search/timeline_stats.py}",
+      "excludeFiles": "{models/**,app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**,patchdiff/embeddings/**}"
+    },
+    "api/timeline.py": {
+      "maxDuration": 15,
+      "includeFiles": "{patchdiff/*.py,patchdiff/search/timeline_stats.py}",
+      "excludeFiles": "{models/**,app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**,patchdiff/embeddings/**}"
     }
   }
 }
 ```
 
 > [!NOTE]
-> `maxDuration` is set to 15 seconds to allow ample headroom for cold starts (model initialization and BM25 building). Region and memory are left to the Vercel dashboard.
+> `maxDuration` is set to 15 seconds to allow ample headroom for cold starts (model initialization and BM25 building). `api/stats.py` and `api/timeline.py` exclude `models/**` and ML libraries to achieve minimal bundle size and near-zero cold-start latency. Region and memory are left to the Vercel dashboard.
 
 Matching `.vercelignore`:
 ```

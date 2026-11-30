@@ -6,3 +6,5 @@ __pycache__/
 
 models/embed_cache/.locks/
 models/embed_cache/CACHEDIR.TAG
+.vercel
+.env*

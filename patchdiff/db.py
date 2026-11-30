@@ -3,13 +3,18 @@
 Uses psycopg v3 and psycopg_pool, with dict_row as the row factory and
 pgvector.psycopg for native NumPy array vector serialization.
 """
+import time
 from contextlib import contextmanager
 from pathlib import Path
-import time
+
+import pgvector.psycopg
 import psycopg
 from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool
-import pgvector.psycopg
+
+try:
+    from psycopg_pool import ConnectionPool
+except ImportError:
+    ConnectionPool = None
 
 from patchdiff import config
 
@@ -20,7 +25,7 @@ def configure_connection(conn):
     """Register pgvector types and convenience helpers on newly established connections."""
     try:
         pgvector.psycopg.register_vector(conn)
-    except Exception:
+    except Exception:  # noqa: BLE001, S110
         # If vector extension has not yet been enabled during initial bootstrap
         pass
     if not hasattr(conn, "executemany"):

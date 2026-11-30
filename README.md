@@ -25,6 +25,7 @@
 - [Database Schema](#database-schema)
 - [REST API Reference](#rest-api-reference)
 - [Configuration Guide (`.env`)](#configuration-guide-env)
+- [Serverless Search Architecture (AWS Lambda + Supabase)](#serverless-search-architecture-aws-lambda--supabase)
 - [Installation & Quick Start](#installation--quick-start)
 - [Distillation & Model Training Workflow](#distillation--model-training-workflow)
 - [Running Tests](#running-tests)
@@ -120,6 +121,25 @@ patchdiff_v2/
 ├── requirements-v2.txt              # Production and development dependencies
 ├── README_V2.md                     # Legacy integration overlay notes
 ├── README.md                        # Master application documentation
+├── template.yaml                    # AWS SAM infrastructure template (Lambda, HttpApi, Alarms, SNS)
+├── samconfig.toml                   # SAM CLI deployment configuration
+│
+├── docs/                            # In-depth architectural & deployment documentation
+│   └── lambda_search.md             # AWS Lambda container search architecture & manual setup guide
+│
+├── lambda_search/                   # Containerised AWS Lambda search service
+│   ├── Dockerfile                   # Python 3.12 Lambda base image with pre-baked ONNX weights
+│   ├── handler.py                   # API Gateway HTTP API v2 handler with lazy init & SSM config
+│   └── requirements-search.txt      # Pinned search-only dependencies (no openai, no flask)
+│
+├── supabase/                        # Database migrations & schemas
+│   └── migrations/                  # Versioned PostgreSQL + pgvector migrations
+│       ├── 20261129000000_init_patchdiff.sql
+│       └── 20261129000001_create_search_ro_role.sql
+│
+├── .github/workflows/               # GitHub Actions CI/CD automation
+│   ├── ci.yml                       # Pull request validation (ruff, unit tests, pg16 service container, SAM build)
+│   └── deploy.yml                   # Production deployment via OIDC, SAM deploy & automated smoke testing
 │
 ├── patchdiff/                       # Core library package
 │   ├── __init__.py                  # Package marker
@@ -161,6 +181,7 @@ patchdiff_v2/
 │   │
 │   ├── search/                      # Hybrid retrieval engine
 │   │   ├── __init__.py              # Package marker
+│   │   ├── service.py               # Shared search service (validation, SearchState, RRF, filters)
 │   │   ├── dense.py                 # Vector cosine similarity index with allow-masking
 │   │   ├── fusion.py                # Reciprocal Rank Fusion (RRF) algorithm
 │   │   ├── hybrid.py                # Hybrid orchestrator combining BM25 and Dense search
@@ -189,6 +210,7 @@ patchdiff_v2/
 │       └── jobs.css                 # Minimal styling for progress bars and game list
 │
 ├── scripts/                         # Maintenance and automation scripts
+│   ├── smoke_search.py              # Automated smoke & 25-request burst probe
 │   ├── init_db.py                   # Initializes SQLite database tables and indices
 │   ├── run_worker.py                # Entrypoint to run the ingestion background worker
 │   ├── scrape_corpus.py             # Standalone bulk scraper for corpus generation
@@ -196,7 +218,8 @@ patchdiff_v2/
 │
 ├── tests/                           # Unit and integration test suite
 │   ├── __init__.py                  # Package marker
-│   └── test_v2_core.py              # Comprehensive test suite covering all subsystems
+│   ├── test_v2_core.py              # Comprehensive test suite covering all subsystems
+│   └── test_lambda_handler.py       # Lambda handler test suite with HTTP API v2 payloads
 │
 ├── data/                            # Default runtime data directory
 │   ├── labels/                      # Training labels and candidate sets
@@ -777,6 +800,21 @@ GET /api/search?q=aug+recoil+nerf&mode=hybrid&k=10&game=730&type=nerf
 | `MAX_JOBS_PER_IP_PER_HOUR`| `5` | Maximum job submissions allowed per client IP per hour |
 | `STALE_HEARTBEAT_SECONDS` | `300` | Inactivity threshold before a running job is requeued |
 | `STEAM_MAX_RPS` | `2.0` | Steam News API request rate limit (requests per second) |
+| `DATABASE_URL` | `postgresql://...` | PostgreSQL connection string (Supabase pooler, port 6543) |
+| `SEARCH_BACKEND` | `local` | Search backend: `local` (Flask) or `lambda` (API Gateway) |
+| `SEARCH_API_URL` | `""` | URL to the deployed Search API Gateway HTTP API |
+
+---
+
+## Serverless Search Architecture (AWS Lambda + Supabase)
+
+PatchDiff v2 search (`/search`) runs as an optimized container-image AWS Lambda behind an Amazon API Gateway HTTP API, connecting directly to Supabase (PostgreSQL 16 + pgvector) via the port 6543 Transaction Pooler using a least-privilege `search_ro` role.
+
+- **Image Packaging**: Built on `public.ecr.aws/lambda/python:3.12` with pinned dependencies (`requirements-search.txt`). The ONNX embedding model weights (`BAAI/bge-small-en-v1.5`) are pre-downloaded and baked into `/opt/embed_cache` during Docker build.
+- **In-Memory & Vector Hybrid Search**: BM25 index is built in memory on cold start and re-checks `meta.index_version` at most every 60 seconds (`ensure_fresh`), while dense vectors are queried via pgvector HNSW cosine distance (`vector_cosine_ops`).
+- **Structured Observability**: Structured JSON logging on every invocation records `mode`, `k`, `query_length`, `query_hash` (8-char SHA-256), `result_count`, `cold_start`, and granular `latencies` (`embed`, `bm25`, `dense`, `fusion`, `total`). Raw query strings and database credentials are never logged.
+- **Frontend Integration**: The frontend and Flask server support `SEARCH_BACKEND=local|lambda`. The frontend handles HTTP 429 rate limits gracefully and provides a 3-second "Warming up…" feedback state for cold starts, rendering all results with `textContent`.
+- **Full Architecture & Deployment Guide**: See [docs/lambda_search.md](file:///home/indra/Projects/patchdiff_final/docs/lambda_search.md).
 
 ---
 

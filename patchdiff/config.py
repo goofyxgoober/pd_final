@@ -43,3 +43,7 @@ MAX_QUEUE_DEPTH = int(os.getenv("MAX_QUEUE_DEPTH", "20"))
 MAX_JOBS_PER_IP_PER_HOUR = int(os.getenv("MAX_JOBS_PER_IP_PER_HOUR", "5"))
 STALE_HEARTBEAT_SECONDS = int(os.getenv("STALE_HEARTBEAT_SECONDS", "300"))
 STEAM_MAX_RPS = float(os.getenv("STEAM_MAX_RPS", "2.0"))
+
+# Search backend configuration
+SEARCH_BACKEND = os.getenv("SEARCH_BACKEND", "local")
+SEARCH_API_URL = os.getenv("SEARCH_API_URL", "")

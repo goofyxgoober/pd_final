@@ -9,12 +9,12 @@
     "api/stats.py": {
       "maxDuration": 15,
       "includeFiles": "{patchdiff/*.py,patchdiff/search/timeline_stats.py}",
-      "excludeFiles": "{models/**,app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**,patchdiff/embeddings/**}"
+      "excludeFiles": "{app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**}"
     },
     "api/timeline.py": {
       "maxDuration": 15,
       "includeFiles": "{patchdiff/*.py,patchdiff/search/timeline_stats.py}",
-      "excludeFiles": "{models/**,app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**,patchdiff/embeddings/**}"
+      "excludeFiles": "{app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**}"
     }
   }
 }

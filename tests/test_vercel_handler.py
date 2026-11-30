@@ -5,7 +5,8 @@ import unittest
 from io import BytesIO
 from unittest.mock import MagicMock, patch
 
-from api.search import _search_lock, handler as search_handler
+from api.search import _search_lock
+from api.search import handler as search_handler
 from api.stats import handler as stats_handler
 from api.timeline import handler as timeline_handler
 from patchdiff import config  # noqa: F401  # loads .env into os.environ
@@ -422,7 +423,6 @@ class VercelHandlerTest(unittest.TestCase):
 
     def test_dense_fallback_logged(self):
         # Verify dense_fallback field is included in log line
-        from unittest.mock import patch
         import io
         stdout = io.StringIO()
         with patch("sys.stdout", stdout):

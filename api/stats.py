@@ -4,7 +4,6 @@ import logging
 import os
 import sys
 import threading
-import urllib.parse
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 

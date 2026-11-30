@@ -6,7 +6,6 @@ and cold-start instantly.
 """
 import re
 from datetime import date
-from typing import Any, Dict, List, Optional
 
 
 class TimelineStatsValidationError(Exception):

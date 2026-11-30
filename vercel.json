@@ -2,21 +2,8 @@
   "functions": {
     "api/search.py": {
       "maxDuration": 15,
-      "includeFiles": [
-        "models/embed_cache/**",
-        "patchdiff/*.py",
-        "patchdiff/embeddings/**",
-        "patchdiff/search/**"
-      ],
-      "excludeFiles": [
-        "app/**",
-        "tests/**",
-        "data/**",
-        "scripts/**",
-        "lambda_search/**",
-        "patchdiff/distill/**",
-        "patchdiff/jobs/**"
-      ]
+      "includeFiles": "{models/embed_cache/**,patchdiff/*.py,patchdiff/embeddings/**,patchdiff/search/**}",
+      "excludeFiles": "{app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**}"
     }
   }
 }

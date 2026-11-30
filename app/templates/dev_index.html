@@ -45,10 +45,10 @@
       }, 3000);
 
       let baseUrl = "/api/search";
-      if (SEARCH_BACKEND === "lambda" && SEARCH_API_URL) {
+      if ((SEARCH_BACKEND === "vercel" || SEARCH_BACKEND === "lambda") && SEARCH_API_URL) {
         baseUrl = SEARCH_API_URL.replace(/\/+$/, "");
-        if (!baseUrl.endsWith("/search")) {
-          baseUrl += "/search";
+        if (!baseUrl.endsWith("/api/search") && !baseUrl.endsWith("/search")) {
+          baseUrl += "/api/search";
         }
       }
 

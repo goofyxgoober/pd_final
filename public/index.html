@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PatchDiff v2 - Game Patch Search</title>
+  <link rel="stylesheet" href="search.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>PatchDiff v2</h1>
+      <p class="subtitle">Hybrid search engine for game patch notes and balance updates</p>
+    </header>
+
+    <main>
+      <form id="search-form" class="search-form">
+        <div class="input-group">
+          <input
+            id="q"
+            type="search"
+            placeholder="e.g. aug recoil nerf, abaddon mist coil cooldown"
+            autocomplete="off"
+            autofocus
+          >
+          <select id="mode" aria-label="Search Mode">
+            <option value="hybrid">Hybrid</option>
+            <option value="bm25">BM25</option>
+            <option value="dense">Dense</option>
+          </select>
+          <button id="search-btn" type="submit">Search</button>
+        </div>
+      </form>
+
+      <div id="status-container" class="status-container">
+        <p id="note" class="meta" aria-live="polite"></p>
+      </div>
+
+      <ul id="results" class="results-list"></ul>
+    </main>
+  </div>
+
+  <script src="search.js"></script>
+</body>
+</html>

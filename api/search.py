@@ -1,9 +1,12 @@
-"""AWS Lambda handler for PatchDiff search service behind API Gateway HTTP API (v2)."""
+"""Vercel Serverless Function handler for PatchDiff search service."""
 import hashlib
 import json
 import logging
 import os
 import sys
+import threading
+import urllib.parse
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 # Add project root to sys.path so patchdiff is importable
@@ -14,31 +17,24 @@ if _ROOT not in sys.path:
 log = logging.getLogger(__name__)
 log.setLevel(logging.INFO)
 
-# Empty globals at module scope
+# Module-level singletons and synchronization primitives
 _conn = None
 _state = None
 _db_url = None
 _cold_start = True
+_conn_lock = threading.Lock()
+_search_lock = threading.Lock()
 
 
 def _get_database_url() -> str:
-    """Read DATABASE_URL from SSM Parameter Store (SecureString) or fallback env var."""
+    """Read DATABASE_URL from environment variable."""
     global _db_url
     if _db_url:
         return _db_url
 
-    param_name = os.getenv("DATABASE_URL_PARAM")
-    if param_name:
-        import boto3
-
-        ssm = boto3.client("ssm")
-        res = ssm.get_parameter(Name=param_name, WithDecryption=True)
-        _db_url = res["Parameter"]["Value"]
-        return _db_url
-
     _db_url = os.getenv("DATABASE_URL", "")
     if not _db_url:
-        raise ValueError("DATABASE_URL_PARAM or DATABASE_URL must be configured")
+        raise ValueError("DATABASE_URL must be configured")
     return _db_url
 
 
@@ -65,20 +61,21 @@ def _create_connection():
 def _get_connection():
     """Get active connection, reconnecting once if closed or broken."""
     global _conn
-    if _conn is None or _conn.closed:
-        _conn = _create_connection()
-        return _conn
+    with _conn_lock:
+        if _conn is None or _conn.closed:
+            _conn = _create_connection()
+            return _conn
 
-    try:
-        _conn.execute("SELECT 1")
-    except Exception as e:  # noqa: BLE001
-        log.warning("Connection health check failed, reconnecting once: %s", e)
         try:
-            _conn.close()
-        except Exception:  # noqa: BLE001, S110
-            pass
-        _conn = _create_connection()
-    return _conn
+            _conn.execute("SELECT 1")
+        except Exception as e:  # noqa: BLE001
+            log.warning("Connection health check failed, reconnecting once: %s", e)
+            try:
+                _conn.close()
+            except Exception:  # noqa: BLE001, S110
+                pass
+            _conn = _create_connection()
+        return _conn
 
 
 def _get_search_state(conn):
@@ -105,16 +102,15 @@ def _hash_query(q: str) -> str:
     return hashlib.sha256(q.encode("utf-8")).hexdigest()[:8]
 
 
-def handler(event, context):
-    """Entry point for API Gateway HTTP API v2."""
+def handle_search(params: dict):
+    """Process search request, returning (status_code, headers, body_str)."""
     global _cold_start
     is_cold = _cold_start
     _cold_start = False
 
-    if not isinstance(event, dict):
-        event = {}
+    if not isinstance(params, dict):
+        params = {}
 
-    params = event.get("queryStringParameters") or {}
     q = params.get("q", "")
     q_str = str(q).strip() if q is not None else ""
     q_len = len(q_str)
@@ -128,10 +124,11 @@ def handler(event, context):
         # Validate inputs first before acquiring database connection
         validate_params(params)
 
-        conn = _get_connection()
-        state = _get_search_state(conn)
-
-        res = search(params, conn, state)
+        # Threading lock around search call to safely handle Fluid compute concurrency
+        with _search_lock:
+            conn = _get_connection()
+            state = _get_search_state(conn)
+            res = search(params, conn, state)
 
         latencies = state.last_latencies or {}
         k_val = int(params.get("k", 10)) if str(params.get("k", 10)).isdigit() else 10
@@ -156,11 +153,11 @@ def handler(event, context):
         }
         print(json.dumps(log_entry))
 
-        return {
-            "statusCode": 200,
-            "headers": {"Content-Type": "application/json"},
-            "body": json.dumps(res),
+        headers = {
+            "Content-Type": "application/json",
+            "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
         }
+        return 200, headers, json.dumps(res)
 
     except Exception as e:
         from patchdiff.search.service import ValidationError
@@ -176,11 +173,8 @@ def handler(event, context):
                 "statusCode": e.status_code,
             }
             print(json.dumps(log_entry))
-            return {
-                "statusCode": e.status_code,
-                "headers": {"Content-Type": "application/json"},
-                "body": json.dumps({"error": e.message}),
-            }
+            headers = {"Content-Type": "application/json"}
+            return e.status_code, headers, json.dumps({"error": e.message})
 
         log.exception("Search handler internal error")
         log_entry = {
@@ -193,8 +187,26 @@ def handler(event, context):
             "statusCode": 500,
         }
         print(json.dumps(log_entry))
-        return {
-            "statusCode": 500,
-            "headers": {"Content-Type": "application/json"},
-            "body": json.dumps({"error": "Internal Server Error"}),
-        }
+        headers = {"Content-Type": "application/json"}
+        return 500, headers, json.dumps({"error": "Internal Server Error"})
+
+
+class handler(BaseHTTPRequestHandler):
+    """Vercel Python Function entrypoint."""
+
+    def do_GET(self):
+        parsed = urllib.parse.urlsplit(self.path)
+        raw_params = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+        params = {k: v[0] for k, v in raw_params.items()}
+
+        status_code, headers, body_str = handle_search(params)
+
+        self.send_response(status_code)
+        for k, v in headers.items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body_str.encode("utf-8"))
+
+    def log_message(self, format, *args):
+        # Structured log lines are emitted as JSON in handle_search
+        pass

@@ -1,6 +1,6 @@
 # PatchDiff v2
 
-> An intelligent, hybrid search engine and structured data extraction pipeline for video game patch notes, changelogs, and balance updates across Steam.
+> An intelligent, hybrid search engine and structured data extraction pipeline for video game patch notes, changelogs, and balance updates across Steam, powered by Supabase (PostgreSQL + pgvector) and Vercel serverless search.
 
 ---
 
@@ -11,7 +11,8 @@
 - [System Architecture & Data Flow](#system-architecture--data-flow)
 - [Repository File Structure](#repository-file-structure)
 - [Per-File Technical Descriptions](#per-file-technical-descriptions)
-  - [Root & Configuration](#root--configuration)
+  - [Root & Infrastructure](#root--infrastructure)
+  - [Documentation & Migration Scripts](#documentation--migration-scripts)
   - [PatchDiff Core (`patchdiff/`)](#patchdiff-core-patchdiff)
   - [Classifiers & Cascades (`patchdiff/classifiers/`)](#classifiers--cascades-patchdiffclassifiers)
   - [Model Distillation (`patchdiff/distill/`)](#model-distillation-patchdiffdistill)
@@ -25,8 +26,13 @@
 - [Database Schema](#database-schema)
 - [REST API Reference](#rest-api-reference)
 - [Configuration Guide (`.env`)](#configuration-guide-env)
-- [Serverless Search Architecture (AWS Lambda + Supabase)](#serverless-search-architecture-aws-lambda--supabase)
+  - [Environment Variables](#environment-variables)
+  - [Which Connection String to Use](#which-connection-string-to-use)
+  - [Local-Only vs. Deployed Variables](#local-only-vs-deployed-variables)
 - [Installation & Quick Start](#installation--quick-start)
+- [Deploying Search to Vercel](#deploying-search-to-vercel)
+- [CI/CD & Testing Guide](#cicd--testing-guide)
+- [Security Notes](#security-notes)
 - [Distillation & Model Training Workflow](#distillation--model-training-workflow)
 - [Running Tests](#running-tests)
 
@@ -36,36 +42,51 @@
 
 Game patch notes published on platforms like Steam are notoriously messy: essential weapon stat adjustments, character nerfs, and bug fixes are intermingled with marketing copy, merchandise promotions, esports tournament broadcasts, community fan-art highlights, and vague header text.
 
-**PatchDiff v2** transforms these unorganized Steam community announcements into a fine-grained, structured queryable database. It segments raw announcement posts, filters out non-patch noise using a lightweight distilled student classifier, extracts structured entities (game item, attribute changed, old/new values, change type) using the OpenAI API (`gpt-4o-mini`) with strict anti-hallucination guardrails, generates ONNX-based dense vector embeddings, and exposes a high-precision **Hybrid Search (BM25 + Dense + Reciprocal Rank Fusion)** interface.
+**PatchDiff v2** transforms these unorganized Steam community announcements into a fine-grained, structured queryable database. It segments raw announcement posts, filters out non-patch noise using a lightweight distilled student classifier, extracts structured entities (game item, attribute changed, old/new values, change type) using the OpenAI API (`gpt-4o-mini`) or local OpenAI-compatible endpoints with strict anti-hallucination guardrails, generates ONNX-based dense vector embeddings, stores them natively in **Supabase (PostgreSQL 16 + pgvector)**, and exposes a high-precision **Hybrid Search (BM25 + Dense + Reciprocal Rank Fusion)** interface served through a low-latency Vercel serverless search function.
+
+The ingestion pipeline (scraping, segmentation, classification, LLM extraction, and embedding generation) and the optional local Flask development server run locally, while search queries hit the deployed Vercel serverless search endpoint connecting to Supabase with a dedicated least-privilege read-only role (`search_ro`).
 
 ---
 
 ## Key Features
 
+- **Supabase Postgres with Native `pgvector`**:
+  - Replaces legacy SQLite storage with managed PostgreSQL 16 on Supabase.
+  - Dense text embeddings are stored as native `vector(384)` types in the `embeddings` table.
+  - Accelerates semantic search using an **HNSW cosine similarity index** (`embeddings_hnsw` using `vector_cosine_ops`, $m = 16, ef_{\text{construction}} = 64$) with sub-millisecond retrieval.
+  - Zero local binary blobs in production.
+
+- **Resilient Postgres Job Queue with `FOR UPDATE SKIP LOCKED`**:
+  - Manages game ingestion pipelines through 6 atomic, idempotent stages: `scrape` $\to$ `segment` $\to$ `classify` $\to$ `extract` $\to$ `embed` $\to$ `index`.
+  - Workers atomically claim jobs using Postgres `FOR UPDATE SKIP LOCKED`, preventing concurrency race conditions without locking tables.
+  - Tracks per-stage progress (`done` and `total` counters) via native `jsonb` columns (`stages_json`).
+  - Automatic worker crash recovery via periodic heartbeat tracking (`heartbeat_at`) and automated requeue of stale jobs (`requeue_stale`).
+  - Client abuse protection with IP-based hourly submission rate limiting and maximum queue depth throttling.
+
+- **Serverless Search Function**:
+  - Low-latency serverless search endpoint (Vercel Python Function via `api/search.py`) exposing `GET /api/search` behind a static frontend.
+  - Constructs the in-memory BM25 index on cold start, caching it across warm invocations. Automatically checks `meta.index_version` at most once every 60 seconds (`ensure_fresh`) and rebuilds only when workers index new changes.
+  - Bundles the ONNX `BAAI/bge-small-en-v1.5` embedder via `fastembed` without heavy PyTorch or GPU dependencies.
+  - Connects to Supabase Transaction Pooler (port 6543) using the dedicated read-only `search_ro` role with `prepare_threshold=None`.
+  - Enforces strict input validation: 200-character query limit, clamped $k \in [1, 50]$, and strict mode whitelisting (`hybrid`, `bm25`, `dense`).
+  - Thread-safe synchronization with `threading.Lock` around search execution to handle concurrent Fluid Compute invocations safely.
+  - Edge CDN caching (`s-maxage=60, stale-while-revalidate=300`) on 200 responses and graceful HTTP 429 rate limit backoff.
+
 - **Multi-Stage Distilled Classifier Cascade**:
   - Replaces slow, costly LLM classification during ingestion with an ultra-fast NumPy-based logistic regression classifier (`SegmentClassifier`) trained on 20 game-agnostic structural features and dense text embeddings.
-  - Features spatial **Context Smoothing** that blends bullet-level scores with section means and immediate neighboring bullet scores.
+  - Spatial **Context Smoothing** blends bullet-level scores with section means and immediate neighboring bullet scores.
   - Zero-dependency bootstrap fallback (`HeuristicClassifier`) allows the system to ingest data out-of-the-box before any distilled model is trained.
   - Optional LLM fallback band for uncertain predictions (`SEG_LOW < p < SEG_HIGH`).
 
 - **Constrained LLM Extraction with Strict Guardrails**:
-  - Uses the OpenAI API (`gpt-4o-mini`) with constrained JSON schema decoding to parse patch notes into structured records.
+  - Uses the OpenAI API (`gpt-4o-mini`) or local OpenAI-compatible endpoints with constrained JSON schema decoding to parse patch notes into structured records.
   - Applies a deterministic anti-hallucination validation layer (`validators.py`) that strictly checks whether extracted items and numbers exist in the source bullet text.
   - Regex overrides prioritize exact text patterns (e.g., `from X to Y`, `X -> Y`) over LLM outputs when discrepancies occur.
 
-- **Fast ONNX Embeddings & In-SQLite Blob Storage**:
-  - Leverages `fastembed` (`BAAI/bge-small-en-v1.5`) running on ONNX Runtime without heavy PyTorch dependencies.
-  - Stores L2-normalized `float32` vector embeddings directly in SQLite as binary blobs, avoiding extra vector database infrastructure.
-
 - **Hybrid Search Engine with Reciprocal Rank Fusion (RRF)**:
   - Fuses keyword search (BM25 with gaming synonym query expansion such as `cd` $\to$ `cooldown`, `nerf` $\to$ `reduced/decreased`) with semantic dense vector search.
-  - Dynamic index management automatically reloads in-memory indexes when background workers complete new ingests.
-  - Graceful degradation: falls back to BM25 if dense retrieval or vector models are unavailable.
-
-- **Resilient Background Job Queue**:
-  - Built-in SQLite-backed worker queue managing game ingestion pipelines through 6 atomic, idempotent stages: `scrape` $\to$ `segment` $\to$ `classify` $\to$ `extract` $\to$ `embed` $\to$ `index`.
-  - Crash recovery via heartbeat tracking and automatic requeue of stale jobs.
-  - Abuse protection with IP-based rate limiting and queue depth throttling.
+  - Fuses rankings with Reciprocal Rank Fusion ($k_{\text{rrf}} = 60$).
+  - Graceful degradation: falls back to BM25 if dense retrieval or vector models encounter errors.
 
 ---
 
@@ -73,43 +94,50 @@ Game patch notes published on platforms like Steam are notoriously messy: essent
 
 ```mermaid
 flowchart TD
-    User([User / Browser]) -->|Submit AppID| API_Games["POST /api/games"]
-    User -->|Query Changes| API_Search["GET /api/search"]
+    Browser(["Browser Client"])
     
-    subgraph Job Engine
-        API_Games -->|Enqueues Job| SQLite_Jobs[("jobs (SQLite)")]
-        Worker["Worker Process (run_worker.py)"] -->|Claims Job| SQLite_Jobs
-        Worker --> S1["1. Scrape (Steam API)"]
+    subgraph Deployed_Search ["Deployed Vercel Serverless Search Architecture"]
+        Browser -->|"GET /api/search"| SearchFunc["Search Function (Vercel: api/search.py)"]
+        SearchFunc -->|"service.search()"| SharedService["patchdiff/search/service.py"]
+        SharedService -->|"Fit on cold start"| BM25["In-Memory BM25 Index"]
+        SharedService -->|"bge-small-en-v1.5"| ONNX["FastEmbed ONNX Embedder"]
+        SharedService -->|"RRF (k=60)"| RRF["Reciprocal Rank Fusion"]
+    end
+
+    subgraph Local_App ["Local Environment (Worker, Dev Server, Ollama)"]
+        Browser -->|"POST /api/games<br/>GET /api/jobs/:id"| FlaskApp["Local Flask Dev Server (app/dev_server.py)"]
+        Worker["Worker Process (scripts/run_worker.py)"] -->|"claim_next() (SKIP LOCKED)"| QueueLogic["patchdiff/jobs/queue.py"]
+        Worker --> S1["1. Scrape (Steam News API)"]
         S1 --> S2["2. Segment (HTML/BBCode Parser)"]
         S2 --> S3["3. Classify (Student CLF + Smoothing)"]
-        S3 --> S4["4. Extract (OpenAI API + Validators)"]
+        S3 --> S4["4. Extract (LLM + Validators)"]
         S4 --> S5["5. Embed (FastEmbed ONNX)"]
-        S5 --> S6["6. Index (Bump Version)"]
+        S5 --> S6["6. Index (Bump meta.index_version)"]
     end
-    
-    subgraph Data Stores
-        S1 -.-> PostsJSONL["posts.jsonl"]
-        S2 -.-> RecordsTable[("records (SQLite)")]
-        S3 -.-> RecordsTable
-        S4 -.-> RecordsTable
-        S5 -.-> EmbeddingsTable[("embeddings (SQLite)")]
-        S6 -.-> MetaTable[("meta (SQLite)")]
-    end
-    
-    subgraph Search Pipeline
-        MetaTable -.->|Detect Version Change| IndexManager["IndexManager"]
-        RecordsTable -.->|Load Records| IndexManager
-        EmbeddingsTable -.->|Load Vectors| IndexManager
-        
-        API_Search --> IndexManager
-        IndexManager --> BM25["BM25 Search (Expanded Query)"]
-        IndexManager --> Dense["Dense Index (Cosine Similarity)"]
-        BM25 --> RRF["Reciprocal Rank Fusion (RRF)"]
-        Dense --> RRF
-        RRF --> Filter["Allow Filter (Game / Change Type)"]
-        Filter --> Results([Ranked JSON Results])
+
+    subgraph Supabase_DB ["Supabase (PostgreSQL 16 + pgvector)"]
+        SharedService -->|"Port 6543 Transaction Pooler<br/>(search_ro role: SELECT only)"| DB_RO[("Supabase DB (search_ro)")]
+        FlaskApp -->|"Port 5432 / 6543 (Session/Transaction Pooler)"| DB_RW[("Supabase DB (Read/Write)")]
+        QueueLogic -->|"UPDATE jobs ... FOR UPDATE SKIP LOCKED"| DB_RW
+        S2 -->|"INSERT records"| DB_RW
+        S3 -->|"UPDATE records (seg_label)"| DB_RW
+        S4 -->|"UPDATE records (extracted)"| DB_RW
+        S5 -->|"INSERT embeddings (pgvector)"| DB_RW
+        S6 -->|"UPDATE meta (index_version)"| DB_RW
     end
 ```
+
+### Data Flow Walkthrough
+1. **Local Ingestion (Local Worker)**:
+   - When a user submits a game AppID (`POST /api/games`), the local Flask app enqueues a job in the Supabase `jobs` table.
+   - The local background worker (`scripts/run_worker.py`) atomically claims jobs using `FOR UPDATE SKIP LOCKED`.
+   - The worker executes 6 idempotent stages: fetches patch announcements from Steam, segments text into bullets, classifies changes using `SegmentClassifier`, extracts structured fields using LLM (`gpt-4o-mini`), computes 384-dimensional dense vectors with `FastEmbed`, and inserts vectors directly into the Supabase `embeddings` table (`vector(384)`).
+   - Finally, the worker updates `meta.index_version` to alert search instances that new data is available.
+2. **Serverless Retrieval (Deployed Search Function)**:
+   - The browser sends search queries directly to the deployed serverless search endpoint (`GET /api/search` on Vercel).
+   - The function reads records from Supabase using the read-only `search_ro` role through the Supabase Transaction Pooler (port 6543).
+   - On cold start, the function builds the BM25 index in memory and initializes the ONNX embedder. It checks `meta.index_version` every 60 seconds (`ensure_fresh`), rebuilding only when new records are indexed.
+   - The function runs hybrid retrieval (synonym-expanded BM25 + dense search), fuses results via RRF, filters by game/type, and returns ranked JSON results with sub-second latency.
 
 ---
 
@@ -117,39 +145,44 @@ flowchart TD
 
 ```
 patchdiff_v2/
-├── .env.example                     # Environment template with defaults
-├── requirements-v2.txt              # Production and development dependencies
-├── README_V2.md                     # Legacy integration overlay notes
+├── .env.example                     # Environment template with Supabase pooler & search config
+├── requirements.txt                 # Search-only pinned dependencies for Vercel deployment
+├── requirements-v2.txt              # Complete dependencies (worker, extraction, dev server, tests)
+├── vercel.json                      # Vercel Function configuration (maxDuration, includes, excludes)
+├── .vercelignore                    # Exclusions for Vercel deployment packaging
 ├── README.md                        # Master application documentation
-├── template.yaml                    # AWS SAM infrastructure template (Lambda, HttpApi, Alarms, SNS)
-├── samconfig.toml                   # SAM CLI deployment configuration
+├── README_V2.md                     # Historical integration overlay notes (legacy)
+├── ruff.txt                         # Linter configuration notes / cache
 │
-├── docs/                            # In-depth architectural & deployment documentation
-│   └── lambda_search.md             # AWS Lambda container search architecture & manual setup guide
+├── api/                             # Vercel Serverless Function entrypoints
+│   └── search.py                    # Serverless Python search adapter (BaseHTTPRequestHandler)
 │
-├── lambda_search/                   # Containerised AWS Lambda search service
-│   ├── Dockerfile                   # Python 3.12 Lambda base image with pre-baked ONNX weights
-│   ├── handler.py                   # API Gateway HTTP API v2 handler with lazy init & SSM config
-│   └── requirements-search.txt      # Pinned search-only dependencies (no openai, no flask)
+├── public/                          # Static web frontend for Vercel deployment
+│   ├── index.html                   # Semantic search UI HTML5 markup
+│   ├── search.js                    # Client search controller (relative /api/search, warming timer, XSS safe)
+│   └── search.css                   # Responsive dark-theme search interface styling
+│
+├── docs/                            # In-depth architectural & deployment guides
+│   └── vercel_search.md             # Vercel serverless search architecture, checklist & troubleshooting
 │
 ├── supabase/                        # Database migrations & schemas
 │   └── migrations/                  # Versioned PostgreSQL + pgvector migrations
-│       ├── 20261129000000_init_patchdiff.sql
-│       └── 20261129000001_create_search_ro_role.sql
+│       ├── 20261129000000_init_patchdiff.sql       # Tables (games, records, embeddings, jobs, meta), HNSW index, RLS
+│       └── 20261129000001_create_search_ro_role.sql # Least-privilege search_ro role & SELECT grants
 │
 ├── .github/workflows/               # GitHub Actions CI/CD automation
-│   ├── ci.yml                       # Pull request validation (ruff, unit tests, pg16 service container, SAM build)
-│   └── deploy.yml                   # Production deployment via OIDC, SAM deploy & automated smoke testing
+│   ├── ci.yml                       # PR validation (ruff, DB-free unit tests, pg16 pgvector service container, handler tests)
+│   └── smoke.yml                    # Production deployment smoke test triggered on deployment_status
 │
 ├── patchdiff/                       # Core library package
 │   ├── __init__.py                  # Package marker
-│   ├── config.py                    # Central environment-driven configuration
-│   ├── db.py                        # SQLite connection manager, WAL config & migrations
+│   ├── config.py                    # Environment variables (DATABASE_URL, pools, limits, LLM, embedder)
+│   ├── db.py                        # psycopg v3 connection helper, pooling, pgvector registration, migrations runner
 │   ├── labels.py                    # Weak labeling heuristics & gold post candidate generation
-│   ├── records.py                   # Segment parser, schema definition, and legacy extraction
+│   ├── records.py                   # Segment parser, schema definition, and legacy extraction routines
 │   ├── preprocess.py                # BBCode/HTML markup cleaner and tokenization pipeline
 │   ├── bm25.py                      # Pure-Python Okapi BM25 implementation
-│   ├── segmenter.py                 # Segment dataclass & database row builder
+│   ├── segmenter.py                 # Segment dataclass & SQL row builder
 │   ├── features.py                  # 20 game-agnostic structural segment features
 │   ├── metrics.py                   # Evaluation metrics (P/R/F1, Recall@K, MRR)
 │   │
@@ -170,38 +203,38 @@ patchdiff_v2/
 │   ├── extraction/                  # Per-bullet structured change extraction
 │   │   ├── __init__.py              # Package marker
 │   │   ├── schema.py                # JSON schema, system prompts & few-shot examples
-│   │   ├── llm_client.py            # OpenAI API client with fallback decoding
+│   │   ├── llm_client.py            # OpenAI API client / local endpoint client with fallback decoding
 │   │   ├── validators.py            # Deterministic anti-hallucination checks & regex overrides
 │   │   └── extractor.py             # Batched pipeline for extracting pending records
 │   │
 │   ├── embeddings/                  # Vector embeddings
 │   │   ├── __init__.py              # Package marker
 │   │   ├── embedder.py              # FastEmbed ONNX wrapper with LRU query cache
-│   │   └── store.py                 # SQLite float32 binary blob persistence
+│   │   └── store.py                 # Postgres pgvector persistence & matrix loading
 │   │
 │   ├── search/                      # Hybrid retrieval engine
 │   │   ├── __init__.py              # Package marker
-│   │   ├── service.py               # Shared search service (validation, SearchState, RRF, filters)
-│   │   ├── dense.py                 # Vector cosine similarity index with allow-masking
+│   │   ├── service.py               # Shared search service (parameter validation, SearchState, RRF, filters)
+│   │   ├── dense.py                 # Vector cosine similarity index & direct pgvector SQL retrieval
 │   │   ├── fusion.py                # Reciprocal Rank Fusion (RRF) algorithm
-│   │   ├── hybrid.py                # Hybrid orchestrator combining BM25 and Dense search
-│   │   ├── index_manager.py         # Thread-safe in-memory cache reloaded on version bump
+│   │   ├── hybrid.py                # Hybrid orchestrator combining BM25 and Dense search with latency telemetry
+│   │   ├── index_manager.py         # In-memory index cache refreshed on meta.index_version bump
 │   │   └── eval_search.py           # Retrieval benchmark script (Recall@K, MRR)
 │   │
 │   └── jobs/                        # Ingestion pipeline & job queue
 │       ├── __init__.py              # Package marker
 │       ├── limits.py                # AppID validation & IP submission rate limiting
-│       ├── queue.py                 # SQLite-backed persistent job queue
+│       ├── queue.py                 # Postgres FOR UPDATE SKIP LOCKED job queue & JSONB progress
 │       ├── steam.py                 # Steam News API scraper with pagination & date jumping
 │       ├── pipeline.py              # Multi-stage orchestrator (scrape -> index)
 │       └── worker.py                # Continuous background worker daemon
 │
-├── app/                             # Web interface & API layer
+├── app/                             # Local web interface & API layer (Flask)
 │   ├── __init__.py                  # Flask application package marker
-│   ├── blueprints.py                # One-line blueprint registration helper
+│   ├── blueprints.py                # Blueprint registration & connection pool manager
 │   ├── api_games.py                 # POST /api/games & GET /api/games endpoints
 │   ├── api_jobs.py                  # GET /api/jobs/<id> & GET /api/games/<appid>/job
-│   ├── dev_server.py                # Standalone Flask dev server with search endpoint
+│   ├── dev_server.py                # Standalone Flask dev server with /api/search endpoint
 │   ├── templates/                   # Jinja2 HTML templates
 │   │   ├── _games_panel.html        # Reusable game-tracking sidebar component
 │   │   └── dev_index.html           # Dev UI with search box, filters, and game panel
@@ -210,359 +243,250 @@ patchdiff_v2/
 │       └── jobs.css                 # Minimal styling for progress bars and game list
 │
 ├── scripts/                         # Maintenance and automation scripts
-│   ├── smoke_search.py              # Automated smoke & 25-request burst probe
-│   ├── init_db.py                   # Initializes SQLite database tables and indices
+│   ├── fetch_model.py               # Pre-downloads FastEmbed ONNX model weights at build time
+│   ├── init_db.py                   # Applies Supabase / Postgres migrations from supabase/migrations/
 │   ├── run_worker.py                # Entrypoint to run the ingestion background worker
-│   ├── scrape_corpus.py             # Standalone bulk scraper for corpus generation
-│   └── enqueue_weekly.py            # Cron job script to re-enqueue tracked games
+│   ├── migrate_sqlite_to_pg.py      # Data migration from SQLite to Supabase with verification
+│   ├── smoke_search.py              # Automated smoke probe & 25-request concurrent burst probe
+│   ├── scrape_corpus.py             # Standalone bulk scraper for corpus generation (offline)
+│   ├── make_queries.py              # Query set generator for search evaluation
+│   ├── bench_plot.py                # Plotting utility for benchmark results
+│   └── enqueue_weekly.py            # Maintenance script to re-enqueue tracked games
 │
 ├── tests/                           # Unit and integration test suite
 │   ├── __init__.py                  # Package marker
-│   ├── test_v2_core.py              # Comprehensive test suite covering all subsystems
-│   └── test_lambda_handler.py       # Lambda handler test suite with HTTP API v2 payloads
+│   ├── test_v2_core.py              # Unit & Postgres queue integration test suite
+│   └── test_vercel_handler.py       # Vercel search handler tests (HTTP contract, 400s, k clamping, caching)
 │
-├── data/                            # Default runtime data directory
-│   ├── labels/                      # Training labels and candidate sets
-│   └── <appid>_<slug>/              # Scraped game posts (posts.jsonl) and raw dumps
+├── data/                            # Runtime data directory
+│   ├── patchdiff.db                 # Historical SQLite database (for migration to Postgres)
+│   ├── labels/                      # Training labels, candidate sets, uncertain sample logs
+│   └── <appid>_<slug>/              # Scraped game posts (posts.jsonl)
 │
 └── models/                          # Serialized models and embedding caches
     ├── segment_clf.npz              # Trained student classifier weights (generated)
-    └── embed_cache/                 # Cached ONNX model weights from FastEmbed
+    └── embed_cache/                 # Cached ONNX model weights from FastEmbed (~64 MB)
 ```
 
 ---
 
 ## Per-File Technical Descriptions
 
-### Root & Configuration
+### Root & Infrastructure
+
+- **`requirements.txt`**
+  Search-only pinned runtime dependencies for the Vercel serverless function (`numpy==2.0.2`, `fastembed==0.5.1`, `psycopg[binary]==3.2.3`, `pgvector==0.3.6`, `python-dotenv==1.0.1`). Excludes heavy packages like `openai`, `Flask`, and `boto3` to keep function bundle size and cold-start latency low.
 
 - **`requirements-v2.txt`**
-  Declares the explicit dependencies needed by PatchDiff v2: `numpy>=1.26`, `fastembed>=0.3` (ONNX vector embedding inference without PyTorch), `openai>=1.30` (official OpenAI Python client), `requests>=2.31`, `Flask>=3.0`, and `python-dotenv>=1.0`.
+  Declares all dependencies for local worker operation, dev server, model training, and testing: `numpy>=1.26`, `fastembed>=0.3` (ONNX vector embedding inference without PyTorch), `openai>=1.30`, `requests>=2.31`, `Flask>=3.0`, `psycopg[binary]>=3.1`, `psycopg-pool>=3.2`, `pgvector>=0.3.0`, and `python-dotenv>=1.0`.
 
 - **`.env.example`**
-  Lists all environment variables and their default configurations, spanning OpenAI API settings, FastEmbed model identifiers, file system paths, cascade confidence thresholds, and rate limits.
+  Complete environment variable template covering Supabase connection strings (session pooler port 5432 vs. transaction pooler port 6543), connection pool sizes, search backend settings, OpenAI API configuration, and rate limits.
+
+- **`vercel.json` & `.vercelignore`**
+  Minimal Vercel project configuration configuring `api/search.py` with `maxDuration: 15`, bundling `models/embed_cache/**` and core `patchdiff/` packages (`includeFiles`), and excluding worker, test, local app, and distillation code (`excludeFiles`). Regions and memory are managed in the Vercel dashboard.
+
+- **`api/search.py`**
+  Serverless Python search function for Vercel using `BaseHTTPRequestHandler`. Implements lazy initialization of the psycopg connection, FastEmbed embedder, and `SearchState`. Enforces thread safety with `threading.Lock` across concurrent Fluid Compute executions, validates query parameters, queries Supabase through port 6543 using `search_ro`, logs single-line JSON telemetry, and returns `Cache-Control: public, s-maxage=60, stale-while-revalidate=300` on 200 responses.
+
+- **`public/` (`index.html`, `search.js`, `search.css`)**
+  Static web frontend served from Vercel's Edge CDN. Features relative `/api/search` queries, strict `textContent` DOM node creation for XSS prevention, a 3-second warming up status indicator, and graceful 429 throttling notices.
 
 - **`README_V2.md`**
-  Historical integration notes documenting the differences and migration instructions from the original prototype into v2.
+  *(Legacy)* Historical integration notes documenting the transition from the original prototype into v2.
+
+---
+
+### Documentation & Migration Scripts
+
+- **`docs/vercel_search.md`**
+  Comprehensive deployment and operations guide for deploying the search service as a Vercel serverless function, including dashboard checklists, bundle size optimization, and troubleshooting.
+
+- **`scripts/fetch_model.py`**
+  Build-time pre-caching utility that downloads and verifies FastEmbed model weights into `models/embed_cache`, ensuring zero downloads at request runtime.
+
+- **`scripts/migrate_sqlite_to_pg.py`**
+  Production migration utility:
+  - Connects to source SQLite database (`data/patchdiff.db`) and target Supabase Postgres instance.
+  - Automatically executes schema migrations via `migrate(p_conn)`.
+  - Migrates `games`, `jobs`, `records`, `embeddings`, and `meta` in batched transactions.
+  - Converts raw IEEE 754 float32 binary blobs from SQLite embeddings into native NumPy arrays and inserts them into `embeddings (record_id, model, vec)` as `vector(384)`.
+  - Performs an automated count verification across all 5 tables (`verify()`), reporting `MATCH` or `DIFF`.
+
+- **`scripts/smoke_search.py`**
+  Search endpoint verification utility:
+  - Probes target URL (either local Flask `/api/search` or deployed serverless `/api/search`).
+  - Measures cold-start latency and verifies HTTP 200 payload structure.
+  - Executes a 25-request concurrent burst probe using a thread pool, verifying rate limits (HTTP 429) without 5xx server errors.
 
 ---
 
 ### PatchDiff Core (`patchdiff/`)
 
 - **`patchdiff/config.py`**
-  Centralizes environment variable parsing with sensible defaults. Converts paths relative to the project root, initializes LLM parameters (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_BATCH_SIZE`), embedding paths (`EMBED_MODEL`, `EMBED_CACHE_DIR`), cascade thresholds (`SEG_LOW`, `SEG_HIGH`, `CASCADE_LLM`), and operational limits (`MAX_POSTS_PER_GAME`, `MAX_QUEUE_DEPTH`, `STEAM_MAX_RPS`).
+  Centralizes environment variable parsing with defaults:
+  - Reads `DATABASE_URL` (with backward-compatible `DB_PATH` alias).
+  - Configures connection pool sizes: `DB_POOL_MIN` (default 1) and `DB_POOL_MAX` (default 10).
+  - Search backend flags: `SEARCH_BACKEND` (`"local"` or `"vercel"`) and `SEARCH_API_URL`.
+  - LLM configuration (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_BATCH_SIZE`), FastEmbed models, cascade thresholds, and operational limits.
 
 - **`patchdiff/db.py`**
-  Provides database connectivity, concurrency settings, and idempotent migrations:
-  - Enables SQLite `WAL` (Write-Ahead Logging) mode, `synchronous=NORMAL`, and a 30-second busy timeout for safe concurrent reader/writer operation.
-  - Implements the `@contextmanager def transaction(conn)` helper using `BEGIN IMMEDIATE` to prevent SQLite deadlock issues.
-  - Migrates DDL schemas for `records`, `jobs`, `games`, `embeddings`, and `meta`. Dynamically adds new v2 columns (`seg_idx`, `seg_pos`, `depth`, `seg_label`, `seg_score`, `seg_source`) to existing records tables.
-  - Exposes metadata helpers: `get_meta`, `set_meta`, and `bump_index_version` (records current UNIX epoch timestamp in `meta`).
+  Postgres + Supabase (pgvector) connection helper, connection pooling, and migrations:
+  - Connects via `psycopg` v3 using `row_factory=dict_row` and `autocommit=True`.
+  - Registers pgvector types via `pgvector.psycopg.register_vector(conn)` on newly established connections.
+  - Supports `prepare_threshold=None` to disable prepared statements, required when connecting through the Supabase Transaction Pooler (port 6543).
+  - `get_pool()`: Thread-safe `psycopg_pool.ConnectionPool` for local Flask server.
+  - `migrate(conn)`: Applies versioned SQL migration files sequentially from `supabase/migrations/*.sql` within atomic transactions.
+  - Metadata helpers: `get_meta()`, `set_meta()`, and `bump_index_version()` (updates `index_version` in `meta` table with high-resolution timestamp).
 
 - **`patchdiff/labels.py`**
-  Utility for weak-labeling Steam announcements based on regex heuristics (`PATCH_TITLE` vs. `NOT_PATCH_TITLE`). Provides `make_gold_candidates()` to sample balanced candidate sets for human annotation and exports them to CSV (`gold_candidates.csv`).
+  Regex heuristics for weak-labeling announcement titles (`PATCH_TITLE` vs. `NOT_PATCH_TITLE`) and candidate generation (`make_gold_candidates()`).
 
 - **`patchdiff/records.py`**
-  Original segmenter and record builder utilities:
-  - `clean(raw)`: Cleans HTML, BBCode, image tags, and URLs.
-  - `segment(raw)`: Parses text into hierarchically structured bullets: `(section, depth, parent, text)`.
-  - `make_records(post)`: Converts posts into dictionary records with SHA1 identifiers.
-  - `save()` / `extract()`: Legacy LLM extraction routines with numeric checks.
+  *(Partially Legacy)* Original text segmenter, record schema definitions, and legacy extraction routines.
 
 - **`patchdiff/preprocess.py`**
-  Text preprocessing engine:
-  - Compiles regular expressions for stripping images (`IMG_PATTERN`), URLs (`URL_PATTERN`), BBCode tags (`BBCODE_PATTERN`), and HTML tags (`HTML_PATTERN`).
-  - Standardizes text tokenization (`tokenize()`) by stripping punctuation, handling contractions, preserving game version tags and percentages (e.g., `7.36a`, `15%`), and removing a comprehensive list of standard English stopwords.
-  - `load_posts(data_dir)`: Generator that streams raw JSON lines from all `data/*/posts.jsonl` files.
+  Text cleaning regular expressions (stripping BBCode, images, and HTML) and standard tokenizer (`tokenize()`) preserving game version tags (e.g., `7.36a`) and percentages while removing stopwords.
 
 - **`patchdiff/bm25.py`**
-  In-memory Okapi BM25 implementation:
-  - Fits over structured record dictionaries by tokenizing `full_text`.
-  - Calculates inverse document frequency (IDF) using standard BM25 weighting:
-    $$\text{IDF}(q_i) = \ln\left(1 + \frac{N - n(q_i) + 0.5}{n(q_i) + 0.5}\right)$$
-  - Normalizes term frequency based on document length relative to average document length with hyperparameters $k_1 = 1.5$ and $b = 0.75$.
+  Pure-Python Okapi BM25 implementation ($k_1=1.5, b=0.75$) with in-memory inverted document frequency (IDF) index construction.
 
 - **`patchdiff/segmenter.py`**
-  Object-oriented segment representation and row creation:
-  - Defines the `Segment` dataclass: encapsulates `idx`, `section`, `depth`, `parent`, `text`, and normalized `position` ($0.0 \dots 1.0$). Provides the computed property `context` (`"section > parent > text"`).
-  - `segment_post(post)`: Splits a post into `Segment` instances.
-  - `build_record_rows(post, appid, game)`: Builds SQL-ready tuples containing computed SHA-1 record IDs (`gid|idx|full_text`), version tags parsed from titles, timestamps, and segment metadata.
+  High-level announcement segmentation engine. Parses post body HTML/BBCode into discrete structural bullet segments (`Segment`), builds row tuples for database insertion (`build_record_rows()`), and prepares data for feature extraction.
 
 - **`patchdiff/features.py`**
-  Extracts 20 game-agnostic structural and syntactic signals from a `Segment` without game-specific lexical bias:
-  1. `log_len`: Log-transformed character length.
-  2. `n_words`: Word count.
-  3. `digit_frac`: Fraction of digits over characters.
-  4. `n_numbers`: Count of numeric literals.
-  5. `n_percent`: Count of percentage expressions.
-  6. `has_from_to`: Boolean indicator for `"from X to Y"` phrases.
-  7. `has_arrow`: Boolean indicator for `"->"` or `"=>"` directional arrows.
-  8. `change_verbs`: Count of modification verbs (*increase, reduce, nerf, buff, tweak, etc.*).
-  9. `fix_verbs`: Count of remediation verbs (*fix, resolve, correct, address*).
-  10. `new_verbs`: Count of additive verbs (*add, new, introduce, unlock, etc.*).
-  11. `has_url`: Boolean indicator for URLs.
-  12. `promo_words`: Count of marketing/event terms (*buy, sale, tournament, stream, etc.*).
-  13. `depth`: Bullet nesting depth.
-  14. `position`: Relative position within the post ($0.0 \dots 1.0$).
-  15. `ends_period`: Boolean indicator for trailing periods.
-  16. `title_case_short`: Short capitalized phrases typical of subheaders.
-  17. `section_change`: Regex match for balance-oriented section headers.
-  18. `section_nonchange`: Regex match for marketing/community section headers.
-  19. `header_like`: Short phrases lacking terminal punctuation and numbers.
-  20. `has_parent`: Boolean indicator if the segment is nested under a parent item.
+  Extracts 20 game-agnostic structural, syntactic, and position features from a segment (e.g. `has_numeric`, `has_from_to`, `change_verbs`, `is_header`, `has_url`).
 
 - **`patchdiff/metrics.py`**
-  Pure-Python evaluation metrics functions:
-  - `prf(y_true, y_pred)`: Precision, Recall, F1-score, Accuracy, and confusion matrix counts (TP, FP, FN, TN).
-  - `recall_at_k(ranked, relevant, k=10)`: Fraction of relevant documents retrieved in the top $k$.
-  - `reciprocal_rank(ranked, relevant)`: Calculates Mean Reciprocal Rank (MRR) based on the 1-based rank of the first relevant document.
+  Evaluation metrics: precision, recall, F1, Recall@K, and Reciprocal Rank (MRR).
 
 ---
 
 ### Classifiers & Cascades (`patchdiff/classifiers/`)
 
 - **`patchdiff/classifiers/segment_clf.py`**
-  Contains two classifier implementations:
-  - `SegmentClassifier`: A lightweight logistic regression classifier trained via NumPy gradient descent. Combines normalized FastEmbed vectors with z-score standardized structural features. Implements sample weighting to handle class imbalance, L2 regularization, and `.save()` / `.load()` using `.npz` files.
-  - `HeuristicClassifier`: A zero-dependency bootstrap classifier applying a hand-tuned linear formula on structural features through a sigmoid activation. Enables full pipeline execution before training a distilled student model.
+  Student classifier implementation using NumPy logistic regression. Supports saving/loading model weights (`.npz`). Includes `HeuristicClassifier` fallback.
 
 - **`patchdiff/classifiers/smoothing.py`**
-  Implements contextual spatial smoothing (`smooth()`):
-  - Blends a segment's raw predicted probability $P(\text{change})$ with its section's mean probability and the average of its immediate preceding and succeeding bullet neighbors within the same section:
-    $$P_{\text{smooth}} = (1 - w_{\text{sec}} - w_{\text{nbr}}) \cdot P_i + w_{\text{sec}} \cdot \mu_{\text{section}} + w_{\text{nbr}} \cdot \mu_{\text{neighbors}}$$
-  - Effectively pulls solitary header misclassifications down and uplifts ambiguous bullets nested inside large balance changelog blocks.
+  Context smoothing algorithms (`smooth()`): adjusts bullet change probabilities using section averages and exponential distance decay from neighbor bullets.
 
 - **`patchdiff/classifiers/cascade.py`**
-  Implements the three-tier classification decision cascade (`classify_segments()`):
-  - Segment score $\ge \text{SEG\_HIGH}$ ($0.65$) $\to$ `change`
-  - Segment score $\le \text{SEG\_LOW}$ ($0.35$) $\to$ `non_change`
-  - Uncertain band ($0.35 < p < 0.65$): If `CASCADE_LLM=1`, routes the bullet to `llm_fallback()`; otherwise falls back to a $0.5$ threshold.
-  - Logs uncertain samples to `data/labels/uncertain.jsonl` for continuous model improvement.
+  Three-tier classification cascade:
+  1. Student logistic regression inference (`p = clf.predict_proba(segs)`).
+  2. Context smoothing over bullet sequences.
+  3. LLM fallback band: If `CASCADE_LLM=1` and `SEG_LOW < p < SEG_HIGH`, queries the LLM to disambiguate uncertain bullets.
 
 ---
 
 ### Model Distillation (`patchdiff/distill/`)
 
-- **`patchdiff/distill/teacher_prompts.py`**
-  Defines the teacher system rubric, JSON schema, and prompt formatting used by high-capacity LLMs during distillation to label training segments as `change` or `non_change`.
-
 - **`patchdiff/distill/dataset.py`**
-  Serialization and iteration utilities for distillation datasets:
-  - `iter_posts()`: Traverses `data/*/posts.jsonl`.
-  - `read_jsonl()`: Reads JSONL files into lists of dicts.
-  - `row_to_segment()` and `segment_to_row()`: Converters between `Segment` objects and JSON records.
-  - `rows_to_arrays()`: Converts dataset rows into segment lists, binary label arrays, and metadata arrays.
+  Dataset helpers to load/save JSONL training datasets for teacher and student models.
+
+- **`patchdiff/distill/teacher_prompts.py`**
+  Prompts and JSON schema used by teacher LLMs to produce gold labels on unlabelled post segments.
 
 - **`patchdiff/distill/label_segments.py`**
-  Dev-time offline distillation runner. Samples posts across all games in `data/`, chunks their segments into batches of 60, prompts the teacher LLM, and appends the resulting labels and confidence scores to `data/labels/segment_teacher.jsonl`.
+  CLI tool to iterate unlabelled announcement segments and fetch teacher labels via LLM.
 
 - **`patchdiff/distill/train_segment_clf.py`**
-  Training script that reads `segment_teacher.jsonl`, extracts text embeddings and structural features, trains `SegmentClassifier`, evaluates against human gold labels (`segment_gold.jsonl`), and saves the final model weights to `models/segment_clf.npz`.
+  Training script: featurizes segments with `FastEmbed` embeddings + structural features, fits `SegmentClassifier`, and saves weights to `models/segment_clf.npz`.
 
 - **`patchdiff/distill/eval_logo.py`**
-  Leave-One-Game-Out (LOGO) cross-validation evaluation script. Trains the student model on $N-1$ games and tests on the held-out game to measure cross-game generalization and compute macro-averaged F1.
+  Leave-One-Game-Out cross-validation script evaluating generalization across distinct game titles.
 
 ---
 
 ### Structured Extraction (`patchdiff/extraction/`)
 
 - **`patchdiff/extraction/schema.py`**
-  Defines the structured JSON schema for game changes:
-  - Output fields: `idx`, `item`, `stat`, `change_type` (`buff`, `nerf`, `bug_fix`, `new_content`, `other`), `old_value`, and `new_value`.
-  - Provides system prompts and few-shot examples for the extraction LLM.
+  Structured JSON extraction schema and system prompts for LLM parsing of bullets into `item`, `stat`, `change_type`, `old_value`, and `new_value`.
 
 - **`patchdiff/extraction/llm_client.py`**
-  Resilient client for the OpenAI API:
-  - `LocalLLM`: Client wrapper interfacing with OpenAI (`gpt-4o-mini`) or compatible endpoints.
-  - Supports strict JSON schema mode (`json_schema`), standard JSON mode (`json_object`), and raw completion with regex fallback JSON extraction (`parse_json()`).
-  - Implements exponential backoff retries.
+  OpenAI API client wrapper supporting streaming, batched inference, timeout controls, and structured output formats.
 
 - **`patchdiff/extraction/validators.py`**
-  Deterministic anti-hallucination verification module:
-  - `validate(text, out)`: Verifies that the LLM-extracted `item`, `old_value`, and `new_value` actually appear in the source text (after whitespace/punctuation normalization).
-  - Regex Override: If the source text matches `"from <old> to <new>"` or `"<old> -> <new>"`, the regex numbers strictly override any conflicting values returned by the LLM and flags the record with `regex_override`.
-  - Flags invalid records with descriptive tags: `item_not_in_text`, `old_value_not_in_text`, `new_value_not_in_text`, or `bad_change_type`.
-  - Sets `validated = 1` if all checks pass without hallucination flags.
+  Deterministic anti-hallucination validation layer (`validate()`): checks extracted entities against source bullet text, enforces canonical change types (`buff`, `nerf`, `fix`, `adjust`, `neutral`, `other`), and applies regex overrides.
 
 - **`patchdiff/extraction/extractor.py`**
-  Batched extraction engine:
-  - Queries SQLite for pending unextracted change records (`WHERE extracted=0 AND (seg_label IS NULL OR seg_label='change')`).
-  - Batches records (`LLM_BATCH_SIZE`), queries `LocalLLM`, applies `validators.validate()`, and updates the database within atomic transactions.
-  - Sets `extracted=1` and handles LLM errors gracefully by marking failed rows as `flags='llm_error'`.
+  Batched pipeline: queries database for unextracted records (`extracted = false`), batches bullets for LLM extraction, applies validators, and updates records.
 
 ---
 
 ### Embedding Pipeline (`patchdiff/embeddings/`)
 
 - **`patchdiff/embeddings/embedder.py`**
-  Lightweight ONNX embedding engine:
-  - `Embedder`: Wraps `fastembed.TextEmbedding` using the `BAAI/bge-small-en-v1.5` model.
-  - Embeds composite semantic strings via `record_embed_text()`:
-    `"{game} | {item} | {stat} | {change_type} | {full_text}"`
-  - Computes L2-normalized `float32` vectors.
-  - Implements an in-memory LRU query cache (`_qcache`) for rapid repeated search queries.
+  FastEmbed ONNX embedding model wrapper (`BAAI/bge-small-en-v1.5`) generating 384-dimensional $L_2$-normalized float32 vectors with an in-memory LRU query cache.
 
 - **`patchdiff/embeddings/store.py`**
-  SQLite-native vector persistence:
-  - `embed_pending()`: Finds extracted records lacking embeddings for the configured model, computes vectors in chunks, and persists them into the `embeddings` table.
-  - `save()`: Stores normalized float32 arrays directly as binary BLOBs using `numpy.ndarray.tobytes()`.
-  - `load_matrix()`: Loads and reconstructs a contiguous 2D NumPy array aligned with record IDs, returning the matrix alongside a boolean mask indicating available vectors.
+  PostgreSQL `vector(384)` persistence helpers: inserts embeddings, loads embedding matrices into memory, and defines the `SEARCHABLE` SQL condition (`extracted = true AND seg_label = 'change'`).
 
 ---
 
 ### Search & Retrieval (`patchdiff/search/`)
 
+- **`patchdiff/search/service.py`**
+  Shared core search service: parameter validation (`validate_params`), gaming term query expansion (`expand`), `SearchState` index caching and refreshing (`ensure_fresh`), and hybrid query dispatch (`search`).
+
 - **`patchdiff/search/dense.py`**
-  In-memory dense vector search index:
-  - `DenseIndex`: Maintains the float32 matrix of document embeddings.
-  - Computes cosine similarity via matrix-vector dot product:
-    $$\text{sim}(Q, D) = M \cdot q$$
-  - Supports boolean mask filtering (`allow`), excluding non-matching games or change types prior to top-$k$ selection using `numpy.argpartition`.
+  Dense index representation: in-memory dot product ranking against normalized embedding matrix and direct PostgreSQL pgvector cosine similarity retrieval.
 
 - **`patchdiff/search/fusion.py`**
-  Implements Reciprocal Rank Fusion (RRF):
-  - Fuses multiple rank lists (e.g., BM25 and Dense) into a unified scoring metric:
-    $$\text{RRF\_Score}(d) = \sum_{m \in \text{models}} \frac{w_m}{k_{\text{rrf}} + \text{rank}_m(d)}$$
-  - Default smoothing parameter $k_{\text{rrf}} = 60$ prevents top-ranked outliers from overwhelming balanced agreement.
+  Reciprocal Rank Fusion (RRF) algorithm combining ranked lists from BM25 and dense search into unified scores ($k_{\text{rrf}} = 60$).
 
 - **`patchdiff/search/hybrid.py`**
-  Hybrid retrieval coordinator:
-  - `HybridSearcher`: Orchestrates candidate retrieval across BM25 and Dense indexes.
-  - Sends the synonym-expanded query to BM25 and the raw query to the Dense embedder.
-  - Combines top candidate pools via `rrf()`.
-  - Features automatic graceful degradation: if dense retrieval throws an exception, the search automatically falls back to pure BM25.
+  Hybrid orchestrator: runs BM25 and dense search in parallel, applies RRF, and collects telemetry latencies.
 
 - **`patchdiff/search/index_manager.py`**
-  Thread-safe index lifecycle manager:
-  - Manages the active in-memory BM25 index and DenseIndex.
-  - `maybe_reload()`: Compares current in-memory index version against `meta.index_version` in SQLite. When background workers finish an ingestion job and bump the version, `IndexManager` hot-reloads the search indexes without server downtime.
+  Singleton index manager handling thread-safe caching of BM25 and dense matrices, refreshing on `meta.index_version` updates.
 
 - **`patchdiff/search/eval_search.py`**
-  Evaluation script for search quality. Evaluates query sets in JSONL format against BM25, Dense, and Hybrid modes, reporting Recall@10 and Mean Reciprocal Rank (MRR).
+  Search evaluation benchmark evaluating Recall@10 and MRR across BM25, Dense, and Hybrid modes on gold query sets.
 
 ---
 
 ### Asynchronous Job Engine (`patchdiff/jobs/`)
 
 - **`patchdiff/jobs/limits.py`**
-  Public endpoint guardrails:
-  - `validate_appid()`: Ensures submitted AppIDs are strictly positive integers.
-  - `check_submission()`: Enforces maximum queue depth (`MAX_QUEUE_DEPTH`) and per-IP hourly submission limits (`MAX_JOBS_PER_IP_PER_HOUR`).
+  Rate limiting and input validation: validates AppIDs against Steam guidelines and enforces IP-based hourly submission caps.
 
 - **`patchdiff/jobs/queue.py`**
-  SQLite-backed job queue manager:
-  - Tracks jobs through states (`queued`, `running`, `done`, `failed`) and granular stages (`scrape`, `segment`, `classify`, `extract`, `embed`, `index`).
-  - `claim_next()`: Uses `BEGIN IMMEDIATE` transactions to atomically claim the oldest queued job.
-  - `progress()` & `reporter()`: Provides throttled progress updates to avoid excessive database writes.
-  - `requeue_stale()`: Requeues jobs whose heartbeat has exceeded `STALE_HEARTBEAT_SECONDS` (recovering from worker process crashes).
-  - `to_public()`: Sanitizes internal job representation for frontend consumption.
+  PostgreSQL job queue implementation using `FOR UPDATE SKIP LOCKED`. Manages stage lifecycles, progress counters in `stages_json`, and stale job heartbeats.
 
 - **`patchdiff/jobs/steam.py`**
-  Steam Web API client:
-  - Uses the Steam News API (`ISteamNews/GetNewsForApp/v2`) and Store API (`store.steampowered.com/api/appdetails`).
-  - Thread-safe rate limiter (`_throttle()`) adhering to `STEAM_MAX_RPS`.
-  - `probe(appid)`: Validates game existence and retrieves official title.
-  - `scrape_incremental()`: Walks backwards through announcement history, detects already-ingested date ranges, jumps over existing intervals to minimize network overhead, and writes new posts to `data/<appid>_<slug>/posts.jsonl`.
+  Steam News API client with date pagination and rate-limited HTTP requests (`STEAM_MAX_RPS`).
 
 - **`patchdiff/jobs/pipeline.py`**
-  The per-game ingestion workflow coordinator:
-  - Coordinates lazy-loaded worker resources (`Context` holding embedder, LLM client, and classifier).
-  - Executes stages sequentially:
-    1. `stage_scrape`: Incremental Steam scrape.
-    2. `stage_segment`: Parses posts into segment rows.
-    3. `stage_classify`: Runs structural featurization, classification cascade, and smoothing.
-    4. `stage_extract`: Batches change records to the LLM and runs validators.
-    5. `stage_embed`: Computes ONNX embeddings and persists them to SQLite.
-    6. `stage_index`: Bumps database index version to trigger server reload.
+  Multi-stage pipeline coordinating post scraping, text segmentation, bullet classification, LLM extraction, embedding generation, and index version bumping.
 
 - **`patchdiff/jobs/worker.py`**
-  Worker process daemon:
-  - Continuously polls the queue, checks for stale heartbeat recovery, claims available jobs, and executes the pipeline.
-  - Supports continuous daemon execution or `--once` flag to drain active queues during tests or batch jobs.
+  Continuous worker daemon that polls for queued jobs, processes them through the 6 stages, and sends periodic heartbeats.
 
 ---
 
 ### Web Application (`app/`)
 
-- **`app/__init__.py`**
-  Application package initialization file.
-
 - **`app/blueprints.py`**
-  Integration helper: provides `register(app, db_path)` to attach the game and job blueprints to any Flask application.
+  Flask blueprint registration and PostgreSQL connection pool initialization.
 
 - **`app/api_games.py`**
-  Flask blueprint handling game management:
-  - `POST /api/games`: Submits a Steam AppID, validates limits, probes Steam, records the game, and enqueues a background ingestion job. Reuses existing active jobs if already queued.
-  - `GET /api/games`: Returns a list of all tracked games, their current statuses, last sync timestamps, and total indexed change records.
+  REST endpoints for listing tracked games (`GET /api/games`) and submitting new Steam AppIDs for ingestion (`POST /api/games`).
 
 - **`app/api_jobs.py`**
-  Flask blueprint handling job tracking:
-  - `GET /api/jobs/<job_id>`: Returns the status, current stage, and percentage progress of a job.
-  - `GET /api/games/<appid>/job`: Returns the latest job associated with a given game.
+  Endpoints for polling job status and progress (`GET /api/jobs/<job_id>`).
 
 - **`app/dev_server.py`**
-  Complete standalone development server:
-  - Initializes the Flask application, registers blueprints, and sets up `IndexManager`.
-  - Serves `GET /` with the development search UI.
-  - `GET /api/search`: Accepts search queries (`q`), search mode (`hybrid`, `bm25`, `dense`), top-$k$ count, and optional filters (`game`, `type`). Applies query expansion and returns ranked change records with scores and validation warnings.
+  Standalone Flask server providing a local UI and local `/api/search` endpoint for development and testing.
 
-- **`app/templates/_games_panel.html`**
-  Reusable HTML partial containing the "Track a game" form, error alert box, and dynamic game progress container.
-
-- **`app/templates/dev_index.html`**
-  Full-featured standalone development UI template including sidebar game tracker and interactive search bar with mode selectors.
-
-- **`app/static/jobs.js`**
-  Frontend JavaScript controller:
-  - Handles the submission of the game tracking form via `fetch()`.
-  - Periodically polls active jobs every 2.5 seconds.
-  - Safely renders game status and animated progress bars using `textContent` and DOM nodes (preventing XSS vulnerabilities).
-
-- **`app/static/jobs.css`**
-  Stylesheet for the game tracker sidebar, progress bars, and status labels.
-
----
-
-### Maintenance & CLI Scripts (`scripts/`)
-
-- **`scripts/init_db.py`**
-  CLI utility to create or migrate the SQLite database schema and indices.
-  ```bash
-  python scripts/init_db.py
-  ```
-
-- **`scripts/run_worker.py`**
-  CLI entrypoint to launch the background ingestion worker.
-  ```bash
-  python scripts/run_worker.py [--once] [--db path/to/db]
-  ```
-
-- **`scripts/scrape_corpus.py`**
-  Utility to scrape posts across multiple Steam AppIDs for offline distillation without touching the database or queuing jobs.
-  ```bash
-  python scripts/scrape_corpus.py --appids 730 570 1172470 --max-posts 400
-  ```
-
-- **`scripts/enqueue_weekly.py`**
-  Automated maintenance script designed for cron scheduling. Enqueues refresh jobs for all previously indexed games to ingest newly released patches.
-  ```bash
-  python scripts/enqueue_weekly.py
-  ```
+- **`app/templates/` & `app/static/`**
+  Local development web templates and static assets.
 
 ---
 
 ### Test Suite (`tests/`)
 
-- **`tests/__init__.py`**
-  Test package marker.
-
-- **`tests/test_v2_core.py`**
-  Exhaustive test suite utilizing `unittest` and temporary in-memory databases:
-  - `FeatureTest`: Verifies the 20 structural features and confirms that `HeuristicClassifier` cleanly separates patches from announcements.
-  - `ClassifierTest`: Fits `SegmentClassifier`, verifies prediction accuracy, tests `.save()` and `.load()` serialization, and validates section smoothing.
-  - `ValidatorTest`: Verifies regex override logic, anti-hallucination flags, and canonicalization.
-  - `SearchTest`: Validates RRF ranking, DenseIndex cosine search, allow-masking, and evaluation metrics (P/R/F1, Recall@K, MRR).
-  - `QueueTest`: Tests the full job lifecycle (queued $\to$ running $\to$ progress $\to$ done), stale job recovery, rate limits, and record row generation.
+- **`tests/test_v2_core.py`**: Unit test suite covering features, classifiers, validators, and search metrics. Database-backed tests (`QueueTest`) run in isolated schemas (`CREATE SCHEMA test_...`) when `DATABASE_URL` is configured.
+- **`tests/test_vercel_handler.py`**: Test suite verifying the Vercel serverless search handler (`api/search.py`): HTTP API contract, 400 validation cases, $k$-clamping, game/type filtering, and Cache-Control header presence on 200 and absence on errors.
 
 ---
 
@@ -579,63 +503,58 @@ erDiagram
         text name
         text slug
         text status
-        text last_job_id
-        text last_synced_at
+        uuid last_job_id
+        timestamptz last_synced_at
+        timestamptz created_at
     }
 
     records {
         text record_id PK
-        text appid
+        text appid FK
         text game
-        text gid
-        text url
-        text date
+        text post_gid
         text post_title
+        text post_url
+        date post_date
+        date date
         text version
+        int seg_idx
         text section
         text parent
         text text
         text full_text
-        int seg_idx
-        real seg_pos
-        int depth
         text seg_label
-        real seg_score
-        text seg_source
         text item
-        text item_canon
         text stat
         text change_type
         text old_value
         text new_value
         int validated
         text flags
-        int extracted
-    }
-
-    jobs {
-        text job_id PK
-        text appid
-        text game
-        text status
-        text stage
-        int done
-        int total
-        text stages_json
-        text error
-        text params_json
-        text client_ip
-        text created_at
-        text started_at
-        text finished_at
-        text heartbeat_at
+        text url
+        boolean extracted
+        timestamptz created_at
     }
 
     embeddings {
-        text record_id PK
+        text record_id PK,FK
         text model PK
-        int dim
-        blob vec
+        vector vec "vector(384)"
+        timestamptz created_at
+    }
+
+    jobs {
+        uuid job_id PK
+        text appid FK
+        text game
+        text status
+        text stage
+        jsonb stages_json
+        text error
+        text submitted_by_ip
+        timestamptz heartbeat_at
+        timestamptz created_at
+        timestamptz updated_at
     }
 
     meta {
@@ -644,177 +563,128 @@ erDiagram
     }
 ```
 
-### Table Details
-
-1. **`records`**: Stores granular bullet segments and their extracted change details.
-   - `record_id`: SHA-1 hash of `gid|seg_idx|full_text`.
-   - `seg_label`: Classification result (`change` or `non_change`).
-   - `seg_score`: Smoothed confidence score.
-   - `seg_source`: Origin of classification (`student`, `heuristic`, or `llm_fallback`).
-   - `validated`: Boolean (`1` if passed deterministic validation, `0` if flagged).
-   - `flags`: Comma-delimited validation warnings (e.g., `item_not_in_text`, `regex_override`).
-   - `extracted`: Status flag (`1` once structured extraction has run).
-
-2. **`jobs`**: Manages asynchronous worker tasks.
-   - `status`: `queued`, `running`, `done`, or `failed`.
-   - `stage`: Current stage (`scrape`, `segment`, `classify`, `extract`, `embed`, `index`).
-   - `stages_json`: JSON map storing per-stage progress (`done` and `total` counters).
-   - `heartbeat_at`: Timestamp updated periodically to detect stalled workers.
-
-3. **`games`**: Registry of tracked Steam titles.
-   - `status`: `pending`, `ingesting`, `ready`, or `failed`.
-
-4. **`embeddings`**: Binary storage for dense vector representations.
-   - `model`: Embedding model identifier.
-   - `vec`: Raw IEEE 754 `float32` byte buffer.
-
-5. **`meta`**: Key-value system configuration store (notably tracks `index_version`).
-
 ---
 
 ## REST API Reference
 
-### 1. Submit a Game for Ingestion
-```http
-POST /api/games
-Content-Type: application/json
+### 1. Search Changes: `GET /api/search`
+The primary retrieval endpoint served by Vercel serverless function (and local dev server):
 
-{
-  "appid": "730"
-}
 ```
-**Response (202 Accepted):**
-```json
-{
-  "reused": false,
-  "job": {
-    "job_id": "8a3f910b2c1d",
-    "appid": "730",
-    "game": "Counter-Strike 2",
-    "status": "queued",
-    "stage": "",
-    "progress": 0.0,
-    "stages": { ... },
-    "error": "",
-    "created_at": "2026-11-28T18:00:00Z"
-  }
-}
+GET /api/search?q=recoil&mode=hybrid&k=10&game=730&type=nerf
 ```
 
-### 2. List Tracked Games
-```http
-GET /api/games
-```
-**Response (200 OK):**
-```json
-{
-  "games": [
-    {
-      "appid": "730",
-      "name": "Counter-Strike 2",
-      "status": "ready",
-      "records": 4821,
-      "last_synced_at": "2026-11-28T18:15:00Z",
-      "last_job_id": "8a3f910b2c1d"
-    }
-  ]
-}
-```
+**Query Parameters:**
+| Parameter | Type | Required | Default | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `q` | `string` | **Yes** | — | Search query (max 200 characters) |
+| `mode` | `string` | No | `hybrid` | Retrieval mode: `hybrid`, `bm25`, or `dense` |
+| `k` | `integer` | No | `10` | Number of results to return (clamped to $[1, 50]$) |
+| `game` | `string` | No | `""` | Filter by Steam AppID (e.g. `730`) |
+| `type` | `string` | No | `""` | Filter by change type (`buff`, `nerf`, `fix`, `adjust`, `neutral`) |
 
-### 3. Poll Job Progress
-```http
-GET /api/jobs/<job_id>
-```
-**Response (200 OK):**
-```json
-{
-  "job_id": "8a3f910b2c1d",
-  "appid": "730",
-  "game": "Counter-Strike 2",
-  "status": "running",
-  "stage": "extract",
-  "progress": 0.583,
-  "stages": {
-    "scrape": { "status": "done", "done": 150, "total": 150 },
-    "segment": { "status": "done", "done": 150, "total": 150 },
-    "classify": { "status": "done", "done": 150, "total": 150 },
-    "extract": { "status": "running", "done": 120, "total": 240 },
-    "embed": { "status": "pending", "done": 0, "total": 0 },
-    "index": { "status": "pending", "done": 0, "total": 0 }
-  }
-}
-```
-
-### 4. Search Changes
-```http
-GET /api/search?q=aug+recoil+nerf&mode=hybrid&k=10&game=730&type=nerf
-```
-**Response (200 OK):**
+**Sample Response (HTTP 200):**
 ```json
 {
   "mode": "hybrid",
   "total": 1,
   "results": [
     {
-      "record_id": "f2a89c178d4e",
-      "game": "Counter-Strike 2",
-      "date": "2024-05-23",
+      "record_id": "b3f5f93df273ab1f",
+      "game": "730",
+      "date": "2024-02-06",
       "version": "1.39.8.7",
-      "section": "Weapons",
+      "section": "Gameplay",
       "parent": "AUG",
-      "text": "Reduced recoil recovery rate from 12 to 10",
+      "text": "Reduced recoil from 12 to 10",
       "item": "AUG",
-      "stat": "recoil recovery rate",
+      "stat": "recoil",
       "change_type": "nerf",
       "old_value": "12",
       "new_value": "10",
       "validated": 1,
-      "flags": "regex_override",
-      "score": 0.03226,
-      "url": "https://store.steampowered.com/news/app/730/view/..."
+      "flags": "",
+      "url": "https://store.steampowered.com/news/app/730/view/123",
+      "score": 0.03279
     }
   ]
 }
+```
+
+**Cache Headers (200 OK only):**
+```
+Cache-Control: public, s-maxage=60, stale-while-revalidate=300
 ```
 
 ---
 
 ## Configuration Guide (`.env`)
 
+### Environment Variables
+
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `PATCHDIFF_DB` | `data/patchdiff.db` | Path to the SQLite database |
-| `PATCHDIFF_DATA_DIR` | `data` | Directory where scraped post files (`posts.jsonl`) are stored |
-| `SEGMENT_MODEL_PATH` | `models/segment_clf.npz` | Path to the serialized student classifier weights |
-| `LLM_BASE_URL` | `https://api.openai.com/v1` | URL for the OpenAI API endpoint |
-| `LLM_MODEL` | `gpt-4o-mini` | LLM model name for extraction and optional fallback |
-| `LLM_API_KEY` | `your_openai_api_key_here` | API authentication key for OpenAI |
+| `DATABASE_URL` | `""` | Supabase PostgreSQL connection string (see pooler guide below) |
+| `DB_POOL_MIN` | `1` | Minimum connections maintained by local Flask `psycopg_pool` |
+| `DB_POOL_MAX` | `10` | Maximum connections allowed in local Flask `psycopg_pool` |
+| `SEARCH_BACKEND` | `local` | Search backend: `local` (Flask server) or `vercel` (serverless endpoint) |
+| `SEARCH_API_URL` | `""` | URL to the deployed search API endpoint |
+| `LLM_BASE_URL` | `https://api.openai.com/v1` | URL for the OpenAI API endpoint (or local Ollama `/v1`) |
+| `LLM_MODEL` | `gpt-4o-mini` | LLM model name for structured extraction and fallback |
+| `LLM_API_KEY` | `""` | API authentication key for OpenAI (or dummy value for Ollama) |
 | `LLM_BATCH_SIZE` | `8` | Number of change segments to batch in a single LLM prompt |
-| `EMBED_MODEL` | `BAAI/bge-small-en-v1.5` | FastEmbed model identifier |
-| `EMBED_CACHE_DIR` | `models/embed_cache` | Local storage directory for downloaded ONNX weights |
-| `SEG_LOW` | `0.35` | Lower threshold for the classifier cascade (below = non-change) |
-| `SEG_HIGH` | `0.65` | Upper threshold for the classifier cascade (above = change) |
-| `CASCADE_LLM` | `0` | Enable (`1`) or disable (`0`) LLM fallback for the uncertain band |
-| `MAX_POSTS_PER_GAME` | `1500` | Maximum number of Steam announcements to scrape per game |
+| `EMBED_MODEL` | `BAAI/bge-small-en-v1.5` | FastEmbed ONNX embedding model identifier |
+| `EMBED_CACHE_DIR` | `models/embed_cache` | Local directory storing downloaded ONNX model weights |
+| `PATCHDIFF_DATA_DIR` | `data` | Directory where scraped post files (`posts.jsonl`) are saved |
+| `SEGMENT_MODEL_PATH` | `models/segment_clf.npz` | Path to serialized student classifier weights |
+| `SEG_LOW` | `0.35` | Lower threshold for classifier cascade (below = non-change) |
+| `SEG_HIGH` | `0.65` | Upper threshold for classifier cascade (above = change) |
+| `CASCADE_LLM` | `0` | Enable (`1`) or disable (`0`) LLM fallback for uncertain band |
+| `MAX_POSTS_PER_GAME` | `1500` | Maximum announcements to scrape per game |
 | `MAX_QUEUE_DEPTH` | `20` | Maximum queued jobs allowed before returning HTTP 503 |
 | `MAX_JOBS_PER_IP_PER_HOUR`| `5` | Maximum job submissions allowed per client IP per hour |
 | `STALE_HEARTBEAT_SECONDS` | `300` | Inactivity threshold before a running job is requeued |
 | `STEAM_MAX_RPS` | `2.0` | Steam News API request rate limit (requests per second) |
-| `DATABASE_URL` | `postgresql://...` | PostgreSQL connection string (Supabase pooler, port 6543) |
-| `SEARCH_BACKEND` | `local` | Search backend: `local` (Flask) or `lambda` (API Gateway) |
-| `SEARCH_API_URL` | `""` | URL to the deployed Search API Gateway HTTP API |
 
 ---
 
-## Serverless Search Architecture (AWS Lambda + Supabase)
+### Which Connection String to Use
 
-PatchDiff v2 search (`/search`) runs as an optimized container-image AWS Lambda behind an Amazon API Gateway HTTP API, connecting directly to Supabase (PostgreSQL 16 + pgvector) via the port 6543 Transaction Pooler using a least-privilege `search_ro` role.
+Supabase exposes two pooler ports. Using the correct port for each component is essential:
 
-- **Image Packaging**: Built on `public.ecr.aws/lambda/python:3.12` with pinned dependencies (`requirements-search.txt`). The ONNX embedding model weights (`BAAI/bge-small-en-v1.5`) are pre-downloaded and baked into `/opt/embed_cache` during Docker build.
-- **In-Memory & Vector Hybrid Search**: BM25 index is built in memory on cold start and re-checks `meta.index_version` at most every 60 seconds (`ensure_fresh`), while dense vectors are queried via pgvector HNSW cosine distance (`vector_cosine_ops`).
-- **Structured Observability**: Structured JSON logging on every invocation records `mode`, `k`, `query_length`, `query_hash` (8-char SHA-256), `result_count`, `cold_start`, and granular `latencies` (`embed`, `bm25`, `dense`, `fusion`, `total`). Raw query strings and database credentials are never logged.
-- **Frontend Integration**: The frontend and Flask server support `SEARCH_BACKEND=local|lambda`. The frontend handles HTTP 429 rate limits gracefully and provides a 3-second "Warming up…" feedback state for cold starts, rendering all results with `textContent`.
-- **Full Architecture & Deployment Guide**: See [docs/lambda_search.md](file:///home/indra/Projects/patchdiff_final/docs/lambda_search.md).
+1. **Session Pooler (Port `5432`)**:
+   - Connection URL: `postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`
+   - **Use For**: Local background worker (`scripts/run_worker.py`), running schema migrations (`scripts/init_db.py`), and data migration (`scripts/migrate_sqlite_to_pg.py`).
+   - **Why**: Supports full session-level SQL features, schema DDL modifications, prepared statements, and long-running batch ingestion transactions.
+
+2. **Transaction Pooler (Port `6543`) with `prepare_threshold=None`**:
+   - Connection URL: `postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres`
+   - **Use For**: Local web application (`dev_server.py`) and high-concurrency read/write operations.
+   - **Requirement**: Must specify `prepare_threshold=None` in `psycopg` (as implemented in `patchdiff/db.py`) because transaction poolers recycle backend server connections between transactions.
+
+3. **Read-Only Deployed Function (`search_ro` on Port `6543`)**:
+   - Connection URL: `postgresql://search_ro:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres`
+   - **Use For**: The deployed serverless search function (Vercel Python Function).
+   - **Why**: Follows the principle of least privilege. The `search_ro` role has `SELECT`-only permissions on `games`, `records`, `embeddings`, and `meta`. It cannot alter tables, insert records, or view background worker queue jobs.
+
+> [!CAUTION]
+> **Password URL-Encoding**: If your Supabase database password contains special characters (e.g. `@`, `:`, `/`, `#`, `?`, `%`, `&`), you **must** URL-encode them (e.g., `#` becomes `%23`, `@` becomes `%40`) to prevent connection string parsing errors.
+
+---
+
+### Local-Only vs. Deployed Variables
+
+To ensure security and minimal bundle size, separate your environment variables:
+
+- **Local-Only Variables** *(Defined in local `.env` for worker & dev server)*:
+  - `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_BATCH_SIZE`
+  - `PATCHDIFF_DATA_DIR`, `SEGMENT_MODEL_PATH`
+  - `MAX_POSTS_PER_GAME`, `MAX_QUEUE_DEPTH`, `MAX_JOBS_PER_IP_PER_HOUR`, `STEAM_MAX_RPS`
+  - `DB_POOL_MIN`, `DB_POOL_MAX`
+- **Deployed Function Variables** *(Configured in Vercel Dashboard)*:
+  - `DATABASE_URL`: Set to the `search_ro` read-only connection string on port `6543`.
+  - `EMBED_MODEL`: `BAAI/bge-small-en-v1.5`
+  - `EMBED_CACHE_DIR`: `models/embed_cache`
 
 ---
 
@@ -822,31 +692,43 @@ PatchDiff v2 search (`/search`) runs as an optimized container-image AWS Lambda 
 
 ### 1. Prerequisites
 - Python 3.10+
-- An OpenAI API key (with access to `gpt-4o-mini`)
+- A Supabase project with the `vector` extension enabled
+- An OpenAI API key (with access to `gpt-4o-mini`) or a running local OpenAI-compatible inference server (e.g., Ollama running `qwen2.5:7b-instruct`)
 
 ### 2. Install Dependencies
 ```bash
+# Clone the repository
 git clone <repository_url>
-cd patchdiff_v2
+cd patchdiff_final
 
-# Create and activate virtual environment
+# Create and activate a Python virtual environment
 python3 -m venv venv
 source venv/bin/activate
 
-# Install dependencies
+# Install production and development dependencies
 pip install -r requirements-v2.txt
 
-# Copy configuration and set your OpenAI API key
+# Copy configuration template
 cp .env.example .env
-# Configure LLM_API_KEY in .env
 ```
 
-### 3. Initialize the Database
+### 3. Configure Supabase & Apply Migrations
+1. Open your Supabase project dashboard, navigate to **Database $\to$ Extensions**, and enable `vector`.
+2. Edit `.env` and configure `DATABASE_URL` using your Supabase session pooler connection string (port 5432).
+3. Set your `LLM_API_KEY` in `.env`.
+4. Apply versioned schema migrations:
+   ```bash
+   python scripts/init_db.py
+   ```
+   *Output: `Database migrations applied successfully.`*
+
+### 4. (Optional) Migrate Existing SQLite Data
+If migrating from an existing SQLite database (`data/patchdiff.db`):
 ```bash
-python scripts/init_db.py
+python scripts/migrate_sqlite_to_pg.py --sqlite data/patchdiff.db --dsn "$DATABASE_URL"
 ```
 
-### 4. Run the Pipeline
+### 5. Run the Pipeline
 Open two terminal windows:
 
 - **Terminal 1: Start the Background Ingestion Worker**
@@ -854,15 +736,141 @@ Open two terminal windows:
   python scripts/run_worker.py
   ```
 
-- **Terminal 2: Launch the Development Web Server**
+- **Terminal 2: Launch the Local Development Server**
   ```bash
   python -m app.dev_server --port 5000
   ```
 
-Visit `http://localhost:5000` in your browser. Enter a Steam App ID (e.g., `730` for Counter-Strike 2, `570` for Dota 2, or `1172470` for Apex Legends) to ingest patch notes and search changes in real-time.
+Open `http://localhost:5000` in your browser. Enter a Steam AppID (e.g., `730` for Counter-Strike 2, `570` for Dota 2, or `1172470` for Apex Legends) to ingest patch notes and search changes in real-time.
 
-> [!NOTE]
-> If `models/segment_clf.npz` is not yet trained, the worker automatically runs using `HeuristicClassifier`, allowing full end-to-end operation immediately.
+---
+
+## Deploying Search to Vercel
+
+The search retrieval service is deployed as a serverless Python function on Vercel behind a static web frontend (`public/`), backed by the shared logic in [`patchdiff/search/service.py`](file:///home/indra/Projects/patchdiff_final/patchdiff/search/service.py).
+
+> [!IMPORTANT]
+> The worker, Steam scraping, and LLM extraction do **not** run on Vercel. They run on your local machine or a dedicated background server. Only the search endpoint is deployed.
+
+### How It Works
+- **Git Integration**: The repository is connected to Vercel and deploys automatically upon push to `main`.
+- **Function Entrypoint**: Vercel serves the function from `api/search.py` mapping to `GET /api/search`.
+- **Static Frontend**: Static assets (`index.html`, `search.js`, `search.css`) are placed under `public/`.
+- **Shared Logic**: The function delegates parameter validation, synonym expansion, BM25 indexing, and RRF fusion directly to `patchdiff/search/service.py`.
+
+### Model Weights & Bundle Size Management
+- The `BAAI/bge-small-en-v1.5` quantized ONNX model is ~64 MB.
+- Root `requirements.txt` contains only pinned runtime search dependencies (`numpy`, `fastembed`, `psycopg[binary]`, `pgvector`, `python-dotenv`), omitting heavy development packages (`openai`, `Flask`, `scikit-learn`).
+- Pre-download model weights into `models/embed_cache` during build time via `python scripts/fetch_model.py` to avoid runtime network downloads.
+
+### Vercel Dashboard Checklist
+
+- [ ] **1. Apply Database Migration**: Ensure `supabase/migrations/20261129000001_create_search_ro_role.sql` is applied to create the `search_ro` role.
+- [ ] **2. Environment Variables**:
+  - `DATABASE_URL`: Supabase Transaction Pooler URL (port 6543) using `search_ro` role (`postgresql://search_ro:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres`).
+  - `EMBED_MODEL`: `BAAI/bge-small-en-v1.5`
+  - `EMBED_CACHE_DIR`: `models/embed_cache`
+- [ ] **3. Function Region**:
+  - Select the Vercel compute region physically closest to your Supabase instance (e.g. `sfo1` or `pdx1` for AWS `us-west-2` or `iad1` for AWS `us-east-1`) to minimize network latency.
+- [ ] **4. Function Memory & maxDuration**:
+  - Memory: Set to **1024 MB** or **2048 MB** (Fluid Compute).
+  - Timeout (`maxDuration`): Set to **15 seconds** in `vercel.json`.
+- [ ] **5. Firewall & Rate Limiting**:
+  - Enable Vercel Firewall rate-limiting on `/api/search` (e.g., maximum 5 requests/sec burst per IP).
+- [ ] **6. Spend Limit**:
+  - Set a hard spend limit in Vercel Billing and Supabase to eliminate unexpected costs.
+- [ ] **7. Deployment Protection**:
+  - Ensure standard deployment protection is active on non-production branches.
+
+*(For full architecture documentation, see [docs/vercel_search.md](file:///home/indra/Projects/patchdiff_final/docs/vercel_search.md)).*
+
+---
+
+## CI/CD & Testing Guide
+
+### GitHub Actions Workflows
+
+- **`ci.yml` (Pull Request Validation)**:
+  - Runs on every pull request targeting `main` or `lambda-deployment`.
+  - Spins up a `pgvector/pgvector:pg16` Docker service container on port 5432.
+  - Lints the codebase using `ruff check .`.
+  - Runs database-free unit tests (`FeatureTest`, `ClassifierTest`, `ValidatorTest`, `SearchTest`).
+  - Applies Postgres migrations via `patchdiff.db.migrate()`.
+  - Runs database integration and Vercel handler tests (`QueueTest`, `test_vercel_handler.py`).
+- **`smoke.yml` (Production Deployment Smoke Test)**:
+  - Triggered on successful Production `deployment_status` events.
+  - Automatically executes post-deployment smoke tests against the live deployment URL (`python scripts/smoke_search.py`).
+
+---
+
+### Running Tests Locally
+
+#### 1. Database-Free Unit Tests
+Tests covering feature extraction, classifiers, anti-hallucination validators, and search metrics run in-memory without requiring any database:
+```bash
+python -m unittest \
+  tests.test_v2_core.FeatureTest \
+  tests.test_v2_core.ClassifierTest \
+  tests.test_v2_core.ValidatorTest \
+  tests.test_v2_core.SearchTest
+```
+
+#### 2. Running Vercel Handler Tests Locally
+Runs HTTP contract, 400 validation cases, $k$-clamping, and Cache-Control tests:
+```bash
+python -m unittest tests.test_vercel_handler
+```
+
+#### 3. Running Postgres Integration Tests Locally
+Queue tests (`QueueTest`) require a Postgres instance with pgvector enabled.
+
+Start a local pgvector Docker container:
+```bash
+docker run -d --name patchdiff-pg -p 5432:5432 \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgrespassword \
+  -e POSTGRES_DB=patchdiff_test \
+  pgvector/pgvector:pg16
+```
+
+Run the database integration test suite:
+```bash
+DATABASE_URL="postgresql://postgres:postgrespassword@localhost:5432/patchdiff_test" \
+  python -m unittest tests.test_v2_core.QueueTest tests.test_vercel_handler
+```
+
+#### 4. Search Evaluation Benchmark
+Evaluate retrieval performance (Recall@10, MRR) across BM25, Dense, and Hybrid modes:
+```bash
+python -m patchdiff.search.eval_search data/labels/search_gold.jsonl
+```
+
+#### 5. Running Search Smoke Tests
+Probe the running search service for cold-start timing and 25-request concurrent burst resilience:
+```bash
+# Against local dev server:
+python scripts/smoke_search.py http://localhost:5000/api/search
+
+# Against deployed Vercel endpoint:
+python scripts/smoke_search.py https://<your-project>.vercel.app
+```
+
+---
+
+## Security Notes
+
+1. **Protect Environment Secrets**:
+   - Never commit `.env` or API credentials to git. The `.gitignore` file strictly excludes `.env` and `data/*.db`.
+2. **Least-Privilege Database Role**:
+   - Deployed search functions must connect using the `search_ro` role. It has `SELECT` access exclusively on `games`, `records`, `embeddings`, and `meta`. It cannot insert or modify rows and has no access to the `jobs` table.
+3. **Credential Rotation**:
+   - If a database password or API key is ever leaked, rotate it immediately in the Supabase Dashboard and update the secret store.
+4. **Public Endpoint Protections**:
+   - Input limits: Query strings are strictly limited to 200 characters, $k$ is clamped between 1 and 50, and search mode is whitelisted.
+   - WAF / Firewall rate limiting: Rate limit rules (e.g. 5 req/s burst) prevent endpoint abuse.
+   - Edge CDN Caching: Repeated identical queries are served directly from the edge cache without hitting function or database compute.
+   - Spend Limits: Hard billing caps on Vercel and Supabase prevent unexpected costs.
+   - The public demo search endpoint is unauthenticated by design, with all protection handled by rate limits and read-only isolation.
 
 ---
 
@@ -873,7 +881,7 @@ To replace the heuristic rule-based bootstrap with the fast NumPy student classi
 1. **Scrape Training Corpus**:
    Scrape announcements across diverse game genres without writing to the database:
    ```bash
-   python scripts/scrape_corpus.py --appids 730 570 1172470 578080 359550 252490 --max-posts 400
+   PYTHONPATH=. python scripts/scrape_corpus.py --appids 730 570 1172470 578080 359550 252490 --max-posts 400
    ```
 
 2. **Generate Teacher Labels**:
@@ -899,7 +907,7 @@ To replace the heuristic rule-based bootstrap with the fast NumPy student classi
 
 ## Running Tests
 
-PatchDiff v2 includes a comprehensive unit test suite covering the classifier, feature extraction, validators, queue management, and hybrid search.
+PatchDiff v2 includes unit tests covering the classifier, feature extraction, validators, queue management, and hybrid search.
 
 Run the test suite with:
 ```bash

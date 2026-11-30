@@ -1,4 +1,13 @@
-# Dependencies for PatchDiff v2 (Postgres + pgvector / Supabase architecture)
+# ==============================================================================
+# PatchDiff v2 Full Environment Dependencies (Local Dev, Worker & Ingestion)
+# ==============================================================================
+# Note on dependency files:
+#   - requirements.txt: Search-only pinned dependencies for Vercel serverless function
+#     deployment (numpy, fastembed, psycopg, pgvector, python-dotenv). Excludes openai,
+#     Flask, boto3, etc., to minimize serverless bundle size and cold-start latency.
+#   - requirements-v2.txt: Full dependencies for local development server (Flask),
+#     background ingestion pipeline & worker (openai, requests, psycopg-pool), and distillation.
+# ==============================================================================
 numpy>=1.26
 fastembed>=0.3          # ONNX embeddings, no torch
 openai>=1.30            # OpenAI API client

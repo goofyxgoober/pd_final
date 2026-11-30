@@ -1,4 +1,4 @@
-"""Smoke test for PatchDiff search endpoint (Lambda API Gateway or Flask dev_server).
+"""Smoke test for PatchDiff search endpoint (Vercel serverless function or Flask dev_server).
 
 Usage:
     python scripts/smoke_search.py [URL] [--previous-tag TAG]

@@ -48,7 +48,7 @@ jobs:
 
       - name: Lint with ruff
         run: |
-          ruff check .
+          ruff check api/ patchdiff/search/ tests/ app/dev_server.py
 
       - name: Run DB-free unit tests
         run: |

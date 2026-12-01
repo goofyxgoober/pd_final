@@ -89,19 +89,19 @@ The configuration specifies serverless functions and bundles only necessary runt
     "api/stats.py": {
       "maxDuration": 15,
       "includeFiles": "{patchdiff/*.py,patchdiff/search/timeline_stats.py}",
-      "excludeFiles": "{models/**,app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**,patchdiff/embeddings/**}"
+      "excludeFiles": "{app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**}"
     },
     "api/timeline.py": {
       "maxDuration": 15,
       "includeFiles": "{patchdiff/*.py,patchdiff/search/timeline_stats.py}",
-      "excludeFiles": "{models/**,app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**,patchdiff/embeddings/**}"
+      "excludeFiles": "{app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**}"
     }
   }
 }
 ```
 
 > [!NOTE]
-> `maxDuration` is set to 15 seconds to allow ample headroom for cold starts (model initialization and BM25 building). `api/stats.py` and `api/timeline.py` exclude `models/**` and ML libraries to achieve minimal bundle size and near-zero cold-start latency. Region and memory are left to the Vercel dashboard.
+> `maxDuration` is set to 15 seconds to allow ample headroom for cold starts (model initialization and BM25 building) on search. While Vercel installs root `requirements.txt` into all functions in the project deployment, `api/stats.py` and `api/timeline.py` do not import the ML stack (`numpy`, `fastembed`, `onnxruntime`, or embedder models are never loaded at runtime), allowing them to start and respond instantly without ML initialization overhead. Region and memory are left to the Vercel dashboard.
 
 Matching `.vercelignore`:
 ```

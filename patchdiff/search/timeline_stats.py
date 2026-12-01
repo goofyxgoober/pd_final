@@ -108,7 +108,7 @@ def get_stats(conn) -> dict:
     sql = """
     SELECT game, count(*) as count
     FROM records
-    WHERE game IS NOT NULL AND game != ''
+    WHERE game IS NOT NULL AND game != '' AND extracted = true
     GROUP BY game
     HAVING count(*) > 0
     ORDER BY game;

@@ -5,6 +5,7 @@ Env knobs (all optional):
   LLM_RESPONSE_FORMAT  auto | json_schema | json_object | text   (default auto)
                        auto = try json_schema, then json_object, then plain text.
                        For OpenRouter + gpt-oss-120b, "text" matches what v1 did and avoids failed requests.
+  LLM_BACKOFF_BASE     base sleep in seconds between retries, default 0.1
 """
 import json
 import os
@@ -31,14 +32,17 @@ def parse_json(text):
 
 
 class LocalLLM:
-    def __init__(self, base_url=None, model=None, api_key=None, timeout=300,
-                 max_tokens=None, response_format=None):
+    def __init__(self, base_url=None, model=None, api_key=None, timeout=60,
+                 max_tokens=None, response_format=None, backoff_base=None):
         from openai import OpenAI
         self.model = model or config.LLM_MODEL
         self.client = OpenAI(base_url=base_url or config.LLM_BASE_URL,
                              api_key=api_key or config.LLM_API_KEY, timeout=timeout)
         self.max_tokens = int(max_tokens or os.environ.get("LLM_MAX_TOKENS", 12000))
         self.mode = (response_format or os.environ.get("LLM_RESPONSE_FORMAT", "auto")).lower()
+        self.backoff_base = float(
+            backoff_base if backoff_base is not None else os.environ.get("LLM_BACKOFF_BASE", 0.1)
+        )
         self._dead = set()  # formats the endpoint rejected with a 400; not retried on this instance
 
     def _formats(self, schema, name):
@@ -58,7 +62,7 @@ class LocalLLM:
         return order or [text_fmt]
 
     def json_chat(self, system, user, schema=None, name="output", temperature=0.0,
-                  retries=2, max_tokens=None):
+                  retries=1, max_tokens=None):
         """Call the model and parse JSON leniently. Raises LLMError on failure (never returns junk)."""
         import openai
         last = None
@@ -76,6 +80,8 @@ class LocalLLM:
                         raise LLMError("response hit max_tokens before finishing; raise LLM_MAX_TOKENS "
                                        "or lower LLM_BATCH_SIZE")
                     return parse_json(choice.message.content)
+                except LLMError:
+                    raise
                 except (openai.AuthenticationError, openai.PermissionDeniedError) as e:
                     raise LLMError(f"LLM auth failed, check LLM_API_KEY and LLM_BASE_URL: {e}") from e
                 except openai.BadRequestError as e:  # endpoint doesn't support this response_format
@@ -83,5 +89,6 @@ class LocalLLM:
                     last = e
                 except Exception as e:  # noqa: BLE001 - bad JSON, truncation, rate limit, transient error
                     last = e
-            time.sleep(2 ** attempt)
+            if attempt < retries and self.backoff_base > 0:
+                time.sleep(self.backoff_base * (attempt + 1))
         raise LLMError(f"LLM call failed: {last}")

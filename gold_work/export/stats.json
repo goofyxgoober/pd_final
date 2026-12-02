@@ -379,6 +379,11 @@
   479.5,
   1188.8
  ],
+ "full_text_len_p50_p90_p99": [
+  115.0,
+  487.0,
+  1200.45
+ ],
  "embeddings_by_model": [
   {
    "model": "BAAI/bge-small-en-v1.5",

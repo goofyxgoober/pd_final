@@ -1,0 +1,2 @@
+change,ndcg10,mrr,recall10,recall50,delta,ci_lo,ci_hi
+BASELINE,0.7371,0.8998,0.7025,0.9082,,,

@@ -1,0 +1,396 @@
+{
+ "searchable_total": 6356,
+ "by_game": [
+  {
+   "game": "tom-clancy-s-rainbow-six-siege",
+   "n": 3742
+  },
+  {
+   "game": "apex-legends",
+   "n": 1554
+  },
+  {
+   "game": "dota-2",
+   "n": 951
+  },
+  {
+   "game": "counter-strike-2",
+   "n": 109
+  }
+ ],
+ "by_change_type": [
+  {
+   "change_type": "bug_fix",
+   "n": 1904
+  },
+  {
+   "change_type": "new_content",
+   "n": 1493
+  },
+  {
+   "change_type": "other",
+   "n": 1171
+  },
+  {
+   "change_type": "buff",
+   "n": 963
+  },
+  {
+   "change_type": "nerf",
+   "n": 825
+  }
+ ],
+ "seg_label_counts": [
+  {
+   "seg_label": "non_change",
+   "n": 34918
+  },
+  {
+   "seg_label": "change",
+   "n": 6356
+  }
+ ],
+ "top_items": [
+  {
+   "item": "Operators",
+   "n": 32
+  },
+  {
+   "item": "Reputation System",
+   "n": 20
+  },
+  {
+   "item": "Olympus",
+   "n": 18
+  },
+  {
+   "item": "maps",
+   "n": 17
+  },
+  {
+   "item": "matchmaking",
+   "n": 16
+  },
+  {
+   "item": "Status",
+   "n": 16
+  },
+  {
+   "item": "drone",
+   "n": 16
+  },
+  {
+   "item": "Battle Pass",
+   "n": 15
+  },
+  {
+   "item": "Defuser",
+   "n": 15
+  },
+  {
+   "item": "weapons",
+   "n": 15
+  },
+  {
+   "item": "Operator",
+   "n": 14
+  },
+  {
+   "item": "P2020",
+   "n": 13
+  },
+  {
+   "item": "Rainbow Six Siege",
+   "n": 13
+  },
+  {
+   "item": "Ultimate",
+   "n": 13
+  },
+  {
+   "item": "MMR",
+   "n": 13
+  },
+  {
+   "item": "defuser",
+   "n": 12
+  },
+  {
+   "item": "Dokkaebi",
+   "n": 12
+  },
+  {
+   "item": "drones",
+   "n": 12
+  },
+  {
+   "item": "map",
+   "n": 11
+  },
+  {
+   "item": "Revenant",
+   "n": 11
+  },
+  {
+   "item": "Warden",
+   "n": 11
+  },
+  {
+   "item": "30-30 Repeater",
+   "n": 11
+  },
+  {
+   "item": "Yokai drone",
+   "n": 11
+  },
+  {
+   "item": "Tactical",
+   "n": 11
+  },
+  {
+   "item": "World\u2019s Edge",
+   "n": 11
+  },
+  {
+   "item": "ACS12",
+   "n": 10
+  },
+  {
+   "item": "Ranked",
+   "n": 10
+  },
+  {
+   "item": "Shumikha Launcher",
+   "n": 10
+  },
+  {
+   "item": "Finka",
+   "n": 10
+  },
+  {
+   "item": "Defenders",
+   "n": 10
+  },
+  {
+   "item": "gadgets",
+   "n": 10
+  },
+  {
+   "item": "Blackbeard",
+   "n": 9
+  },
+  {
+   "item": "Drone",
+   "n": 9
+  },
+  {
+   "item": "Clash",
+   "n": 9
+  },
+  {
+   "item": "operators",
+   "n": 9
+  },
+  {
+   "item": "Base",
+   "n": 9
+  },
+  {
+   "item": "Designer\u2019s Notes",
+   "n": 9
+  },
+  {
+   "item": "Horus Lance",
+   "n": 9
+  },
+  {
+   "item": "Horus Lance Launcher",
+   "n": 9
+  },
+  {
+   "item": "Damage",
+   "n": 9
+  }
+ ],
+ "top_stats": [
+  {
+   "stat": "damage",
+   "n": 201
+  },
+  {
+   "stat": "cooldown",
+   "n": 100
+  },
+  {
+   "stat": "recoil",
+   "n": 60
+  },
+  {
+   "stat": "duration",
+   "n": 59
+  },
+  {
+   "stat": "price",
+   "n": 48
+  },
+  {
+   "stat": "size",
+   "n": 18
+  },
+  {
+   "stat": "time",
+   "n": 16
+  },
+  {
+   "stat": "maximum sight",
+   "n": 15
+  },
+  {
+   "stat": "health",
+   "n": 15
+  },
+  {
+   "stat": "speed",
+   "n": 14
+  },
+  {
+   "stat": "base damage",
+   "n": 13
+  },
+  {
+   "stat": "movement speed",
+   "n": 12
+  },
+  {
+   "stat": "radius",
+   "n": 12
+  },
+  {
+   "stat": "fall-off",
+   "n": 11
+  },
+  {
+   "stat": "magazine size",
+   "n": 11
+  },
+  {
+   "stat": "stun duration",
+   "n": 11
+  },
+  {
+   "stat": "sights",
+   "n": 10
+  },
+  {
+   "stat": "Cooldown",
+   "n": 10
+  },
+  {
+   "stat": "SFX",
+   "n": 10
+  },
+  {
+   "stat": "magazine capacity",
+   "n": 10
+  },
+  {
+   "stat": "charges",
+   "n": 9
+  },
+  {
+   "stat": "Win Delta",
+   "n": 9
+  },
+  {
+   "stat": "HP",
+   "n": 9
+  },
+  {
+   "stat": "ADS speed",
+   "n": 9
+  },
+  {
+   "stat": "number",
+   "n": 9
+  },
+  {
+   "stat": "range",
+   "n": 9
+  },
+  {
+   "stat": "ADS time",
+   "n": 8
+  },
+  {
+   "stat": "rate of fire",
+   "n": 8
+  },
+  {
+   "stat": "shrink speed",
+   "n": 8
+  },
+  {
+   "stat": "damage reduction",
+   "n": 8
+  },
+  {
+   "stat": "strength",
+   "n": 8
+  },
+  {
+   "stat": "volume",
+   "n": 8
+  },
+  {
+   "stat": "area of effect",
+   "n": 8
+  },
+  {
+   "stat": "Damage",
+   "n": 7
+  },
+  {
+   "stat": "spread",
+   "n": 6
+  },
+  {
+   "stat": "zoom level",
+   "n": 6
+  },
+  {
+   "stat": "headshot multiplier",
+   "n": 6
+  },
+  {
+   "stat": "activation time",
+   "n": 6
+  },
+  {
+   "stat": "mana cost",
+   "n": 5
+  },
+  {
+   "stat": "deployment time",
+   "n": 5
+  }
+ ],
+ "text_len_p50_p90_p99": [
+  108.0,
+  479.5,
+  1188.8
+ ],
+ "embeddings_by_model": [
+  {
+   "model": "BAAI/bge-small-en-v1.5",
+   "n": 6356
+  }
+ ],
+ "env": {
+  "EMBED_MODEL": "BAAI/bge-small-en-v1.5",
+  "SEG_LOW": "0.35",
+  "SEG_HIGH": "0.65",
+  "CASCADE_LLM": "0",
+  "LLM_MODEL": "gpt-4o-mini",
+  "LLM_BATCH_SIZE": "8"
+ }
+}

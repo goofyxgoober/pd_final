@@ -1,0 +1,73 @@
+{"qid": "q001", "query": "AUG A3 damage", "qtype": "exact"}
+{"qid": "q002", "query": "Twitch Shock Drone ammo", "qtype": "exact"}
+{"qid": "q003", "query": "P2020 damage", "qtype": "exact", "filters": {"game": "apex-legends"}}
+{"qid": "q004", "query": "Horus Lance Launcher", "qtype": "exact"}
+{"qid": "q005", "query": "Wattson Interception Pylon cooldown", "qtype": "exact"}
+{"qid": "q006", "query": "30-30 Repeater damage", "qtype": "exact"}
+{"qid": "q007", "query": "Peacekeeper rechamber time", "qtype": "exact"}
+{"qid": "q008", "query": "Crabby movement speed", "qtype": "exact"}
+{"qid": "q009", "query": "Grim Decay duration", "qtype": "exact"}
+{"qid": "q010", "query": "Tidebringer damage", "qtype": "exact"}
+{"qid": "q011", "query": "Falcon Rush attack rate", "qtype": "exact"}
+{"qid": "q012", "query": "M4A4 price", "qtype": "exact"}
+{"qid": "q013", "query": "radarvispow", "qtype": "exact"}
+{"qid": "q014", "query": "Zeus kill reward", "qtype": "exact"}
+{"qid": "q015", "query": "CZ75-Auto", "qtype": "exact"}
+{"qid": "q016", "query": "Yokai drone", "qtype": "exact"}
+{"qid": "q017", "query": "Ying pellets detonation time", "qtype": "exact"}
+{"qid": "q018", "query": "Rampart Amped Wall health", "qtype": "exact"}
+{"qid": "q019", "query": "Fuse ultimate", "qtype": "exact"}
+{"qid": "q020", "query": "Tachanka fire duration", "qtype": "exact"}
+{"qid": "q021", "query": "reduced from 3.0s to 2.0s", "qtype": "numeric"}
+{"qid": "q022", "query": "cast range from 150 to 175", "qtype": "numeric"}
+{"qid": "q023", "query": "125 -> 75", "qtype": "numeric"}
+{"qid": "q024", "query": "movement speed 375 to 400", "qtype": "numeric"}
+{"qid": "q025", "query": "damage increased to 33 from 27", "qtype": "numeric"}
+{"qid": "q026", "query": "ally regen 90 to 80", "qtype": "numeric"}
+{"qid": "q027", "query": "$3100 to $3000", "qtype": "numeric"}
+{"qid": "q028", "query": "cooldown from 22 seconds to 28 seconds", "qtype": "numeric"}
+{"qid": "q029", "query": "reduced by 50%", "qtype": "numeric"}
+{"qid": "q030", "query": "Gameplay Update 7.31c", "qtype": "numeric"}
+{"qid": "q031", "query": "Y10S4", "qtype": "numeric"}
+{"qid": "q032", "query": "Y9S3.3 patch", "qtype": "numeric"}
+{"qid": "q033", "query": "cd nerf", "qtype": "abbrev"}
+{"qid": "q034", "query": "ADS speed buff", "qtype": "abbrev"}
+{"qid": "q035", "query": "ms increased", "qtype": "abbrev"}
+{"qid": "q036", "query": "hp increased", "qtype": "abbrev"}
+{"qid": "q037", "query": "ult cooldown", "qtype": "abbrev"}
+{"qid": "q038", "query": "mag size reduced", "qtype": "abbrev"}
+{"qid": "q039", "query": "RoF changes", "qtype": "abbrev"}
+{"qid": "q040", "query": "dmg falloff", "qtype": "abbrev"}
+{"qid": "q041", "query": "weapon easier to control while shooting", "qtype": "paraphrase"}
+{"qid": "q042", "query": "ability takes longer before it can be used again", "qtype": "paraphrase"}
+{"qid": "q043", "query": "gun now hits harder than before", "qtype": "paraphrase"}
+{"qid": "q044", "query": "something got cheaper to buy", "qtype": "paraphrase"}
+{"qid": "q045", "query": "hero ability can now reach further", "qtype": "paraphrase"}
+{"qid": "q046", "query": "players could pass through walls using an exploit", "qtype": "paraphrase"}
+{"qid": "q047", "query": "missing sound effects were restored", "qtype": "paraphrase"}
+{"qid": "q048", "query": "game crash caused by a legend ultimate fixed", "qtype": "paraphrase"}
+{"qid": "q049", "query": "ranked ladder duration extended", "qtype": "paraphrase"}
+{"qid": "q050", "query": "smurf accounts will be punished", "qtype": "paraphrase"}
+{"qid": "q051", "query": "shotgun nerfs", "qtype": "semantic"}
+{"qid": "q052", "query": "weakened defender gadgets", "qtype": "semantic"}
+{"qid": "q053", "query": "changes that make attackers' drones less useful", "qtype": "semantic"}
+{"qid": "q054", "query": "ring shrink timing changes", "qtype": "semantic"}
+{"qid": "q055", "query": "matchmaking and queue improvements", "qtype": "semantic"}
+{"qid": "q056", "query": "new cosmetic collection added", "qtype": "semantic"}
+{"qid": "q057", "query": "in-game economy and kill reward changes", "qtype": "semantic"}
+{"qid": "q058", "query": "recoil", "qtype": "broad"}
+{"qid": "q059", "query": "cooldown", "qtype": "broad"}
+{"qid": "q060", "query": "audio bug fixes", "qtype": "broad"}
+{"qid": "q061", "query": "map changes", "qtype": "broad"}
+{"qid": "q062", "query": "price", "qtype": "broad"}
+{"qid": "q063", "query": "recoil reduced", "qtype": "filtered", "filters": {"game": "tom-clancy-s-rainbow-six-siege", "type": "buff"}}
+{"qid": "q064", "query": "cooldown", "qtype": "filtered", "filters": {"game": "dota-2", "type": "nerf"}}
+{"qid": "q065", "query": "damage", "qtype": "filtered", "filters": {"game": "apex-legends", "type": "buff"}}
+{"qid": "q066", "query": "movement speed", "qtype": "filtered", "filters": {"game": "dota-2", "type": "buff"}}
+{"qid": "q067", "query": "sound", "qtype": "filtered", "filters": {"game": "counter-strike-2", "type": "bug_fix"}}
+{"qid": "q068", "query": "price", "qtype": "filtered", "filters": {"game": "counter-strike-2"}}
+{"qid": "q069", "query": "Revenant", "qtype": "filtered", "filters": {"game": "apex-legends"}}
+{"qid": "q070", "query": "Warden refill time", "qtype": "filtered", "filters": {"game": "tom-clancy-s-rainbow-six-siege"}}
+{"qid": "q071", "query": "magazine size", "qtype": "filtered", "filters": {"game": "tom-clancy-s-rainbow-six-siege", "type": "nerf"}}
+{"qid": "q072", "query": "new item added", "qtype": "filtered", "filters": {"game": "dota-2", "type": "new_content"}}
+{"qid": "q073", "query": "reward", "qtype": "filtered", "filters": {"game": "counter-strike-2", "type": "buff"}}

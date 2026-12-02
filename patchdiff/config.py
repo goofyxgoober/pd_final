@@ -34,7 +34,7 @@ EMBED_CACHE_DIR = str(_path("EMBED_CACHE_DIR", "models/embed_cache"))
 
 # Segment-classifier cascade
 SEG_LOW = float(os.getenv("SEG_LOW", "0.35"))
-SEG_HIGH = float(os.getenv("SEG_HIGH", "0.65"))
+SEG_HIGH = float(os.getenv("SEG_HIGH", "0.45"))
 CASCADE_LLM = os.getenv("CASCADE_LLM", "0") == "1"
 
 # Job limits

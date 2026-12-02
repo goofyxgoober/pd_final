@@ -2,7 +2,7 @@
 import numpy as np
 
 
-def smooth(segs, probs, section_weight=0.25, neighbor_weight=0.2):
+def smooth(segs, probs, section_weight=0, neighbor_weight=0):
     probs = np.asarray(probs, dtype=float)
     if len(probs) == 0:
         return probs

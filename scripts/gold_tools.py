@@ -8,9 +8,9 @@ WORKFLOW
   1. python scripts/gold_tools.py export
         -> gold_work/export/{stats.json, sample.jsonl, bullets.jsonl}      (send to Claude)
   2. Claude writes gold_work/queries.jsonl (queries only, NO labels). One JSON per line:
-        {"qid":"q001","query":"aug recoil nerf","qtype":"exact","filters":{"game":"730"}}
+        {"qid":"q001","query":"aug recoil nerf","qtype":"exact","filters":{"game":"counter-strike-2"}}
      qtype: exact | paraphrase | semantic | numeric | abbrev | broad | filtered
-     filters (optional): {"game": "<appid>", "type": "nerf|buff|fix|adjust|neutral"}
+     filters (optional): {"game": "<slug or appid>", "type": "buff|nerf|bug_fix|new_content|other"}
   3. python scripts/gold_tools.py pool
         -> gold_work/pool/pool_001.jsonl ...   (send to Claude; candidates are shuffled)
   4. Claude judges each candidate 0/1/2 -> gold_work/gold_set.jsonl:
@@ -19,10 +19,19 @@ WORKFLOW
   5. python scripts/gold_tools.py tune --split dev     # sweep tunables, pick settings
      python scripts/gold_tools.py tune --split test --no-sweep --base-json '{...chosen...}'
      python scripts/gold_tools.py ann-recall           # HNSW ef_search vs exact search
-     python scripts/gold_tools.py show "aug recoil" --game 730   # parity check vs live API
+     python scripts/gold_tools.py show "aug recoil" --game counter-strike-2   # parity check vs live API
 
-CAVEAT: BM25, tokenizer fallback, synonyms and RRF are re-implemented here so every
-parameter can be swept. Run `show` and compare with the live endpoint before trusting numbers.
+PARITY WITH PRODUCTION (patchdiff/search/*.py, as of the files reviewed)
+  - BM25 indexes full_text only; k1=1.5, b=0.75; query tokens are NOT deduplicated.
+  - Synonyms: lowercase whitespace-split words of the raw query, matched exactly against the
+    six-entry EXPANSIONS table, appended to the raw query string (no dedupe), then tokenized.
+  - Dense gets the raw query via query_embed (if the fastembed model has it), no extra prefix.
+  - Each retriever returns a pool of 50; RRF k=60, weights (1, 1); filters applied BEFORE retrieval.
+  - Small known differences: score ties break toward lower index here (production: higher index),
+    and record order here is ORDER BY record_id (production: unordered query).
+
+CAVEAT: BM25 and RRF are re-implemented here so every parameter can be swept. Run `show`
+and compare with the live endpoint before trusting numbers.
 """
 from __future__ import annotations
 
@@ -52,16 +61,24 @@ except Exception:
     pass
 
 SEARCHABLE = "extracted = true AND seg_label = 'change'"
-FIELDS = "record_id, game, section, parent, text, item, stat, change_type, old_value, new_value"
+FIELDS = "record_id, appid, game, section, parent, text, full_text, item, stat, change_type, old_value, new_value"
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
-# Replace with the real table from patchdiff/search/service.py
-SYNONYMS = {"cd": ["cooldown"], "nerf": ["reduced", "decreased"]}
+# Copied from patchdiff/search/service.py (EXPANSIONS)
+SYNONYMS = {
+    "nerf": ["reduced", "decreased", "lowered"],
+    "buff": ["increased", "improved", "raised"],
+    "cd": ["cooldown"],
+    "dmg": ["damage"],
+    "hp": ["health"],
+    "ms": ["movement", "speed"],
+}
 
-DEFAULT = dict(mode="hybrid", fields="text,item,stat", synonyms=True, k1=1.5, b=0.75,
+DEFAULT = dict(mode="hybrid", fields="full_text", synonyms=True, k1=1.5, b=0.75,
                prefix=False, rrf_k=60, w_bm25=1.0, w_dense=1.0, depth=50, filter_mode="pre")
+# filter_mode is not swept: production always pre-filters.
 GRIDS = {
     "mode": ["bm25", "dense", "hybrid"],
-    "fields": ["text", "text,item,stat", "text,item,stat,section,parent"],
+    "fields": ["full_text", "text", "full_text,item,stat", "full_text,item,stat,section,parent"],
     "synonyms": [False, True],
     "k1": [0.6, 0.9, 1.2, 1.5, 1.8, 2.2],
     "b": [0.0, 0.25, 0.5, 0.75, 1.0],
@@ -69,9 +86,14 @@ GRIDS = {
     "rrf_k": [5, 10, 20, 40, 60, 100],
     "w_dense": [0.5, 0.75, 1.0, 1.5, 2.0],
     "depth": [10, 20, 50, 100, 200],
-    "filter_mode": ["pre", "post"],
 }
 METRICS = ["ndcg10", "mrr", "recall10", "recall50"]
+
+
+def expand(query: str) -> str:
+    """Mirror of service.expand: append synonyms of whitespace-split lowercase words, no dedupe."""
+    extra = [s for w in query.lower().split() for s in SYNONYMS.get(w, [])]
+    return " ".join([query, *extra])
 
 
 # ----------------------------------------------------------------------------- io / db
@@ -84,6 +106,15 @@ def write_jsonl(p, rows):
     with open(p, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
+
+
+def to_arr(v):
+    """Convert whatever the driver returns for a vector column into a float32 numpy array."""
+    if hasattr(v, "to_numpy"):
+        return np.asarray(v.to_numpy(), dtype=np.float32)
+    if isinstance(v, str):
+        return np.array([float(x) for x in v.strip("[]").split(",")], dtype=np.float32)
+    return np.asarray(v, dtype=np.float32)
 
 
 def connect():
@@ -123,6 +154,7 @@ def cmd_export(a):
         "top_items": q(f"SELECT item, count(*) n FROM records WHERE {SEARCHABLE} AND item <> '' GROUP BY 1 ORDER BY n DESC LIMIT 40"),
         "top_stats": q(f"SELECT stat, count(*) n FROM records WHERE {SEARCHABLE} AND stat <> '' GROUP BY 1 ORDER BY n DESC LIMIT 40"),
         "text_len_p50_p90_p99": q(f"SELECT percentile_cont(array[0.5,0.9,0.99]) WITHIN GROUP (ORDER BY length(text)) p FROM records WHERE {SEARCHABLE}")[0]["p"],
+        "full_text_len_p50_p90_p99": q(f"SELECT percentile_cont(array[0.5,0.9,0.99]) WITHIN GROUP (ORDER BY length(full_text)) p FROM records WHERE {SEARCHABLE}")[0]["p"],
         "embeddings_by_model": q("SELECT model, count(*) n FROM embeddings GROUP BY 1"),
         "env": {k: os.environ.get(k) for k in ["EMBED_MODEL", "SEG_LOW", "SEG_HIGH", "CASCADE_LLM", "LLM_MODEL", "LLM_BATCH_SIZE"]},
     }
@@ -158,6 +190,7 @@ class Corpus:
         self.n = len(self.ids)
         self.pos = {rid: i for i, rid in enumerate(self.ids)}
         self.game = np.array([str(r["game"]) for r in self.rows])
+        self.appid = np.array([str(r["appid"] or "") for r in self.rows])
         self.ctype = np.array([str(r["change_type"] or "") for r in self.rows])
         self.model = pick_model(conn)
         emb = conn.execute(
@@ -165,22 +198,24 @@ class Corpus:
             "WHERE e.model = %s AND r.extracted = true AND r.seg_label = 'change'", (self.model,)).fetchall()
         if not emb:
             sys.exit("no embeddings for searchable records")
-        self.M = np.zeros((self.n, len(emb[0]["vec"])), np.float32)
+        self.M = np.zeros((self.n, len(to_arr(emb[0]["vec"]))), np.float32)
         self.have = np.zeros(self.n, bool)
         for r in emb:
             i = self.pos.get(r["record_id"])
             if i is not None:
-                self.M[i] = r["vec"]
+                self.M[i] = to_arr(r["vec"])
                 self.have[i] = True
         if not self.have.all():
             print(f"[warn] {int((~self.have).sum())} searchable records lack embeddings", file=sys.stderr)
 
     def mask(self, f):
+        """Same semantics as service._matches: game matches slug OR appid; type is exact."""
         if not f:
             return None
         m = np.ones(self.n, bool)
         if f.get("game"):
-            m &= self.game == str(f["game"])
+            g = str(f["game"])
+            m &= (self.game == g) | (self.appid == g)
         if f.get("type"):
             m &= self.ctype == f["type"]
         return m
@@ -193,7 +228,7 @@ def load_tokenizer():
         tokenize("test 7.36a 10%")
         return tokenize, "patchdiff.preprocess.tokenize"
     except Exception as e:  # noqa: BLE001
-        print(f"[warn] using fallback tokenizer ({e})", file=sys.stderr)
+        print(f"[warn] using fallback tokenizer ({e}); results will NOT match production", file=sys.stderr)
         rx = re.compile(r"[a-z0-9]+(?:\.[a-z0-9]+)*%?")
         return (lambda s: rx.findall(s.lower())), "fallback regex"
 
@@ -207,7 +242,9 @@ def load_embedder():
     m = TextEmbedding(model_name=name, cache_dir=str(cache))
 
     def embed(text):
-        v = np.array(next(iter(m.embed([text]))), dtype=np.float32)
+        # Production calls query_embed when the model has it, else embed.
+        gen = m.query_embed([text]) if hasattr(m, "query_embed") else m.embed([text])
+        v = np.array(next(iter(gen)), dtype=np.float32)
         return v / (np.linalg.norm(v) or 1.0)
 
     return embed, name
@@ -228,8 +265,9 @@ class BM25:
         self.post = {t: (np.array([d for d, _ in v]), np.array([c for _, c in v], float)) for t, v in post.items()}
 
     def score(self, qtoks, k1, b):
+        # Query tokens are NOT deduplicated (matches production BM25.score).
         s = np.zeros(self.n)
-        for t in set(qtoks):
+        for t in qtoks:
             if t not in self.post:
                 continue
             d, f = self.post[t]
@@ -271,9 +309,7 @@ class Engine:
         mask = self.c.mask(filters)
         lists = []
         if cfg["mode"] in ("bm25", "hybrid"):
-            toks = self.tok(q)
-            if cfg["synonyms"]:
-                toks = toks + [x for t in toks for x in SYNONYMS.get(t, [])]
+            toks = self.tok(expand(q) if cfg["synonyms"] else q)
             sc = self.bm25(cfg["fields"]).score(toks, cfg["k1"], cfg["b"])
             lists.append((cfg["w_bm25"], rank(sc, mask, cfg["depth"], cfg["filter_mode"], True)))
         if cfg["mode"] in ("dense", "hybrid"):
@@ -457,7 +493,8 @@ def cmd_ann(a):
             rec.append(len(set(ids) & set(ex)) / max(1, len(ex)))
             ms.append(t)
         print(f"| {ef} | {np.mean(rec):.3f} | {np.mean(ms):.1f} |")
-    print("\nUnfiltered ANN only. Filtered queries (game/type) can return fewer than k rows with HNSW; test that separately.")
+    print("\nUnfiltered ANN only. NOTE: production search does NOT use this path (it uses the in-memory matrix), "
+          "so this measures the pgvector index, not the deployed retrieval.")
 
 
 # ----------------------------------------------------------------------------- show

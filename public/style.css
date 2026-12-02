@@ -447,3 +447,22 @@ mark {
 .tally .other { color: var(--other); }
 
 .nowrap { white-space: nowrap; }
+
+.masthead-nav {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+}
+.nav-link {
+  font: 700 17px/1 var(--display);
+  letter-spacing: 0.2px;
+  text-decoration: none;
+  color: var(--soft);
+  padding-bottom: 3px;
+  border-bottom: 2px solid transparent;
+}
+.nav-link:hover { color: var(--ink); }
+.nav-link[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--rule-strong);
+}

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PatchDiff - Classifier &amp; Search Evaluation</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/evals.css">
+</head>
+<body>
+  <header class="masthead">
+    <a href="/" class="wordmark">patchdiff</a>
+    <nav class="masthead-nav" aria-label="Primary">
+      <a href="/" class="nav-link">Search</a>
+      <a href="/evals" class="nav-link" aria-current="page">Evals</a>
+    </nav>
+  </header>
+
+  <main class="evals-shell">
+    <div class="tabs" role="tablist" aria-label="Evaluation sections">
+      <button type="button" role="tab" id="t-seg" aria-controls="seg" aria-selected="true" data-tab="seg">Segment classifier</button>
+      <button type="button" role="tab" id="t-search" aria-controls="search" aria-selected="false" data-tab="search">Search and evaluation</button>
+    </div>
+
+    <div class="panel" id="seg" role="tabpanel" aria-labelledby="t-seg">
+      <header class="evals-hero">
+        <h1>What gets into the index</h1>
+        <p class="lede">Most bullets in a patch post aren't changes. A small classifier decides which ones move on to extraction and search.</p>
+      </header>
+
+      <div class="evals-sections">
+        <section class="eval-card">
+          <h2>How a bullet is judged</h2>
+          <div class="flow">
+            <div class="step"><b>Bullet</b>One line split out of a Steam post</div>
+            <div class="arr" aria-hidden="true">→</div>
+            <div class="step"><b>20 structural signals</b>Numbers, from-X-to-Y, change verbs, headers, links</div>
+            <div class="arr" aria-hidden="true">→</div>
+            <div class="step"><b>384-dim embedding</b>What the line means, via bge-small</div>
+            <div class="arr" aria-hidden="true">→</div>
+            <div class="step"><b>Logistic regression</b>Plain NumPy, no LLM call at ingest</div>
+          </div>
+          <div class="feats" aria-label="example signals">
+            <code>has_numeric</code>
+            <code>has_from_to</code>
+            <code>change_verbs</code>
+            <code>is_header</code>
+            <code>has_url</code>
+          </div>
+          <div class="ex">
+            <div class="row y"><span class="t">Reduced sentry ward cost from 75 to 50</span><em>keep: change</em></div>
+            <div class="row y"><span class="t">Fixed a crash when opening the buy menu</span><em>keep: change</em></div>
+            <div class="row n"><span class="t">Thanks for playing, see you at the finals!</span><em>drop: not a change</em></div>
+            <div class="row n"><span class="t">New hoodie now available in the store</span><em>drop: not a change</em></div>
+          </div>
+          <p class="note">Examples are illustrative. The student learned from 2,990 bullets labeled by a teacher LLM (1,703 change, 1,287 not).</p>
+        </section>
+
+        <section class="eval-card">
+          <h2>How well it works</h2>
+          <p class="sub">Scored on 103 bullets we labeled by hand (61 changes, 42 not). Click a threshold row, or switch the smoothing setting.</p>
+          <div class="ctl" role="group" aria-label="smoothing">
+            <label>Neighbor smoothing</label>
+            <button type="button" data-s="0" aria-pressed="true">Off (used)</button>
+            <button type="button" data-s="1" aria-pressed="false">Light</button>
+            <button type="button" data-s="2" aria-pressed="false">Heavy</button>
+          </div>
+          <div class="grid2">
+            <div>
+              <div class="kpis">
+                <div class="kpi"><div class="big" id="p">–</div><small>precision</small></div>
+                <div class="kpi"><div class="big" id="r">–</div><small>recall</small></div>
+                <div class="kpi"><div class="big" id="f">–</div><small>F1</small></div>
+              </div>
+              <div class="cm" role="table" aria-label="confusion matrix">
+                <span></span><span class="h">Predicted change</span><span class="h">Predicted not</span>
+                <span class="h">Real change</span>
+                <div class="cell good"><span class="big" id="tp">–</span>caught</div>
+                <div class="cell bad"><span class="big" id="fn">–</span>missed</div>
+                <span class="h">Not a change</span>
+                <div class="cell bad"><span class="big" id="fp">–</span>false alarm</div>
+                <div class="cell good"><span class="big" id="tn">–</span>dropped</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="board eval-table">
+                <thead><tr><th>Threshold</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+                <tbody id="sweep"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="panel" id="search" role="tabpanel" aria-labelledby="t-search" hidden>
+      <header class="evals-hero">
+        <h1>How search finds the change</h1>
+        <p class="lede">Players type "nerf" or "cd". Patch notes say "reduced" or "cooldown". Search has to bridge that gap.</p>
+      </header>
+
+      <div class="evals-sections">
+        <section class="eval-card">
+          <h2>How a query is answered</h2>
+          <div class="flow">
+            <div class="step"><b>Expand</b>Gaming synonyms: nerf also searches reduced, decreased</div>
+            <div class="arr" aria-hidden="true">→</div>
+            <div class="step"><b>BM25</b>Exact word match, k1 = 1.5, b = 0.75</div>
+            <div class="arr" aria-hidden="true">→</div>
+            <div class="step"><b>Dense</b>bge-small embedding finds similar meaning, even with different words</div>
+            <div class="arr" aria-hidden="true">→</div>
+            <div class="step"><b>Fuse</b>Reciprocal Rank Fusion, k = 60, then game and type filters</div>
+          </div>
+          <p class="formula">Each result earns <code>1 / (60 + rank)</code> from every list it appears in.</p>
+        </section>
+
+        <section class="eval-card">
+          <h2>How we measured it</h2>
+          <p class="sub">60 graded queries over the 6,356-record corpus. Dev (41 queries) was for tuning. Test (19 queries) was held out.</p>
+          <div class="ctl" role="group" aria-label="split">
+            <label>Split</label>
+            <button type="button" data-sp="dev" aria-pressed="true">Dev (41)</button>
+            <button type="button" data-sp="test" aria-pressed="false">Held-out test (19)</button>
+          </div>
+          <div class="kpis kpis-4">
+            <div class="kpi"><div class="big" id="k0"></div><small>nDCG@10</small></div>
+            <div class="kpi"><div class="big" id="k1"></div><small>MRR</small></div>
+            <div class="kpi"><div class="big" id="k2"></div><small>Recall@10</small></div>
+            <div class="kpi"><div class="big" id="k3"></div><small>Recall@50</small></div>
+          </div>
+          <h3 class="subhead">Hybrid vs. each half (dev nDCG@10)</h3>
+          <div class="table-wrap">
+            <table class="board eval-table">
+              <thead><tr><th>Mode</th><th>nDCG@10</th><th>Change</th></tr></thead>
+              <tbody>
+                <tr class="hl"><td>Hybrid</td><td>.763</td><td>baseline</td></tr>
+                <tr><td>BM25 only</td><td>.673</td><td>−.090</td></tr>
+                <tr><td>Dense only</td><td>.667</td><td>−.096</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="eval-card">
+          <h2>Which half is better at what</h2>
+          <p class="sub">nDCG@10 by query type. Groups are small (1 to 14 queries), so read these as tendencies.</p>
+          <div class="legend">
+            <span><i class="swatch swatch-bm25"></i>BM25</span>
+            <span><i class="swatch swatch-dense"></i>Dense</span>
+            <span><i class="swatch swatch-hybrid"></i>Hybrid</span>
+          </div>
+          <div class="qt" id="qt"></div>
+        </section>
+
+        <section class="eval-card">
+          <h2>Every tuning run (dev)</h2>
+          <div class="ctl" id="fam" role="group" aria-label="setting family">
+            <label>Setting</label>
+          </div>
+          <div class="scroll">
+            <table class="board eval-table">
+              <thead><tr><th>Run</th><th>nDCG@10</th><th>Change</th></tr></thead>
+              <tbody id="abl"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="eval-card">
+          <h2>Vector index speed vs. accuracy</h2>
+          <div id="hn" class="table-wrap"></div>
+        </section>
+
+        <section class="eval-card">
+          <h2>Caveats</h2>
+          <ul class="plain">
+            <li>19 test queries is small, and the dev-to-test drop (.763 to .737) is within what we'd expect from noise at this size.</li>
+            <li>Per-type groups have as few as one query.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/evals.js"></script>
+</body>
+</html>

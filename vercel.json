@@ -1,5 +1,11 @@
 {
   "framework": null,
+  "rewrites": [
+    {
+      "source": "/evals",
+      "destination": "/evals.html"
+    }
+  ],
   "functions": {
     "api/search.py": {
       "maxDuration": 15,

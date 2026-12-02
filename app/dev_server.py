@@ -52,6 +52,10 @@ def create_app(dsn=None):
     def index():
         return send_from_directory(str(public_dir), "index.html")
 
+    @app.get("/evals")
+    def evals():
+        return send_from_directory(str(public_dir), "evals.html")
+
     @app.get("/static/<path:filename>")
     def dev_static(filename):
         return send_from_directory(str(app_static_dir), filename)

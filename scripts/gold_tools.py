@@ -6,14 +6,14 @@ Put in scripts/. Needs DATABASE_URL (a read-only role is fine; this only SELECTs
 
 WORKFLOW
   1. python scripts/gold_tools.py export
-        -> gold_work/export/{stats.json, sample.jsonl, bullets.jsonl}      (send to Claude)
-  2. Claude writes gold_work/queries.jsonl (queries only, NO labels). One JSON per line:
+        -> gold_work/export/{stats.json, sample.jsonl, bullets.jsonl}  
+  2. we write gold_work/queries.jsonl (queries only, NO labels). One JSON per line:
         {"qid":"q001","query":"aug recoil nerf","qtype":"exact","filters":{"game":"counter-strike-2"}}
      qtype: exact | paraphrase | semantic | numeric | abbrev | broad | filtered
      filters (optional): {"game": "<slug or appid>", "type": "buff|nerf|bug_fix|new_content|other"}
   3. python scripts/gold_tools.py pool
-        -> gold_work/pool/pool_001.jsonl ...   (send to Claude; candidates are shuffled)
-  4. Claude judges each candidate 0/1/2 -> gold_work/gold_set.jsonl:
+        -> gold_work/pool/pool_001.jsonl
+  4. we judge each candidate 0/1/2 -> gold_work/gold_set.jsonl:
         {"qid","query","qtype","filters","qrels":{"<record_id>":2,"<record_id>":1}}
         2 = directly answers the query, 1 = related but not what was asked, 0/absent = irrelevant
   5. python scripts/gold_tools.py tune --split dev     # sweep tunables, pick settings

@@ -1,0 +1,96 @@
+{
+  "component": "search",
+  "corpus_size": 6356,
+  "tokenizer": "patchdiff.preprocess.tokenize",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "baseline_config": {
+    "mode": "hybrid",
+    "fields": "full_text",
+    "synonyms": true,
+    "k1": 1.5,
+    "b": 0.75,
+    "prefix": false,
+    "rrf_k": 60,
+    "w_bm25": 1.0,
+    "w_dense": 1.0,
+    "depth": 50,
+    "filter_mode": "pre"
+  },
+  "retrieval_metrics": {
+    "dev": {
+      "n": 41,
+      "ndcg_at_10": 0.763,
+      "mrr": 0.918,
+      "recall_at_10": 0.683,
+      "recall_at_50": 0.947
+    },
+    "test": {
+      "n": 19,
+      "ndcg_at_10": 0.737,
+      "mrr": 0.9,
+      "recall_at_10": 0.703,
+      "recall_at_50": 0.908
+    }
+  },
+  "ndcg_at_10_by_query_type": {
+    "dev": {
+      "abbrev": { "n": 5, "bm25": 0.696, "dense": 0.46, "hybrid": 0.671 },
+      "broad": { "n": 3, "bm25": 0.602, "dense": 0.855, "hybrid": 0.924 },
+      "exact": { "n": 14, "bm25": 0.855, "dense": 0.839, "hybrid": 0.852 },
+      "numeric": { "n": 6, "bm25": 0.879, "dense": 0.632, "hybrid": 0.885 },
+      "paraphrase": { "n": 7, "bm25": 0.386, "dense": 0.554, "hybrid": 0.669 },
+      "semantic": { "n": 6, "bm25": 0.396, "dense": 0.51, "hybrid": 0.541 }
+    },
+    "test": {
+      "abbrev": { "n": 3, "bm25": 0.412, "dense": 0.424, "hybrid": 0.452 },
+      "exact": { "n": 6, "bm25": 0.763, "dense": 0.866, "hybrid": 0.809 },
+      "numeric": { "n": 6, "bm25": 0.927, "dense": 0.663, "hybrid": 0.895 },
+      "paraphrase": { "n": 3, "bm25": 0.452, "dense": 0.462, "hybrid": 0.495 },
+      "semantic": { "n": 1, "bm25": 0.936, "dense": 0.936, "hybrid": 0.936 }
+    }
+  },
+  "dev_ablations_ndcg_at_10": {
+    "mode_bm25": { "ndcg10": 0.673, "mrr": 0.844, "recall10": 0.611, "recall50": 0.789, "delta_ndcg10": -0.09, "ci_95": [-0.166, -0.019], "statistically_significant": true },
+    "mode_dense": { "ndcg10": 0.667, "mrr": 0.856, "recall10": 0.562, "recall50": 0.775, "delta_ndcg10": -0.096, "ci_95": [-0.169, -0.029], "statistically_significant": true },
+    "fields_text": { "ndcg10": 0.75, "mrr": 0.93, "recall10": 0.663, "recall50": 0.939, "delta_ndcg10": -0.013, "ci_95": [-0.036, 0.011], "statistically_significant": false },
+    "fields_full_text_item_stat": { "ndcg10": 0.724, "mrr": 0.907, "recall10": 0.644, "recall50": 0.946, "delta_ndcg10": -0.039, "ci_95": [-0.075, -0.011], "statistically_significant": true },
+    "fields_full_text_item_stat_section_parent": { "ndcg10": 0.739, "mrr": 0.907, "recall10": 0.653, "recall50": 0.94, "delta_ndcg10": -0.025, "ci_95": [-0.063, 0.013], "statistically_significant": false },
+    "synonyms_false": { "ndcg10": 0.742, "mrr": 0.873, "recall10": 0.663, "recall50": 0.909, "delta_ndcg10": -0.021, "ci_95": [-0.056, 0.002], "statistically_significant": false },
+    "k1_0.6": { "ndcg10": 0.759, "mrr": 0.904, "recall10": 0.691, "recall50": 0.947, "delta_ndcg10": -0.004, "ci_95": [-0.027, 0.014], "statistically_significant": false },
+    "k1_0.9": { "ndcg10": 0.763, "mrr": 0.917, "recall10": 0.687, "recall50": 0.949, "delta_ndcg10": -0.001, "ci_95": [-0.014, 0.011], "statistically_significant": false },
+    "k1_1.2": { "ndcg10": 0.763, "mrr": 0.918, "recall10": 0.687, "recall50": 0.949, "delta_ndcg10": 0.0, "ci_95": [-0.007, 0.007], "statistically_significant": false },
+    "k1_1.8": { "ndcg10": 0.756, "mrr": 0.918, "recall10": 0.668, "recall50": 0.947, "delta_ndcg10": -0.007, "ci_95": [-0.017, 0.001], "statistically_significant": false },
+    "k1_2.2": { "ndcg10": 0.758, "mrr": 0.92, "recall10": 0.669, "recall50": 0.947, "delta_ndcg10": -0.006, "ci_95": [-0.013, 0.0], "statistically_significant": true },
+    "b_0.0": { "ndcg10": 0.697, "mrr": 0.884, "recall10": 0.638, "recall50": 0.933, "delta_ndcg10": -0.067, "ci_95": [-0.113, -0.019], "statistically_significant": true },
+    "b_0.25": { "ndcg10": 0.739, "mrr": 0.888, "recall10": 0.674, "recall50": 0.946, "delta_ndcg10": -0.025, "ci_95": [-0.056, 0.007], "statistically_significant": false },
+    "b_0.5": { "ndcg10": 0.761, "mrr": 0.9, "recall10": 0.697, "recall50": 0.944, "delta_ndcg10": -0.003, "ci_95": [-0.028, 0.02], "statistically_significant": false },
+    "b_1.0": { "ndcg10": 0.746, "mrr": 0.895, "recall10": 0.674, "recall50": 0.929, "delta_ndcg10": -0.018, "ci_95": [-0.03, -0.007], "statistically_significant": true },
+    "prefix_true": { "ndcg10": 0.753, "mrr": 0.899, "recall10": 0.674, "recall50": 0.945, "delta_ndcg10": -0.011, "ci_95": [-0.038, 0.011], "statistically_significant": false },
+    "rrf_k_5": { "ndcg10": 0.781, "mrr": 0.906, "recall10": 0.723, "recall50": 0.947, "delta_ndcg10": 0.017, "ci_95": [-0.017, 0.051], "statistically_significant": false },
+    "rrf_k_10": { "ndcg10": 0.778, "mrr": 0.906, "recall10": 0.706, "recall50": 0.947, "delta_ndcg10": 0.014, "ci_95": [-0.014, 0.041], "statistically_significant": false },
+    "rrf_k_20": { "ndcg10": 0.763, "mrr": 0.91, "recall10": 0.688, "recall50": 0.947, "delta_ndcg10": 0.0, "ci_95": [-0.024, 0.021], "statistically_significant": false },
+    "rrf_k_40": { "ndcg10": 0.765, "mrr": 0.918, "recall10": 0.685, "recall50": 0.947, "delta_ndcg10": 0.001, "ci_95": [0.0, 0.003], "statistically_significant": false },
+    "rrf_k_100": { "ndcg10": 0.761, "mrr": 0.918, "recall10": 0.682, "recall50": 0.947, "delta_ndcg10": -0.002, "ci_95": [-0.006, 0.0], "statistically_significant": false },
+    "w_dense_0.5": { "ndcg10": 0.735, "mrr": 0.891, "recall10": 0.651, "recall50": 0.799, "delta_ndcg10": -0.029, "ci_95": [-0.07, 0.008], "statistically_significant": false },
+    "w_dense_0.75": { "ndcg10": 0.744, "mrr": 0.911, "recall10": 0.649, "recall50": 0.924, "delta_ndcg10": -0.02, "ci_95": [-0.05, 0.011], "statistically_significant": false },
+    "w_dense_1.5": { "ndcg10": 0.745, "mrr": 0.898, "recall10": 0.655, "recall50": 0.95, "delta_ndcg10": -0.019, "ci_95": [-0.079, 0.028], "statistically_significant": false },
+    "w_dense_2.0": { "ndcg10": 0.738, "mrr": 0.897, "recall10": 0.652, "recall50": 0.775, "delta_ndcg10": -0.025, "ci_95": [-0.089, 0.026], "statistically_significant": false },
+    "depth_10": { "ndcg10": 0.751, "mrr": 0.892, "recall10": 0.684, "recall50": 0.838, "delta_ndcg10": -0.012, "ci_95": [-0.057, 0.027], "statistically_significant": false },
+    "depth_20": { "ndcg10": 0.757, "mrr": 0.893, "recall10": 0.693, "recall50": 0.925, "delta_ndcg10": -0.006, "ci_95": [-0.045, 0.031], "statistically_significant": false },
+    "depth_100": { "ndcg10": 0.743, "mrr": 0.916, "recall10": 0.653, "recall50": 0.942, "delta_ndcg10": -0.02, "ci_95": [-0.043, -0.003], "statistically_significant": true },
+    "depth_200": { "ndcg10": 0.75, "mrr": 0.916, "recall10": 0.667, "recall50": 0.917, "delta_ndcg10": -0.013, "ci_95": [-0.035, 0.003], "statistically_significant": false }
+  },
+  "pgvector_hnsw_ann_recall": [
+    { "ef_search": 10, "recall_at_10_vs_exact": 0.698, "mean_latency_ms": 70.7 },
+    { "ef_search": 20, "recall_at_10_vs_exact": 0.795, "mean_latency_ms": 51.4 },
+    { "ef_search": 40, "recall_at_10_vs_exact": 0.897, "mean_latency_ms": 55.5 },
+    { "ef_search": 80, "recall_at_10_vs_exact": 0.96, "mean_latency_ms": 50.3 },
+    { "ef_search": 160, "recall_at_10_vs_exact": 0.98, "mean_latency_ms": 53.3 },
+    { "ef_search": 320, "recall_at_10_vs_exact": 0.983, "mean_latency_ms": 52.1 }
+  ],
+  "notes": [
+    "No single-parameter change on dev beat baseline with statistical significance (all positive 95% bootstrap CIs included 0).",
+    "Hybrid outperformed standalone BM25 and dense modes overall; BM25 led exact/numeric/abbrev slices on dev (numeric on test), while dense/hybrid led broad/paraphrase/semantic slices on dev.",
+    "Round-trip latency to Postgres in the latest ANN run was ~50.3-70.7 ms; production search uses the in-memory matrix rather than this SQL ANN path."
+  ]
+}

@@ -157,11 +157,12 @@ patchdiff_v2/
 ├── api/                             # Vercel Serverless Function entrypoints
 │   ├── search.py                    # Serverless Python search adapter (BaseHTTPRequestHandler)
 │   ├── stats.py                     # List games with record counts (fast cold start, no ML dependencies)
-│   └── timeline.py                  # Item patch history and type breakdown (fast cold start, no ML dependencies)
+│   ├── timeline.py                  # Item patch history and type breakdown (fast cold start, no ML dependencies)
+│   └── record.py                    # Single-record patch notes lookup (fast cold start, no ML dependencies)
 │
 ├── public/                          # Static web frontend for Vercel deployment
 │   ├── index.html                   # Reconstructed v1 ledger layout search interface
-│   ├── app.js                       # Frontend controller (relative /api requests, timeline views, XSS safe)
+│   ├── app.js                       # Frontend controller (relative /api requests, timeline & patch-notes views, XSS safe)
 │   ├── style.css                    # Dark/light ledger styling with self-hosted font faces
 │   └── fonts/                       # Self-hosted Big Shoulders Display & Public Sans woff2 files
 │
@@ -238,13 +239,9 @@ patchdiff_v2/
 │   ├── blueprints.py                # Blueprint registration & connection pool manager
 │   ├── api_games.py                 # POST /api/games & GET /api/games endpoints
 │   ├── api_jobs.py                  # GET /api/jobs/<id> & GET /api/games/<appid>/job
-│   ├── dev_server.py                # Standalone Flask dev server with /api/search endpoint
-│   ├── templates/                   # Jinja2 HTML templates
-│   │   ├── _games_panel.html        # Reusable game-tracking sidebar component
-│   │   └── dev_index.html           # Dev UI with search box, filters, and game panel
-│   └── static/                      # Static web assets
-│       ├── jobs.js                  # Frontend game submission and job progress poller
-│       └── jobs.css                 # Minimal styling for progress bars and game list
+│   ├── dev_server.py                # Standalone Flask dev server (/api/search, /api/stats, /api/timeline, /api/record)
+│   └── templates/                   # Jinja2 HTML templates
+│       └── dev_index.html           # Minimal dev UI with search box and mode selector
 │
 ├── scripts/                         # Maintenance and automation scripts
 │   ├── fetch_model.py               # Pre-downloads FastEmbed ONNX model weights at build time
@@ -289,13 +286,13 @@ patchdiff_v2/
   Complete environment variable template covering Supabase connection strings (session pooler port 5432 vs. transaction pooler port 6543), connection pool sizes, search backend settings, OpenAI API configuration, and rate limits.
 
 - **`vercel.json` & `.vercelignore`**
-  Vercel project configuration configuring serverless Python functions (`api/search.py`, `api/stats.py`, `api/timeline.py`). `api/search.py` bundles `models/embed_cache/**` and search modules, while `api/stats.py` and `api/timeline.py` exclude embedding models to ensure minimal bundle size and instantaneous cold starts.
+  Vercel project configuration configuring serverless Python functions (`api/search.py`, `api/stats.py`, `api/timeline.py`, `api/record.py`). `api/search.py` bundles `models/embed_cache/**` and search modules, while `api/stats.py`, `api/timeline.py`, and `api/record.py` exclude embedding models to ensure minimal bundle size and instantaneous cold starts.
 
-- **`api/search.py`, `api/stats.py`, `api/timeline.py`**
-  Serverless Python functions for Vercel using `BaseHTTPRequestHandler`. `search.py` evaluates hybrid BM25 + dense vector ranking with thread safety across concurrent Fluid Compute executions. `stats.py` and `timeline.py` run lightweight parameterized SQL queries against `search_ro` with no ML dependencies. All 200 responses emit `Cache-Control: public, s-maxage=...` headers.
+- **`api/search.py`, `api/stats.py`, `api/timeline.py`, `api/record.py`**
+  Serverless Python functions for Vercel using `BaseHTTPRequestHandler`. `search.py` evaluates hybrid BM25 + dense vector ranking with thread safety across concurrent Fluid Compute executions. `stats.py`, `timeline.py`, and `record.py` run lightweight parameterized SQL queries against `search_ro` with no ML dependencies. All 200 responses emit `Cache-Control: public, s-maxage=...` headers.
 
 - **`public/` (`index.html`, `app.js`, `style.css`, `fonts/`)**
-  Static web frontend mirroring the v1 changelog ledger interface. Features self-hosted Big Shoulders Display and Public Sans fonts (`public/fonts/`), 2-column responsive layout, interactive filters (game, 4-digit years, change types), item timeline inspection, specimen preview, and safe DOM construction.
+  Static web frontend mirroring the v1 changelog ledger interface. Features self-hosted Big Shoulders Display and Public Sans fonts (`public/fonts/`), 2-column responsive layout, interactive filters (game, 4-digit years, change types), item timeline inspection, on-click patch-notes detail panel (fetching `/api/record` with linked post title, date/version, `full_text`, and highlighted change text), specimen preview, and safe DOM construction (`createElement` / `textContent`).
 
 > [!IMPORTANT]
 > **Do not rename the lowercase model folder `models/embed_cache/models--qdrant--bge-small-en-v1.5-onnx-q`**: FastEmbed resolves model weights via offline cache matching this exact lowercase path on Linux. Changing the casing causes cache misses and runtime download failures on read-only serverless filesystems.
@@ -484,10 +481,10 @@ patchdiff_v2/
   Endpoints for polling job status and progress (`GET /api/jobs/<job_id>`).
 
 - **`app/dev_server.py`**
-  Standalone Flask server providing a local UI and local `/api/search` endpoint for development and testing.
+  Standalone Flask server serving the static `public/` frontend and local `/api/search`, `/api/stats`, `/api/timeline`, and `/api/record` endpoints for development and testing.
 
-- **`app/templates/` & `app/static/`**
-  Local development web templates and static assets.
+- **`app/templates/`**
+  Local development web template (`dev_index.html`).
 
 ---
 
@@ -520,11 +517,10 @@ erDiagram
         text record_id PK
         text appid FK
         text game
-        text post_gid
-        text post_title
-        text post_url
-        date post_date
+        text gid
+        text url
         date date
+        text post_title
         text version
         int seg_idx
         text section
@@ -533,15 +529,16 @@ erDiagram
         text full_text
         text seg_label
         text item
+        text item_canon
         text stat
         text change_type
         text old_value
         text new_value
-        int validated
+        boolean validated
         text flags
-        text url
         boolean extracted
-        timestamptz created_at
+        text parent_record_id
+        int sub_idx
     }
 
     embeddings {
@@ -618,6 +615,81 @@ GET /api/search?q=recoil&mode=hybrid&k=10&game=730&type=nerf
   ]
 }
 ```
+
+**Cache Headers (200 OK only):**
+```
+Cache-Control: public, s-maxage=60, stale-while-revalidate=300
+```
+
+### 2. List Games: `GET /api/stats`
+Returns indexed games and their extracted record counts (`count > 0`) for populating the game filter dropdown.
+
+**Cache Headers (200 OK only):**
+```
+Cache-Control: public, s-maxage=3600, stale-while-revalidate=300
+```
+
+### 3. Item History Timeline: `GET /api/timeline`
+Returns chronological patch history and change-type counts for a specific item and game.
+
+```
+GET /api/timeline?item=aug&game=counter-strike-2
+```
+
+**Query Parameters:**
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `item` | `string` | **Yes** | Item or canonical item name (max 200 characters) |
+| `game` | `string` | **Yes** | Game slug or Steam AppID (`^[a-z0-9-]{1,64}$`) |
+
+**Cache Headers (200 OK only):**
+```
+Cache-Control: public, s-maxage=60, stale-while-revalidate=300
+```
+
+### 4. Record Patch Notes: `GET /api/record`
+Fetches a single record's metadata and `full_text` (capped at 20,000 characters) for the patch-notes detail panel.
+
+```
+GET /api/record?id=b3f5f93df273ab1f
+```
+
+**Query Parameters:**
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | `string` | **Yes** | Record ID (`^[A-Za-z0-9_-]{1,64}$`) |
+
+**Sample Response (HTTP 200):**
+```json
+{
+  "record": {
+    "record_id": "b3f5f93df273ab1f",
+    "game": "counter-strike-2",
+    "date": "2024-02-06",
+    "version": "1.39.8.7",
+    "post_title": "Release Notes for 2/6/2024",
+    "url": "https://store.steampowered.com/news/app/730/view/123",
+    "section": "Gameplay",
+    "parent": "AUG",
+    "text": "Reduced recoil from 12 to 10",
+    "full_text": "AUG: Reduced recoil from 12 to 10",
+    "full_text_truncated": false,
+    "item": "AUG",
+    "item_canon": "aug",
+    "stat": "recoil",
+    "change_type": "nerf",
+    "old_value": "12",
+    "new_value": "10",
+    "validated": true,
+    "flags": "",
+    "extracted": true
+  }
+}
+```
+
+**Error Responses (no `Cache-Control` header):**
+- `400 Bad Request`: missing or invalid `id`
+- `404 Not Found`: record does not exist
 
 **Cache Headers (200 OK only):**
 ```
@@ -749,7 +821,7 @@ Open two terminal windows:
   python -m app.dev_server --port 5000
   ```
 
-Open `http://localhost:5000` in your browser. Enter a Steam AppID (e.g., `730` for Counter-Strike 2, `570` for Dota 2, or `1172470` for Apex Legends) to ingest patch notes and search changes in real-time.
+Open `http://localhost:5000` in your browser to search indexed patch notes and inspect item timelines. To ingest a new game locally, enqueue an AppID via `POST /api/games` or run the ingestion scripts while the worker is running.
 
 ---
 

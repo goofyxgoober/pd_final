@@ -5,6 +5,7 @@ import unittest
 from io import BytesIO
 from unittest.mock import MagicMock, patch
 
+from api.record import handler as record_handler
 from api.search import _search_lock
 from api.search import handler as search_handler
 from api.stats import handler as stats_handler
@@ -543,6 +544,125 @@ class TimelineHandlerTest(unittest.TestCase):
     def test_timeline_500_error_has_no_cache_control(self):
         with patch("api.timeline._get_connection", side_effect=RuntimeError("DB offline")):
             resp = make_request("/api/timeline?item=aug&game=counter-strike-2", handler_cls=timeline_handler)
+            self.assertEqual(resp.status_code, 500)
+            self.assertNotIn("Cache-Control", resp.headers)
+            self.assertEqual(resp.json().get("error"), "Internal Server Error")
+
+
+class RecordHandlerTest(unittest.TestCase):
+    def test_record_success(self):
+        mock_row = {
+            "record_id": "b3f5f93df273ab1f",
+            "game": "counter-strike-2",
+            "date": "2024-02-06",
+            "version": "1.39.8.7",
+            "post_title": "Release Notes for 2/6/2024",
+            "url": "https://store.steampowered.com/news/app/730/view/123",
+            "section": "Gameplay",
+            "parent": "AUG",
+            "text": "Reduced recoil from 12 to 10",
+            "full_text": "AUG: Reduced recoil from 12 to 10\nSecond line of patch notes",
+            "item": "AUG",
+            "item_canon": "aug",
+            "stat": "recoil",
+            "change_type": "nerf",
+            "old_value": "12",
+            "new_value": "10",
+            "validated": True,
+            "flags": "",
+            "extracted": True,
+        }
+        mock_conn = MagicMock()
+        mock_conn.execute.return_value.fetchone.return_value = mock_row
+        with patch("api.record._get_connection", return_value=mock_conn):
+            resp = make_request("/api/record?id=b3f5f93df273ab1f", handler_cls=record_handler)
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(resp.headers.get("Content-Type"), "application/json")
+            self.assertEqual(
+                resp.headers.get("Cache-Control"),
+                "public, s-maxage=60, stale-while-revalidate=300",
+            )
+            body = resp.json()
+            self.assertIn("record", body)
+            rec = body["record"]
+            self.assertEqual(rec["record_id"], "b3f5f93df273ab1f")
+            self.assertEqual(rec["post_title"], "Release Notes for 2/6/2024")
+            self.assertEqual(rec["url"], "https://store.steampowered.com/news/app/730/view/123")
+            self.assertEqual(rec["date"], "2024-02-06")
+            self.assertEqual(rec["version"], "1.39.8.7")
+            self.assertEqual(rec["full_text"], "AUG: Reduced recoil from 12 to 10\nSecond line of patch notes")
+            self.assertFalse(rec["full_text_truncated"])
+
+    def test_record_full_text_capped_at_20000_chars(self):
+        long_text = "x" * 25000
+        mock_row = {
+            "record_id": "b3f5f93df273ab1f",
+            "game": "counter-strike-2",
+            "date": "2024-02-06",
+            "version": "1.39.8.7",
+            "post_title": "Release Notes",
+            "url": "https://store.steampowered.com/news/app/730/view/123",
+            "section": "",
+            "parent": "",
+            "text": "Reduced recoil",
+            "full_text": long_text,
+            "item": "AUG",
+            "item_canon": "aug",
+            "stat": "recoil",
+            "change_type": "nerf",
+            "old_value": "12",
+            "new_value": "10",
+            "validated": True,
+            "flags": "",
+            "extracted": True,
+        }
+        mock_conn = MagicMock()
+        mock_conn.execute.return_value.fetchone.return_value = mock_row
+        with patch("api.record._get_connection", return_value=mock_conn):
+            resp = make_request("/api/record?id=b3f5f93df273ab1f", handler_cls=record_handler)
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(
+                resp.headers.get("Cache-Control"),
+                "public, s-maxage=60, stale-while-revalidate=300",
+            )
+            rec = resp.json()["record"]
+            self.assertEqual(len(rec["full_text"]), 20000)
+            self.assertTrue(rec["full_text_truncated"])
+
+    def test_record_not_found_returns_404_no_cache_control(self):
+        mock_conn = MagicMock()
+        mock_conn.execute.return_value.fetchone.return_value = None
+        with patch("api.record._get_connection", return_value=mock_conn):
+            resp = make_request("/api/record?id=missing12345678", handler_cls=record_handler)
+            self.assertEqual(resp.status_code, 404)
+            self.assertNotIn("Cache-Control", resp.headers)
+            self.assertEqual(resp.json().get("error"), "Record not found")
+
+    def test_record_missing_or_empty_id_returns_400(self):
+        resp = make_request("/api/record", handler_cls=record_handler)
+        self.assertEqual(resp.status_code, 400)
+        self.assertNotIn("Cache-Control", resp.headers)
+        self.assertEqual(resp.json().get("error"), "id is required")
+
+        resp2 = make_request("/api/record?id=%20%20", handler_cls=record_handler)
+        self.assertEqual(resp2.status_code, 400)
+        self.assertNotIn("Cache-Control", resp2.headers)
+        self.assertEqual(resp2.json().get("error"), "id is required")
+
+    def test_record_invalid_id_returns_400(self):
+        resp = make_request("/api/record?id=bad;id", handler_cls=record_handler)
+        self.assertEqual(resp.status_code, 400)
+        self.assertNotIn("Cache-Control", resp.headers)
+        self.assertEqual(resp.json().get("error"), "id must match ^[A-Za-z0-9_-]{1,64}$")
+
+        long_id = "a" * 65
+        resp2 = make_request(f"/api/record?id={long_id}", handler_cls=record_handler)
+        self.assertEqual(resp2.status_code, 400)
+        self.assertNotIn("Cache-Control", resp2.headers)
+
+    def test_record_500_error_has_no_cache_control(self):
+        with patch("api.record._get_connection", side_effect=RuntimeError("DB offline")):
+            resp = make_request("/api/record?id=b3f5f93df273ab1f", handler_cls=record_handler)
             self.assertEqual(resp.status_code, 500)
             self.assertNotIn("Cache-Control", resp.headers)
             self.assertEqual(resp.json().get("error"), "Internal Server Error")

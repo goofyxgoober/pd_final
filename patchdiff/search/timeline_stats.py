@@ -16,6 +16,65 @@ class TimelineStatsValidationError(Exception):
 
 
 _GAME_REGEX = re.compile(r"^[a-z0-9-]{1,64}$")
+_RECORD_ID_REGEX = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+MAX_FULL_TEXT_CHARS = 20000
+
+
+def validate_record_params(params: dict) -> dict:
+    if not isinstance(params, dict):
+        params = {}
+
+    rid = params.get("id")
+    if rid is None:
+        raise TimelineStatsValidationError("id is required", 400)
+    rid_str = str(rid).strip()
+    if not rid_str:
+        raise TimelineStatsValidationError("id is required", 400)
+    if not _RECORD_ID_REGEX.match(rid_str):
+        raise TimelineStatsValidationError("id must match ^[A-Za-z0-9_-]{1,64}$", 400)
+
+    return {"id": rid_str}
+
+
+def get_record(conn, record_id: str) -> dict | None:
+    """Fetch a single record by record_id, capping full_text at MAX_FULL_TEXT_CHARS."""
+    sql = """
+    SELECT
+        record_id, game, date, version, post_title, url, section, parent, text,
+        full_text, item, item_canon, stat, change_type, old_value, new_value,
+        validated, flags, extracted
+    FROM records
+    WHERE record_id = %(record_id)s
+    LIMIT 1;
+    """
+    row = conn.execute(sql, {"record_id": record_id}).fetchone()
+    if row is None:
+        return None
+
+    row_dict = dict(row)
+    d_val = row_dict.get("date")
+    if isinstance(d_val, date):
+        row_dict["date"] = d_val.isoformat()
+    elif d_val is not None:
+        row_dict["date"] = str(d_val)
+    else:
+        row_dict["date"] = ""
+
+    full_text = row_dict.get("full_text")
+    truncated = False
+    if isinstance(full_text, str) and len(full_text) > MAX_FULL_TEXT_CHARS:
+        full_text = full_text[:MAX_FULL_TEXT_CHARS]
+        truncated = True
+    row_dict["full_text"] = full_text
+
+    cols = (
+        "record_id", "game", "date", "version", "post_title", "url", "section", "parent",
+        "text", "full_text", "item", "item_canon", "stat", "change_type",
+        "old_value", "new_value", "validated", "flags", "extracted",
+    )
+    rec = {c: row_dict.get(c) for c in cols}
+    rec["full_text_truncated"] = truncated
+    return {"record": rec}
 
 
 def validate_timeline_params(params: dict) -> dict:

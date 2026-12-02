@@ -4,15 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PatchDiff v2 (dev)</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='jobs.css') }}">
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 260px 1fr; gap: 2rem; }
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
     #results { list-style: none; padding: 0; } #results li { padding: .6rem 0; border-bottom: 1px solid #8884; }
     .meta { font-size: .8rem; opacity: .7; } .warn { color: #b3261e; font-size: .8rem; }
   </style>
 </head>
 <body>
-  <aside>{% include "_games_panel.html" %}</aside>
   <main>
     <form id="search-form"><input id="q" placeholder="e.g. aug recoil nerf" style="width:70%">
       <select id="mode"><option>hybrid</option><option>bm25</option><option>dense</option></select>
@@ -20,7 +18,6 @@
     <p id="note" class="meta"></p>
     <ul id="results"></ul>
   </main>
-  <script src="{{ url_for('static', filename='jobs.js') }}"></script>
   <script>
     const SEARCH_BACKEND = {{ (search_backend or 'local') | tojson }};
     const SEARCH_API_URL = {{ (search_api_url or '') | tojson }};

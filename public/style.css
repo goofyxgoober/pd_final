@@ -309,59 +309,108 @@ mark {
 .empty h2 { margin: 0 0 6px; font: 800 34px/1 var(--display); }
 .empty p { margin: 0 0 8px; color: var(--soft); }
 
-/* dev server add-a-game panel styles */
-.dev-panel {
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px dashed var(--rule);
+/* clickable change rows and patch-notes detail panel */
+.change[data-record-id] {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
 }
-.dev-panel h3 {
-  font: 700 17px/1 var(--display);
-  margin: 0 0 10px;
-}
-.dev-panel input {
-  width: 100%;
-  height: 36px;
-  padding: 0 8px;
-  border: 1px solid var(--rule);
+.change[data-record-id]:hover { background: var(--sheet); }
+.change.selected {
   background: var(--sheet);
-  color: var(--ink);
-  font: 14px var(--text);
-  margin-bottom: 8px;
+  box-shadow: inset 3px 0 0 var(--ink);
 }
-.dev-panel button {
-  width: 100%;
-  height: 34px;
-  background: var(--ink);
-  color: var(--paper);
+.notes-btn {
+  display: inline-block;
+  margin: 6px 0 0 10px;
+  padding: 0;
   border: 0;
-  font: 700 14px var(--text);
+  background: none;
+  color: var(--soft);
+  font: 600 12.5px var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
-.dev-panel .games-list {
-  list-style: none;
-  padding: 0;
-  margin: 12px 0 0;
+.notes-btn:first-child,
+.bullet + .notes-btn { margin-left: 0; }
+.notes-btn:hover { color: var(--ink); }
+
+.patch-notes {
+  margin: 8px 0 20px;
+  padding: 16px 18px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--rule-strong);
 }
-.dev-panel .game-row {
-  padding: 6px 0;
+.patch-notes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--rule);
-  font-size: 13px;
 }
-.dev-panel .bar {
-  background: var(--rule);
-  height: 4px;
-  margin-top: 4px;
-}
-.dev-panel .bar span {
+.patch-notes-title-wrap { min-width: 0; flex: 1; }
+.patch-notes-kicker {
   display: block;
-  background: var(--buff);
-  height: 100%;
+  font: 700 12px/1 var(--display);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin-bottom: 4px;
 }
-.dev-panel .games-error {
-  color: var(--nerf);
-  font-size: 12px;
+.patch-notes-title {
+  margin: 0;
+  font: 700 24px/1.1 var(--display);
+  letter-spacing: -0.2px;
+}
+.patch-notes-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.patch-notes-link:hover { color: var(--soft); }
+.patch-notes-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
   margin-top: 6px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.patch-notes-meta .patch-notes-version {
+  font-weight: 600;
+  color: var(--ink);
+}
+.patch-notes-close {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 13px var(--text);
+  cursor: pointer;
+}
+.patch-notes-close:hover { border-color: var(--rule-strong); }
+.patch-notes-body { padding-top: 12px; }
+.patch-notes-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 14.5px/1.6 var(--text);
+  max-height: 420px;
+  overflow-y: auto;
+}
+.patch-notes-empty {
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+.patch-notes-truncated {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--soft);
 }
 
 /* phones: the rail folds above the results */
@@ -379,7 +428,6 @@ mark {
   .type { width: auto; }
   .asks { grid-column: 1 / -1; }
   body.searched .asks { display: none; }
-  .dev-panel { grid-column: 1 / -1; }
   .sheet { padding-left: 0; }
   .intro h1 { font-size: 54px; }
   .change { grid-template-columns: 26px minmax(0, 1fr); }
@@ -388,6 +436,8 @@ mark {
   .source a { margin-top: 0; }
   .patch { grid-template-columns: 1fr; }
   .board .when, .board th.when { display: none; }
+  .patch-notes { padding: 14px; margin: 6px 0 16px; }
+  .patch-notes-text { max-height: 320px; }
 }
 
 .tally .buff { color: var(--buff); }

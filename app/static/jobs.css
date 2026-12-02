@@ -1,7 +1,0 @@
-.games-panel { margin-top: 1.5rem; }
-.games-list { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; gap: .6rem; }
-.game-row { font-size: .85rem; }
-.game-row .meta { display: flex; justify-content: space-between; gap: .5rem; }
-.game-row .bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, currentColor 15%, transparent); overflow: hidden; margin-top: .25rem; }
-.game-row .bar > span { display: block; height: 100%; background: currentColor; width: 0; transition: width .4s; }
-.games-error { color: #b3261e; font-size: .85rem; }

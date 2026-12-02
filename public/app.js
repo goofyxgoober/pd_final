@@ -8,11 +8,16 @@ const INFO_FLAGS = new Set(["multi_item", "item_looks_like_list", "regex_overrid
 
 let changeType = "";
 let lastQuery = "";
+let selectedRecordId = "";
+let activeRecordRequest = 0;
+const currentRecords = new Map();
+const recordCache = new Map();
 
 const form = document.getElementById("search-form");
 const box = document.getElementById("q");
 const status = document.getElementById("status");
 const out = document.getElementById("results");
+const patchNotesPanel = document.getElementById("patch-notes");
 
 function esc(s) {
   return String(s == null ? "" : s)
@@ -62,6 +67,194 @@ function values(rec) {
   return `<div class="values">${old}<span class="new">${esc(rec.new_value)}</span></div>`;
 }
 
+function safeHttpUrl(raw) {
+  if (!raw) return "";
+  try {
+    let u = new URL(String(raw));
+    if (u.protocol === "https:" || u.protocol === "http:") return u.href;
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+function buildHighlightedFragment(fullText, needle) {
+  let frag = document.createDocumentFragment();
+  let q = (needle || "").trim();
+  if (!q) {
+    frag.appendChild(document.createTextNode(fullText));
+    return frag;
+  }
+  let lowerFull = fullText.toLowerCase();
+  let lowerNeedle = q.toLowerCase();
+  let idx = lowerFull.indexOf(lowerNeedle);
+  if (idx === -1) {
+    frag.appendChild(document.createTextNode(fullText));
+    return frag;
+  }
+  let pos = 0;
+  while (idx !== -1) {
+    if (idx > pos) {
+      frag.appendChild(document.createTextNode(fullText.slice(pos, idx)));
+    }
+    let mark = document.createElement("mark");
+    mark.textContent = fullText.slice(idx, idx + q.length);
+    frag.appendChild(mark);
+    pos = idx + q.length;
+    idx = lowerFull.indexOf(lowerNeedle, pos);
+  }
+  if (pos < fullText.length) {
+    frag.appendChild(document.createTextNode(fullText.slice(pos)));
+  }
+  return frag;
+}
+
+function syncSelectedRow() {
+  for (let el of out.querySelectorAll(".change[data-record-id]")) {
+    el.classList.toggle("selected", Boolean(selectedRecordId) && el.dataset.recordId === selectedRecordId);
+  }
+}
+
+function closePatchNotes() {
+  selectedRecordId = "";
+  activeRecordRequest += 1;
+  syncSelectedRow();
+  if (patchNotesPanel) {
+    patchNotesPanel.hidden = true;
+    patchNotesPanel.replaceChildren();
+  }
+}
+
+function renderPatchNotes(rec, options = {}) {
+  if (!patchNotesPanel) return;
+
+  let head = document.createElement("div");
+  head.className = "patch-notes-head";
+
+  let titleWrap = document.createElement("div");
+  titleWrap.className = "patch-notes-title-wrap";
+
+  let kicker = document.createElement("span");
+  kicker.className = "patch-notes-kicker";
+  kicker.textContent = "Original patch notes";
+  titleWrap.appendChild(kicker);
+
+  let titleEl = document.createElement("h3");
+  titleEl.className = "patch-notes-title";
+  let titleText = (rec && rec.post_title) ? rec.post_title : "Patch Notes";
+  let safeUrl = safeHttpUrl(rec && rec.url);
+  if (safeUrl) {
+    let link = document.createElement("a");
+    link.className = "patch-notes-link";
+    link.href = safeUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = titleText;
+    titleEl.appendChild(link);
+  } else {
+    titleEl.textContent = titleText;
+  }
+  titleWrap.appendChild(titleEl);
+
+  let meta = document.createElement("div");
+  meta.className = "patch-notes-meta";
+  if (rec && rec.date) {
+    let dateSpan = document.createElement("span");
+    dateSpan.className = "patch-notes-date";
+    dateSpan.textContent = rec.date;
+    meta.appendChild(dateSpan);
+  }
+  if (rec && rec.version) {
+    let verSpan = document.createElement("span");
+    verSpan.className = "patch-notes-version";
+    verSpan.textContent = "v" + rec.version;
+    meta.appendChild(verSpan);
+  }
+  if (rec && rec.game) {
+    let gameSpan = document.createElement("span");
+    gameSpan.className = "patch-notes-game";
+    gameSpan.textContent = gameName(rec.game);
+    meta.appendChild(gameSpan);
+  }
+  if (meta.childNodes.length > 0) {
+    titleWrap.appendChild(meta);
+  }
+
+  let closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "patch-notes-close";
+  closeBtn.setAttribute("aria-label", "Close patch notes");
+  closeBtn.textContent = "Close";
+  closeBtn.addEventListener("click", closePatchNotes);
+
+  head.append(titleWrap, closeBtn);
+
+  let body = document.createElement("div");
+  body.className = "patch-notes-body";
+
+  if (options.loading) {
+    let loadingEl = document.createElement("p");
+    loadingEl.className = "patch-notes-empty";
+    loadingEl.textContent = "Loading patch notes…";
+    body.appendChild(loadingEl);
+  } else if (options.error) {
+    let errEl = document.createElement("p");
+    errEl.className = "patch-notes-empty";
+    errEl.textContent = options.error;
+    body.appendChild(errEl);
+  } else {
+    let rawFull = rec && rec.full_text != null ? String(rec.full_text) : "";
+    if (!rawFull.trim()) {
+      let emptyEl = document.createElement("p");
+      emptyEl.className = "patch-notes-empty";
+      emptyEl.textContent = "Patch notes unavailable for this record";
+      body.appendChild(emptyEl);
+    } else {
+      let textEl = document.createElement("div");
+      textEl.className = "patch-notes-text";
+      textEl.appendChild(buildHighlightedFragment(rawFull, rec ? rec.text : ""));
+      body.appendChild(textEl);
+
+      if (rec && rec.full_text_truncated) {
+        let truncEl = document.createElement("p");
+        truncEl.className = "patch-notes-truncated";
+        truncEl.textContent = "Showing first 20,000 characters of patch notes.";
+        body.appendChild(truncEl);
+      }
+    }
+  }
+
+  patchNotesPanel.replaceChildren(head, body);
+  patchNotesPanel.hidden = false;
+}
+
+async function openRecord(recordId) {
+  if (!recordId) return;
+  selectedRecordId = recordId;
+  syncSelectedRow();
+
+  let summary = currentRecords.get(recordId) || { record_id: recordId };
+  if (recordCache.has(recordId)) {
+    renderPatchNotes(recordCache.get(recordId));
+    if (patchNotesPanel) patchNotesPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return;
+  }
+
+  let reqId = ++activeRecordRequest;
+  renderPatchNotes(summary, { loading: true });
+  if (patchNotesPanel) patchNotesPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+  let res = await safeFetchJson("/api/record?id=" + encodeURIComponent(recordId));
+  if (reqId !== activeRecordRequest) return;
+  if (!res.ok) {
+    renderPatchNotes(summary, { error: res.error || "Failed to load patch notes" });
+    return;
+  }
+  let fullRec = (res.data && res.data.record) ? res.data.record : summary;
+  recordCache.set(recordId, fullRec);
+  renderPatchNotes(fullRec);
+}
+
 function changeRow(rec, terms) {
   let t = typeOf(rec);
   let glyph = GLYPHS[t] || "?";
@@ -83,12 +276,17 @@ function changeRow(rec, terms) {
     ? `<span class="unverified" title="Failed check: ${esc(warnLabel || "unverified")}">⚠ Part of this extraction isn't in the original text, check the patch</span>`
     : "";
   let patch = rec.version ? `${rec.post_title || "Patch"} (${rec.version})` : (rec.post_title || "Patch");
-  let link = (rec.url && rec.url.startsWith("https://"))
-    ? `<a href="${esc(rec.url)}" target="_blank" rel="noopener" title="${esc(patch)}">Read the patch</a>`
+  let safeUrl = safeHttpUrl(rec.url);
+  let link = safeUrl
+    ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(patch)}">Read the patch</a>`
     : `<span>Read the patch</span>`;
+  let ridAttr = rec.record_id ? ` data-record-id="${esc(rec.record_id)}"` : "";
+  let notesBtn = rec.record_id
+    ? `<button type="button" class="notes-btn" data-record-id="${esc(rec.record_id)}">View patch notes</button>`
+    : "";
 
   return `
-    <article class="change ${t}">
+    <article class="change ${t}"${ridAttr}>
       <div class="gutter" aria-hidden="true">${glyph}</div>
       <div>
         ${trailHtml}
@@ -96,6 +294,7 @@ function changeRow(rec, terms) {
         ${values(rec)}
         <p class="bullet">${highlight(rec.text, terms)}</p>
         ${warn}
+        ${notesBtn}
       </div>
       <div class="source">
         <span class="date">${esc(rec.date)}</span>
@@ -120,6 +319,10 @@ function emptyState(query) {
 
 function showList(data) {
   let results = data.results || [];
+  currentRecords.clear();
+  for (let rec of results) {
+    if (rec && rec.record_id) currentRecords.set(rec.record_id, rec);
+  }
   let n = results.length;
   if (n === 0) {
     status.innerHTML = "";
@@ -138,10 +341,14 @@ function showList(data) {
 
 // newest patch first, each patch shows its changes to this item
 function showHistory(tl, fromQuery) {
+  currentRecords.clear();
   if (!tl || !tl.changes || tl.changes.length === 0) {
     status.innerHTML = "";
     out.innerHTML = emptyState(tl ? tl.item : "");
     return;
+  }
+  for (let rec of tl.changes) {
+    if (rec && rec.record_id) currentRecords.set(rec.record_id, rec);
   }
   status.innerHTML = fromQuery ? `Your question was answered as the history of <b>${esc(tl.item)}</b>.` : "";
 
@@ -279,6 +486,7 @@ function buildApiAndPageParams(query) {
 async function run(query) {
   query = query.trim();
   if (!query) return;
+  closePatchNotes();
   lastQuery = query;
   box.value = query;
   document.body.classList.add("searched");
@@ -301,6 +509,7 @@ async function run(query) {
 }
 
 async function openItem(item, game) {
+  closePatchNotes();
   status.innerHTML = "Loading history…";
   let res = await safeFetchJson("/api/timeline?item=" + encodeURIComponent(item) + "&game=" + encodeURIComponent(game));
   if (!res.ok) {
@@ -324,6 +533,7 @@ async function loadSpecimen() {
     }
   }
   if (!pick) return;
+  if (pick.record_id) currentRecords.set(pick.record_id, pick);
   let spot = document.getElementById("specimen");
   if (spot) {
     spot.innerHTML = changeRow(pick, ["kill", "reward"]);
@@ -370,42 +580,34 @@ for (let id of ["game", "from", "to"]) {
   });
 }
 
-// item names in rows open that item's history
-out.addEventListener("click", (e) => {
-  let btn = e.target.closest(".item[data-item]");
-  if (btn) openItem(btn.dataset.item, btn.dataset.game);
+// item names in rows open that item's history; clicking a row or "View patch notes" opens patch notes
+const sheet = document.querySelector(".sheet");
+sheet.addEventListener("click", (e) => {
+  if (e.target.closest("#patch-notes")) return;
+  let itemBtn = e.target.closest(".item[data-item]");
+  if (itemBtn) {
+    openItem(itemBtn.dataset.item, itemBtn.dataset.game);
+    return;
+  }
+  if (e.target.closest("a")) return;
+  let notesBtn = e.target.closest(".notes-btn[data-record-id]");
+  if (notesBtn) {
+    openRecord(notesBtn.dataset.recordId);
+    return;
+  }
+  let sel = window.getSelection ? window.getSelection() : null;
+  if (sel && sel.toString().length > 0) return;
+  let row = e.target.closest(".change[data-record-id]");
+  if (row && row.dataset.recordId) {
+    openRecord(row.dataset.recordId);
+  }
 });
 
-// Dev panel check: only render add-game panel if /api/games responds 200 (dev server)
-async function checkDevServerGamesPanel() {
-  try {
-    let res = await fetch("/api/games");
-    if (res.status === 200) {
-      let rail = document.querySelector(".rail");
-      if (rail && !document.getElementById("dev-panel")) {
-        let sec = document.createElement("section");
-        sec.id = "dev-panel";
-        sec.className = "dev-panel";
-        sec.innerHTML = `
-          <h3>Track a game</h3>
-          <form id="add-game-form" autocomplete="off">
-            <input id="appid-input" inputmode="numeric" placeholder="Steam app id (e.g. 730)" aria-label="Steam app id">
-            <button type="submit">Add</button>
-          </form>
-          <p id="games-error" class="games-error" role="alert" hidden></p>
-          <ul id="games-list" class="games-list"></ul>
-        `;
-        rail.appendChild(sec);
-
-        let script = document.createElement("script");
-        script.src = "/static/jobs.js";
-        document.body.appendChild(script);
-      }
-    }
-  } catch {
-    // 404 or network block on Vercel -> do nothing
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && patchNotesPanel && !patchNotesPanel.hidden) {
+    closePatchNotes();
   }
-}
+});
 
 // restore a search from the url so links and refreshes work
 loadGames().then(() => {
@@ -425,6 +627,4 @@ loadGames().then(() => {
   }
   if (p.get("q")) run(p.get("q"));
   else loadSpecimen();
-
-  checkDevServerGamesPanel();
 });

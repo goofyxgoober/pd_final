@@ -22,8 +22,10 @@ from patchdiff.search.service import (
 )
 from patchdiff.search.timeline_stats import (
     TimelineStatsValidationError,
+    get_record,
     get_stats,
     get_timeline,
+    validate_record_params,
     validate_timeline_params,
 )
 
@@ -94,6 +96,21 @@ def create_app(dsn=None):
         try:
             res = get_stats(conn)
             return jsonify(res)
+        finally:
+            conn.close()
+
+    @app.get("/api/record")
+    def record():
+        conn_str = app.config.get("DATABASE_URL")
+        conn = connect(conn_str, prepare_threshold=None)
+        try:
+            validated = validate_record_params(request.args.to_dict())
+            res = get_record(conn, validated["id"])
+            if res is None:
+                return jsonify(error="Record not found"), 404
+            return jsonify(res)
+        except TimelineStatsValidationError as e:
+            return jsonify(error=e.message), e.status_code
         finally:
             conn.close()
 

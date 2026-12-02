@@ -15,6 +15,11 @@
       "maxDuration": 15,
       "includeFiles": "{patchdiff/*.py,patchdiff/search/timeline_stats.py}",
       "excludeFiles": "{app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**}"
+    },
+    "api/record.py": {
+      "maxDuration": 15,
+      "includeFiles": "{patchdiff/*.py,patchdiff/search/timeline_stats.py}",
+      "excludeFiles": "{app/**,tests/**,data/**,scripts/**,lambda_search/**,patchdiff/distill/**,patchdiff/jobs/**}"
     }
   }
 }

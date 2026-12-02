@@ -10,7 +10,9 @@ from patchdiff.classifiers.segment_clf import (
     SegmentClassifier,
 )
 from patchdiff.classifiers.smoothing import smooth
-from patchdiff.db import connect, migrate
+from patchdiff.db import connect, migrate, transaction
+from patchdiff.embeddings import store
+from patchdiff.extraction.extractor import _write_row
 from patchdiff.extraction.validators import canon, validate
 from patchdiff.features import FEATURE_NAMES, featurize
 from patchdiff.jobs import queue
@@ -59,9 +61,14 @@ class ClassifierTest(unittest.TestCase):
 
     def test_smoothing_pulls_outlier_toward_section(self):
         segs = [seg("a", section="S", idx=i) for i in range(5)]
-        out = smooth(segs, [0.9, 0.9, 0.2, 0.9, 0.9])
+        out = smooth(segs, [0.9, 0.9, 0.2, 0.9, 0.9], section_weight=0.25, neighbor_weight=0.25)
         self.assertGreater(out[2], 0.2)
         self.assertLess(out[2], 0.9)
+
+    def test_smoothing_disabled_by_default(self):
+        segs = [seg("a", section="S", idx=i) for i in range(5)]
+        probs = [0.9, 0.9, 0.2, 0.9, 0.9]
+        np.testing.assert_allclose(smooth(segs, probs), probs)
 
 
 class ValidatorTest(unittest.TestCase):
@@ -148,6 +155,110 @@ class QueueTest(unittest.TestCase):
         self.conn.executemany(INSERT_SQL, rows)
         r = self.conn.execute("SELECT version, date, seg_idx, extracted, seg_label FROM records").fetchone()
         self.assertEqual((r["version"], str(r["date"]), r["seg_idx"], bool(r["extracted"]), r["seg_label"]), ("7.36a", "2025-01-02", 0, False, None))
+
+    def test_multi_item_write_row_idempotent_and_pending_embed(self):
+        from patchdiff.segmenter import INSERT_SQL
+
+        post = {"gid": "g2", "title": "Patch 1.0", "url": "u", "date_iso": "2025-02-01T00:00:00+00:00"}
+        text = "Improved recoil for: ARX, C8, M1014, TCSG12"
+        rows = build_record_rows(post, "359550", "r6s", [seg(text, "Weapons", "", 0, 0.0, 0)])
+        self.conn.executemany(INSERT_SQL, rows)
+        rid = rows[0][0]
+        self.conn.execute("UPDATE records SET seg_label = 'change' WHERE record_id = %s", (rid,))
+
+        three_items = [
+            {"idx": 0, "item": it, "stat": "recoil", "change_type": "buff", "old_value": "", "new_value": ""}
+            for it in ("ARX", "C8", "M1014")
+        ]
+        # Re-extracting twice must yield 3 rows total with no duplicates.
+        with transaction(self.conn):
+            _write_row(self.conn, rid, text, three_items)
+        with transaction(self.conn):
+            _write_row(self.conn, rid, text, three_items)
+
+        out = self.conn.execute(
+            "SELECT record_id, parent_record_id, sub_idx, item, extracted FROM records ORDER BY sub_idx"
+        ).fetchall()
+        self.assertEqual(len(out), 3)
+        self.assertEqual(out[0]["record_id"], rid)
+        self.assertIsNone(out[0]["parent_record_id"])
+        self.assertEqual([r["sub_idx"] for r in out], [0, 1, 2])
+        self.assertEqual([r["parent_record_id"] for r in out[1:]], [rid, rid])
+        self.assertTrue(all(r["extracted"] for r in out))
+
+        # 4-item re-extraction produces 4 distinct records (sub_idx 0..3) and all are pending embeddings.
+        four_items = [
+            {"idx": 0, "item": it, "stat": "recoil", "change_type": "buff", "old_value": "", "new_value": ""}
+            for it in ("ARX", "C8", "M1014", "TCSG12")
+        ]
+        with transaction(self.conn):
+            _write_row(self.conn, rid, text, four_items)
+        out4 = self.conn.execute(
+            "SELECT record_id, parent_record_id, sub_idx FROM records ORDER BY sub_idx"
+        ).fetchall()
+        self.assertEqual(len(out4), 4)
+        self.assertEqual(len({r["record_id"] for r in out4}), 4)
+        self.assertEqual([r["sub_idx"] for r in out4], [0, 1, 2, 3])
+        self.assertEqual([r["parent_record_id"] for r in out4[1:]], [rid, rid, rid])
+        self.assertEqual(len(store.pending(self.conn, "BAAI/bge-small-en-v1.5", appid="359550")), 4)
+
+        # Shrinking back to single-item deletes siblings and keeps the original record_id.
+        with transaction(self.conn):
+            _write_row(self.conn, rid, text, three_items[:1])
+        out1 = self.conn.execute("SELECT record_id, parent_record_id, sub_idx FROM records").fetchall()
+        self.assertEqual(len(out1), 1)
+        self.assertEqual((out1[0]["record_id"], out1[0]["parent_record_id"], out1[0]["sub_idx"]), (rid, None, 0))
+
+    def test_searchable_excludes_llm_error_in_bm25_and_dense(self):
+        from patchdiff.search.dense import pgvector_dense_search
+        from patchdiff.search.service import SearchState, search
+        from patchdiff.segmenter import INSERT_SQL
+
+        post = {"gid": "g3", "title": "Patch 2.0", "url": "u", "date_iso": "2025-03-01T00:00:00+00:00"}
+        rows = build_record_rows(post, "730", "counter-strike-2", [
+            seg("Kestrel rifle damage increased", "Weapons", "", 0, 0.0, 0),
+            seg("Kestrel rifle commentary not extracted", "Weapons", "", 0, 0.1, 1),
+            seg("Kestrel rifle skin bundle promo", "Weapons", "", 0, 0.2, 2),
+            seg("Kestrel rifle recoil reduced", "Weapons", "", 0, 0.3, 3),
+        ])
+        self.conn.executemany(INSERT_SQL, rows)
+        r_ok, r_err, r_non, r_null = [r[0] for r in rows]
+
+        self.conn.execute(
+            "UPDATE records SET seg_label='change', extracted=true, item='Kestrel', flags='multi_item' WHERE record_id=%s",
+            (r_ok,),
+        )
+        self.conn.execute(
+            "UPDATE records SET seg_label='change', extracted=true, item='', flags='llm_error' WHERE record_id=%s",
+            (r_err,),
+        )
+        self.conn.execute(
+            "UPDATE records SET seg_label='non_change', extracted=true, item='Kestrel', flags='' WHERE record_id=%s",
+            (r_non,),
+        )
+        self.conn.execute(
+            "UPDATE records SET seg_label='change', extracted=true, item='Kestrel', flags=NULL WHERE record_id=%s",
+            (r_null,),
+        )
+
+        vec = np.zeros(384, dtype=np.float32)
+        vec[0] = 1.0
+        store.save(self.conn, [r_ok, r_err, r_non, r_null], np.vstack([vec, vec, vec, vec]), "test-model")
+
+        dense_ids = {r["record_id"] for r in pgvector_dense_search(self.conn, vec, "test-model", k=10)}
+        self.assertEqual(dense_ids, {r_ok, r_null})
+
+        class _StubEmbedder:
+            model_name = "test-model"
+
+            def embed_query(self, q):
+                return vec
+
+        st = SearchState(embedder=_StubEmbedder())
+        for mode in ("bm25", "dense", "hybrid"):
+            res = search({"q": "Kestrel rifle", "mode": mode, "k": 10}, self.conn, st)
+            got_ids = {r["record_id"] for r in res["results"]}
+            self.assertEqual(got_ids, {r_ok, r_null}, mode)
 
 
 if __name__ == "__main__":

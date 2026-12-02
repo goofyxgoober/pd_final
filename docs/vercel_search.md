@@ -9,7 +9,7 @@ This document details the architecture, configuration, deployment procedures, an
 ```mermaid
 flowchart TD
     Client(["Browser Client"]) -->|"Loads UI (HTML/CSS/JS)"| CDN["Vercel Edge Network / Static CDN"]
-    CDN -.->|"Serves static assets"| PublicUI["public/ (index.html, search.js, search.css)"]
+    CDN -.->|"Serves static assets"| PublicUI["public/ (index.html, app.js, style.css)"]
     
     Client -->|"GET /api/search?q=...&mode=...&k=..."| VercelFunc["Vercel Serverless Function (api/search.py)"]
     
@@ -38,7 +38,7 @@ flowchart TD
 
 ### Architecture Highlights
 - **Serverless Search Function**: The search endpoint is served via `api/search.py` as a serverless Python function using Python's standard `BaseHTTPRequestHandler` entrypoint, offloading query processing to Vercel compute.
-- **Shared Search Service**: Core parameter validation, query synonym expansion, RRF scoring, and result filtering live in [`patchdiff/search/service.py`](file:///home/indra/Projects/patchdiff_final/patchdiff/search/service.py), shared between the deployed function and local development server (`app/dev_server.py`).
+- **Shared Search Service**: Core parameter validation, query synonym expansion, RRF scoring, and result filtering live in [`patchdiff/search/service.py`](../patchdiff/search/service.py), shared between the deployed function and local development server (`app/dev_server.py`).
 - **In-Memory BM25 & ONNX Embeddings**: The BM25 index is built in memory upon function cold start and cached across warm invocations. It re-checks `meta.index_version` at most once every 60 seconds (`ensure_fresh`), rebuilding only when background workers have indexed new records.
 - **pgvector HNSW Cosine Search**: Dense embeddings (`vector(384)`) are queried directly via pgvector HNSW cosine distance (`vector_cosine_ops`) or scored against the loaded embedding matrix.
 - **Read-Only Database Role (`search_ro`)**: The deployed function connects exclusively via the `search_ro` role to the Supabase Transaction Pooler (port 6543). It has `SELECT` permission only on `games`, `records`, `embeddings`, and `meta`. It cannot modify data or read the `jobs` queue.

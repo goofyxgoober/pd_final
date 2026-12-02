@@ -22,7 +22,7 @@ POST /api/games {appid} ─► jobs table ─► worker process
                                           scrape ─► segment ─► classify ─► extract ─► embed ─► index
 GET  /api/jobs/<id> (polled)               │          │           │           │          │       └ bumps meta.index_version
                                        posts.jsonl  records   student clf   local LLM  fastembed     (server reloads)
-                                                    (all     + smoothing   + validators  vectors
+                                                    (all                   + validators  vectors
                                                   segments)  + LLM fallback  (change only)
 ```
 Search: `BM25(expanded query)` + `Dense(raw query)` → RRF → filters.
@@ -39,8 +39,8 @@ patchdiff/
   features.py               game-agnostic structural features
   classifiers/
     segment_clf.py          embedding+features logistic regression (numpy) + HeuristicClassifier bootstrap
-    smoothing.py            section/neighbour score smoothing
-    cascade.py              student -> smoothing -> optional LLM fallback for the uncertain band
+    smoothing.py            context smoothing (evaluated, gave no benefit; section_weight=0, neighbor_weight=0, disabled)
+    cascade.py              student -> optional LLM fallback (smoothing disabled)
   distill/
     teacher_prompts.py  dataset.py  label_segments.py  train_segment_clf.py  eval_logo.py
   extraction/

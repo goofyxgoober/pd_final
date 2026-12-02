@@ -4,6 +4,7 @@ const TYPES = ["buff", "nerf", "bug_fix", "new_content", "other"];
 const NAMES = { buff: "Buff", nerf: "Nerf", bug_fix: "Bug fix", new_content: "New content", other: "Other change" };
 const PLURALS = { buff: "buffs", nerf: "nerfs", bug_fix: "fixes", new_content: "additions", other: "other" };
 const GLYPHS = { buff: "↑", nerf: "↓", bug_fix: "✓", new_content: "+", other: "~" };
+const INFO_FLAGS = new Set(["multi_item", "item_looks_like_list", "regex_override"]);
 
 let changeType = "";
 let lastQuery = "";
@@ -74,8 +75,12 @@ function changeRow(rec, terms) {
   if (rec.section) trail.push(rec.section);
   if (rec.parent) trail.push(rec.parent);
   let trailHtml = trail.length ? `<p class="trail">Under ${esc(trail.join(" / "))}</p>` : "";
-  let warn = rec.flags
-    ? `<span class="unverified" title="Failed check: ${esc(rec.flags.replace(/,/g, ", ").replace(/_/g, " "))}">⚠ Part of this extraction isn't in the original text, check the patch</span>`
+  let flags = (rec.flags || "").split(",").map((f) => f.trim()).filter(Boolean);
+  let badFlags = flags.filter((f) => !INFO_FLAGS.has(f));
+  let showWarn = rec.validated === false || rec.validated === 0 || badFlags.length > 0;
+  let warnLabel = (badFlags.length ? badFlags : flags).join(", ").replace(/_/g, " ");
+  let warn = showWarn
+    ? `<span class="unverified" title="Failed check: ${esc(warnLabel || "unverified")}">⚠ Part of this extraction isn't in the original text, check the patch</span>`
     : "";
   let patch = rec.version ? `${rec.post_title || "Patch"} (${rec.version})` : (rec.post_title || "Patch");
   let link = (rec.url && rec.url.startsWith("https://"))

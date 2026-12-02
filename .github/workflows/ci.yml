@@ -57,7 +57,8 @@ jobs:
             tests.test_v2_core.FeatureTest \
             tests.test_v2_core.ClassifierTest \
             tests.test_v2_core.ValidatorTest \
-            tests.test_v2_core.SearchTest
+            tests.test_v2_core.SearchTest \
+            tests.test_multi_item.MultiItemTest
 
       - name: Apply Postgres migrations
         env:

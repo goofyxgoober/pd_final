@@ -3,6 +3,8 @@ and direct pgvector SQL retrieval using HNSW vector_cosine_ops.
 """
 import numpy as np
 
+from patchdiff.embeddings import store
+
 
 class DenseIndex:
     def __init__(self, matrix, has_vec=None):
@@ -31,14 +33,16 @@ class DenseIndex:
 
 def pgvector_dense_search(conn, qvec, model, k=50, appid=None, change_type=None):
     """Retrieve top-k record_ids and cosine similarities directly via pgvector HNSW in Postgres."""
-    sql = """
+    # Escape % in store.SEARCHABLE because psycopg parses placeholders whenever params are passed.
+    searchable = store.SEARCHABLE.replace("%", "%%")
+    sql = f"""
     SELECT r.record_id, (1 - (e.vec <=> %(q)s)) AS sim
     FROM embeddings e
     JOIN records r USING (record_id)
     WHERE e.model = %(model)s
-      AND r.extracted
-      AND (%(appid)s IS NULL OR r.appid = %(appid)s)
-      AND (%(ctype)s IS NULL OR r.change_type = %(ctype)s)
+      AND ({searchable})
+      AND (%(appid)s::text IS NULL OR r.appid = %(appid)s)
+      AND (%(ctype)s::text IS NULL OR r.change_type = %(ctype)s)
     ORDER BY e.vec <=> %(q)s
     LIMIT %(n)s;
     """

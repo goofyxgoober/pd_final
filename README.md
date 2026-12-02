@@ -74,7 +74,7 @@ The ingestion pipeline (scraping, segmentation, classification, LLM extraction, 
 
 - **Multi-Stage Distilled Classifier Cascade**:
   - Replaces slow, costly LLM classification during ingestion with an ultra-fast NumPy-based logistic regression classifier (`SegmentClassifier`) trained on 20 game-agnostic structural features and dense text embeddings.
-  - Spatial **Context Smoothing** blends bullet-level scores with section means and immediate neighboring bullet scores.
+  - Context smoothing was evaluated and gave no benefit, so `section_weight` and `neighbor_weight` are set to 0 (disabled).
   - Zero-dependency bootstrap fallback (`HeuristicClassifier`) allows the system to ingest data out-of-the-box before any distilled model is trained.
   - Optional LLM fallback band for uncertain predictions (`SEG_LOW < p < SEG_HIGH`).
 
@@ -109,7 +109,7 @@ flowchart TD
         Worker["Worker Process (scripts/run_worker.py)"] -->|"claim_next() (SKIP LOCKED)"| QueueLogic["patchdiff/jobs/queue.py"]
         Worker --> S1["1. Scrape (Steam News API)"]
         S1 --> S2["2. Segment (HTML/BBCode Parser)"]
-        S2 --> S3["3. Classify (Student CLF + Smoothing)"]
+        S2 --> S3["3. Classify (Student CLF)"]
         S3 --> S4["4. Extract (LLM + Validators)"]
         S4 --> S5["5. Embed (FastEmbed ONNX)"]
         S5 --> S6["6. Index (Bump meta.index_version)"]
@@ -192,8 +192,8 @@ patchdiff_v2/
 │   ├── classifiers/                 # Bullet classification cascade
 │   │   ├── __init__.py              # Package marker
 │   │   ├── segment_clf.py           # Logistic regression classifier & Heuristic bootstrap
-│   │   ├── smoothing.py             # Section-mean & neighbor score smoothing
-│   │   └── cascade.py               # Three-tier cascade (Student -> Smoothing -> LLM fallback)
+│   │   ├── smoothing.py             # Context smoothing (disabled: section_weight=0, neighbor_weight=0)
+│   │   └── cascade.py               # Classifier cascade (Student -> optional LLM fallback; smoothing disabled)
 │   │
 │   ├── distill/                     # Teacher-student model distillation (dev-time)
 │   │   ├── __init__.py              # Package marker
@@ -374,12 +374,12 @@ patchdiff_v2/
   Student classifier implementation using NumPy logistic regression. Supports saving/loading model weights (`.npz`). Includes `HeuristicClassifier` fallback.
 
 - **`patchdiff/classifiers/smoothing.py`**
-  Context smoothing algorithms (`smooth()`): adjusts bullet change probabilities using section averages and exponential distance decay from neighbor bullets.
+  Context smoothing was evaluated and gave no benefit, so `section_weight` and `neighbor_weight` are set to 0 (disabled). Kept in the repository for reference.
 
 - **`patchdiff/classifiers/cascade.py`**
-  Three-tier classification cascade:
+  Classification cascade:
   1. Student logistic regression inference (`p = clf.predict_proba(segs)`).
-  2. Context smoothing over bullet sequences.
+  2. Context smoothing (`smooth()`) is disabled (`section_weight=0`, `neighbor_weight=0`; context smoothing was evaluated and gave no benefit).
   3. LLM fallback band: If `CASCADE_LLM=1` and `SEG_LOW < p < SEG_HIGH`, queries the LLM to disambiguate uncertain bullets.
 
 ---
@@ -412,7 +412,7 @@ patchdiff_v2/
   OpenAI API client wrapper supporting streaming, batched inference, timeout controls, and structured output formats.
 
 - **`patchdiff/extraction/validators.py`**
-  Deterministic anti-hallucination validation layer (`validate()`): checks extracted entities against source bullet text, enforces canonical change types (`buff`, `nerf`, `fix`, `adjust`, `neutral`, `other`), and applies regex overrides.
+  Deterministic anti-hallucination validation layer (`validate()`): checks extracted entities against source bullet text, enforces canonical change types (`buff`, `nerf`, `bug_fix`, `new_content`, `other`), and applies regex overrides.
 
 - **`patchdiff/extraction/extractor.py`**
   Batched pipeline: queries database for unextracted records (`extracted = false`), batches bullets for LLM extraction, applies validators, and updates records.
@@ -587,7 +587,7 @@ GET /api/search?q=recoil&mode=hybrid&k=10&game=730&type=nerf
 | `mode` | `string` | No | `hybrid` | Retrieval mode: `hybrid`, `bm25`, or `dense` |
 | `k` | `integer` | No | `10` | Number of results to return (clamped to $[1, 50]$) |
 | `game` | `string` | No | `""` | Filter by Steam AppID (e.g. `730`) |
-| `type` | `string` | No | `""` | Filter by change type (`buff`, `nerf`, `fix`, `adjust`, `neutral`) |
+| `type` | `string` | No | `""` | Filter by change type (`buff`, `nerf`, `bug_fix`, `new_content`, `other`) |
 
 **Sample Response (HTTP 200):**
 ```json
@@ -605,7 +605,7 @@ GET /api/search?q=recoil&mode=hybrid&k=10&game=730&type=nerf
       "text": "Reduced recoil from 12 to 10",
       "item": "AUG",
       "stat": "recoil",
-      "change_type": "nerf",
+      "change_type": "buff",
       "old_value": "12",
       "new_value": "10",
       "validated": 1,
@@ -753,7 +753,7 @@ Open `http://localhost:5000` in your browser. Enter a Steam AppID (e.g., `730` f
 
 ## Deploying Search to Vercel
 
-The search retrieval service is deployed as a serverless Python function on Vercel behind a static web frontend (`public/`), backed by the shared logic in [`patchdiff/search/service.py`](file:///home/indra/Projects/patchdiff_final/patchdiff/search/service.py).
+The search retrieval service is deployed as a serverless Python function on Vercel behind a static web frontend (`public/`), backed by the shared logic in [`patchdiff/search/service.py`](patchdiff/search/service.py).
 
 > [!IMPORTANT]
 > The worker, Steam scraping, and LLM extraction do **not** run on Vercel. They run on your local machine or a dedicated background server. Only the search endpoint is deployed.
@@ -761,7 +761,7 @@ The search retrieval service is deployed as a serverless Python function on Verc
 ### How It Works
 - **Git Integration**: The repository is connected to Vercel and deploys automatically upon push to `main`.
 - **Function Entrypoint**: Vercel serves the function from `api/search.py` mapping to `GET /api/search`.
-- **Static Frontend**: Static assets (`index.html`, `search.js`, `search.css`) are placed under `public/`.
+- **Static Frontend**: Static assets (`index.html`, `app.js`, `style.css`) are placed under `public/`.
 - **Shared Logic**: The function delegates parameter validation, synonym expansion, BM25 indexing, and RRF fusion directly to `patchdiff/search/service.py`.
 
 ### Model Weights & Bundle Size Management
@@ -788,7 +788,7 @@ The search retrieval service is deployed as a serverless Python function on Verc
 - [ ] **7. Deployment Protection**:
   - Ensure standard deployment protection is active on non-production branches.
 
-*(For full architecture documentation, see [docs/vercel_search.md](file:///home/indra/Projects/patchdiff_final/docs/vercel_search.md)).*
+*(For full architecture documentation, see [docs/vercel_search.md](docs/vercel_search.md)).*
 
 ---
 
@@ -800,7 +800,7 @@ The search retrieval service is deployed as a serverless Python function on Verc
   - Runs on every pull request targeting `main` or `lambda-deployment`.
   - Spins up a `pgvector/pgvector:pg16` Docker service container on port 5432.
   - Lints the codebase using `ruff check .`.
-  - Runs database-free unit tests (`FeatureTest`, `ClassifierTest`, `ValidatorTest`, `SearchTest`).
+  - Runs database-free unit tests (`FeatureTest`, `ClassifierTest`, `ValidatorTest`, `SearchTest`, `MultiItemTest`).
   - Applies Postgres migrations via `patchdiff.db.migrate()`.
   - Runs database integration and Vercel handler tests (`QueueTest`, `test_vercel_handler.py`).
 - **`smoke.yml` (Production Deployment Smoke Test)**:
@@ -812,13 +812,14 @@ The search retrieval service is deployed as a serverless Python function on Verc
 ### Running Tests Locally
 
 #### 1. Database-Free Unit Tests
-Tests covering feature extraction, classifiers, anti-hallucination validators, and search metrics run in-memory without requiring any database:
+Tests covering feature extraction, classifiers, anti-hallucination validators, multi-item extraction, and search metrics run in-memory without requiring any database:
 ```bash
 python -m unittest \
   tests.test_v2_core.FeatureTest \
   tests.test_v2_core.ClassifierTest \
   tests.test_v2_core.ValidatorTest \
-  tests.test_v2_core.SearchTest
+  tests.test_v2_core.SearchTest \
+  tests.test_multi_item.MultiItemTest
 ```
 
 #### 2. Running Vercel Handler Tests Locally

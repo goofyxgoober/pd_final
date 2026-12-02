@@ -4,7 +4,10 @@ import numpy as np
 from patchdiff.db import transaction
 from patchdiff.embeddings.embedder import record_embed_text
 
-SEARCHABLE = "extracted = true AND (seg_label IS NULL OR seg_label = 'change')"
+SEARCHABLE = (
+    "extracted = true AND (seg_label IS NULL OR seg_label = 'change') "
+    "AND (flags IS NULL OR flags NOT LIKE '%llm_error%')"
+)
 
 
 def pending(conn, model, appid=None):

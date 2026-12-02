@@ -79,9 +79,9 @@ The ingestion pipeline (scraping, segmentation, classification, LLM extraction, 
   - Optional LLM fallback band for uncertain predictions (`SEG_LOW < p < SEG_HIGH`).
 
 - **Constrained LLM Extraction with Strict Guardrails**:
-  - Uses the OpenAI API (`gpt-4o-mini`) or local OpenAI-compatible endpoints with constrained JSON schema decoding to parse patch notes into structured records.
-  - Applies a deterministic anti-hallucination validation layer (`validators.py`) that strictly checks whether extracted items and numbers exist in the source bullet text.
-  - Regex overrides prioritize exact text patterns (e.g., `from X to Y`, `X -> Y`) over LLM outputs when discrepancies occur.
+  - Uses the OpenAI API (`gpt-4o-mini`) or local OpenAI-compatible endpoints with constrained JSON schema decoding to parse multi-item patch notes into one structured record per item changed (`parent_record_id`, `sub_idx`).
+  - Applies a deterministic anti-hallucination validation layer (`validators.py`) using a fast contiguous substring check followed by normalized token-level matching (folding curly quotes, stripping quotes/apostrophes/hyphens, and simple trailing-`s` plural stemming) so shared-modifier splits validate without allowing hallucinated tokens.
+  - Per-item regex overrides (`_pick`) prioritize exact text patterns (e.g., `from X to Y`, `X -> Y`) belonging to each item over LLM outputs when discrepancies occur, while `item_looks_like_list`, `multi_item`, and `regex_override` act as informational flags.
 
 - **Hybrid Search Engine with Reciprocal Rank Fusion (RRF)**:
   - Fuses keyword search (BM25 with gaming synonym query expansion such as `cd` $\to$ `cooldown`, `nerf` $\to$ `reduced/decreased`) with semantic dense vector search.
@@ -171,7 +171,8 @@ patchdiff_v2/
 ├── supabase/                        # Database migrations & schemas
 │   └── migrations/                  # Versioned PostgreSQL + pgvector migrations
 │       ├── 20261129000000_init_patchdiff.sql       # Tables (games, records, embeddings, jobs, meta), HNSW index, RLS
-│       └── 20261129000001_create_search_ro_role.sql # Least-privilege search_ro role & SELECT grants
+│       ├── 20261129000001_create_search_ro_role.sql # Least-privilege search_ro role & SELECT grants
+│       └── 20261201000000_multi_item_records.sql   # parent_record_id, sub_idx, and partial parent index
 │
 ├── .github/workflows/               # GitHub Actions CI/CD automation
 │   ├── ci.yml                       # PR validation (ruff, DB-free unit tests, pg16 pgvector service container, handler tests)
@@ -259,6 +260,7 @@ patchdiff_v2/
 ├── tests/                           # Unit and integration test suite
 │   ├── __init__.py                  # Package marker
 │   ├── test_v2_core.py              # Unit & Postgres queue integration test suite
+│   ├── test_multi_item.py           # DB-free multi-item extraction, token validation & prompt tests
 │   └── test_vercel_handler.py       # Vercel search handler tests (HTTP contract, 400s, k clamping, caching)
 │
 ├── data/                            # Runtime data directory
@@ -406,16 +408,16 @@ patchdiff_v2/
 ### Structured Extraction (`patchdiff/extraction/`)
 
 - **`patchdiff/extraction/schema.py`**
-  Structured JSON extraction schema and system prompts for LLM parsing of bullets into `item`, `stat`, `change_type`, `old_value`, and `new_value`.
+  Structured JSON extraction schema and system prompts for per-item LLM parsing (`idx`, `item`, `stat`, `change_type`, `old_value`, `new_value`), returning multiple records sharing the same `idx` when a bullet lists multiple items.
 
 - **`patchdiff/extraction/llm_client.py`**
   OpenAI API client wrapper supporting streaming, batched inference, timeout controls, and structured output formats.
 
 - **`patchdiff/extraction/validators.py`**
-  Deterministic anti-hallucination validation layer (`validate()`): checks extracted entities against source bullet text, enforces canonical change types (`buff`, `nerf`, `bug_fix`, `new_content`, `other`), and applies regex overrides.
+  Deterministic anti-hallucination validation layer (`validate()`): checks extracted items via a fast contiguous substring check followed by normalized token-level matching (lowercase, curly-quote folding, quote/apostrophe/hyphen stripping, simple trailing-`s` plural stemming), enforces canonical change types (`buff`, `nerf`, `bug_fix`, `new_content`, `other`), flags unsplit list-like items (`item_looks_like_list`, informational) and missing values, and applies per-item regex overrides (`_pick`, `_UNIT`).
 
 - **`patchdiff/extraction/extractor.py`**
-  Batched pipeline: queries database for unextracted records (`extracted = false`), batches bullets for LLM extraction, applies validators, and updates records.
+  Batched pipeline: queries database for unextracted records (`extracted = false`), batches bullets for LLM extraction, applies validators, drops `item_not_in_text` items when a bullet yields at least one valid item, updates the parent row (`sub_idx = 0`), and inserts sibling rows (`parent_record_id`, `sub_idx`, `MAX_ITEMS_PER_BULLET = 20`) idempotently.
 
 ---
 
@@ -425,7 +427,7 @@ patchdiff_v2/
   FastEmbed ONNX embedding model wrapper (`BAAI/bge-small-en-v1.5`) generating 384-dimensional $L_2$-normalized float32 vectors with an in-memory LRU query cache.
 
 - **`patchdiff/embeddings/store.py`**
-  PostgreSQL `vector(384)` persistence helpers: inserts embeddings, loads embedding matrices into memory, and defines the `SEARCHABLE` SQL condition (`extracted = true AND seg_label = 'change'`).
+  PostgreSQL `vector(384)` persistence helpers: inserts embeddings, loads embedding matrices into memory, and defines the `SEARCHABLE` SQL condition (`extracted = true AND (seg_label IS NULL OR seg_label = 'change') AND (flags IS NULL OR flags NOT LIKE '%llm_error%')`).
 
 ---
 
